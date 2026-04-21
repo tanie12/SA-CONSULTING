@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.A. Consulting - PT. Sinergi Anugrah Nusantara</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        .bg-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M0 40V0H40' fill='none' stroke='%23ffffff' stroke-opacity='0.1' stroke-width='1'/%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden">
+
+    <!-- NAVBAR -->
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md shadow-sm z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo Area -->
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-indigo-900 rounded-lg flex items-center justify-center text-white relative overflow-hidden shrink-0">
+                        <i data-lucide="shield-check" class="w-8 h-8 text-orange-500"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold text-indigo-900 leading-tight">S.A. CONSULTING</h1>
+                        <p class="text-[10px] sm:text-xs font-semibold text-slate-500 tracking-wider">PT. SINERGI ANUGRAH NUSANTARA</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#beranda" class="text-slate-600 hover:text-orange-500 font-medium transition-colors">Beranda</a>
+                    <a href="#layanan" class="text-slate-600 hover:text-orange-500 font-medium transition-colors">Layanan Kami</a>
+                    <a href="#klien" class="text-slate-600 hover:text-orange-500 font-medium transition-colors">Klien</a>
+                    <a href="#kontak" class="px-5 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-full font-semibold transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                        Konsultasi Gratis
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button onclick="toggleMobileMenu()" class="text-slate-600 p-2 focus:outline-none">
+                        <i data-lucide="menu" class="w-7 h-7"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+            <a href="#beranda" onclick="toggleMobileMenu()" class="block px-3 py-2 text-base font-medium text-slate-700 hover:bg-slate-50 rounded-md">Beranda</a>
+            <a href="#layanan" onclick="toggleMobileMenu()" class="block px-3 py-2 text-base font-medium text-slate-700 hover:bg-slate-50 rounded-md">Layanan Kami</a>
+            <a href="#klien" onclick="toggleMobileMenu()" class="block px-3 py-2 text-base font-medium text-slate-700 hover:bg-slate-50 rounded-md">Klien</a>
+            <a href="#kontak" onclick="toggleMobileMenu()" class="block px-3 py-2 text-base font-medium text-orange-500 hover:bg-slate-50 rounded-md">Konsultasi Gratis</a>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section id="beranda" class="pt-32 pb-20 lg:pt-40 lg:pb-28 bg-gradient-to-br from-indigo-900 via-indigo-800 to-slate-900 relative overflow-hidden">
+        <!-- Background Pattern -->
+        <div class="absolute inset-0 bg-pattern opacity-50"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-orange-400 text-sm font-semibold mb-6">
+                        <i data-lucide="check-circle" class="w-4 h-4"></i> Tim Profesional & Terpercaya
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-6">
+                        Solusi Legalitas & Perizinan Bisnis Anda.
+                    </h2>
+                    <p class="text-base sm:text-lg md:text-xl text-indigo-100 mb-8 max-w-xl leading-relaxed">
+                        Panduan terpadu pemesanan jasa konsultasi, legalitas perusahaan, perizinan gedung, hingga dokumen lingkungan hidup secara profesional, efisien, dan transparan.
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#layanan" class="px-6 sm:px-8 py-3 sm:py-3.5 bg-orange-500 hover:bg-orange-600 text-white rounded-full font-semibold text-base sm:text-lg transition-all shadow-lg hover:shadow-orange-500/30 flex items-center gap-2">
+                            Lihat Katalog <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                        </a>
+                        <a href="#kontak" class="px-6 sm:px-8 py-3 sm:py-3.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white rounded-full font-semibold text-base sm:text-lg transition-all flex items-center gap-2">
+                            Hubungi Kami
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Hero Image/Card Composition -->
+                <div class="hidden lg:block relative">
+                    <div class="absolute -inset-1 bg-gradient-to-r from-orange-500 to-indigo-500 rounded-2xl blur opacity-30 animate-pulse"></div>
+                    <div class="relative bg-white rounded-2xl p-8 shadow-2xl border border-slate-100 transform rotate-2 hover:rotate-0 transition-transform duration-500">
+                        <div class="flex justify-between items-start mb-6">
+                            <div>
+                                <h3 class="font-bold text-xl text-slate-800">Kenapa Memilih S.A.C?</h3>
+                                <p class="text-slate-500 text-sm">Keunggulan layanan kami</p>
+                            </div>
+                            <div class="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center">
+                                <i data-lucide="shield-check" class="w-6 h-6 text-indigo-600"></i>
+                            </div>
+                        </div>
+                        <ul class="space-y-4">
+                            <li class="flex items-center gap-3 text-slate-700 font-medium">
+                                <div class="flex-shrink-0 w-6 h-6 rounded-full bg-green-100 flex items-center justify-center">
+                                    <i data-lucide="check-circle" class="w-4 h-4 text-green-600"></i>
+                                </div>
+                                Mengutamakan 'Edukasi' Klien
+                            </li>
+                            <li class="flex items-center gap-3 text-slate-700 font-medium">
+                                <div class="flex-shrink-0 w-6 h-6 rounded-full bg-green-100 flex items-center justify-center">
+                                    <i data-lucide="check-circle" class="w-4 h-4 text-green-600"></i>
+                                </div>
+                                Ditangani Tim Profesional
+                            </li>
+                            <li class="flex items-center gap-3 text-slate-700 font-medium">
+                                <div class="flex-shrink-0 w-6 h-6 rounded-full bg-green-100 flex items-center justify-center">
+                                    <i data-lucide="check-circle" class="w-4 h-4 text-green-600"></i>
+                                </div>
+                                Jaminan Efisiensi Biaya
+                            </li>
+                            <li class="flex items-center gap-3 text-slate-700 font-medium">
+                                <div class="flex-shrink-0 w-6 h-6 rounded-full bg-green-100 flex items-center justify-center">
+                                    <i data-lucide="check-circle" class="w-4 h-4 text-green-600"></i>
+                                </div>
+                                Layanan Konsultasi Gratis
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SERVICES CATALOG SECTION -->
+    <section id="layanan" class="py-20 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Katalog Layanan Resmi</h2>
+                <p class="text-lg text-slate-600">Pilih kategori layanan di bawah ini untuk melihat rincian perizinan dan dokumen legalitas yang kami kerjakan. Klik untuk melihat selengkapnya.</p>
+            </div>
+
+            <div id="services-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Diisi oleh JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- CLIENTS SECTION -->
+    <section id="klien" class="py-20 bg-white border-t border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">Klien Kepercayaan Kami</h2>
+                <p class="text-slate-600">Perusahaan dan institusi yang telah bermitra dengan S.A. Consulting.</p>
+            </div>
+            
+            <div id="clients-container" class="flex flex-wrap justify-center gap-3 md:gap-5">
+                <!-- Diisi oleh JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT / FOOTER -->
+    <footer id="kontak" class="bg-slate-900 pt-16 pb-8 border-t-4 border-orange-500 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-2 lg:grid-cols-12 gap-12 mb-12">
+                
+                <div class="lg:col-span-5">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center relative overflow-hidden shrink-0">
+                            <i data-lucide="shield-check" class="w-7 h-7 text-indigo-900"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold text-white leading-tight">S.A. CONSULTING</h2>
+                            <p class="text-[10px] font-semibold text-slate-400 tracking-wider">PT. SINERGI ANUGRAH NUSANTARA</p>
+                        </div>
+                    </div>
+                    <p class="text-slate-400 leading-relaxed mb-6">
+                        Mitra profesional terpercaya untuk penyelesaian perizinan bangunan, legalitas usaha, dan dokumen lingkungan di seluruh Indonesia.
+                    </p>
+                </div>
+
+                <div class="lg:col-span-4">
+                    <h3 class="text-white font-bold text-lg mb-6">Kantor & Lokasi</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3 text-slate-400">
+                            <i data-lucide="map-pin" class="w-5 h-5 text-orange-500 shrink-0 mt-0.5"></i>
+                            <span>Jl. Cempaka I no.8 Cileungsi,<br/>Bogor, Jawa Barat</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-slate-400">
+                            <i data-lucide="map-pin" class="w-5 h-5 text-orange-500 shrink-0 mt-0.5"></i>
+                            <span>Sentra Timur Residence S.03.03 G<br/>Jakarta Timur</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="lg:col-span-3">
+                    <h3 class="text-white font-bold text-lg mb-6">Hubungi Kami</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-center gap-3 text-slate-400">
+                            <i data-lucide="phone" class="w-5 h-5 text-green-500"></i>
+                            <a href="tel:087717052018" class="hover:text-white transition-colors">0877 17 05 2018</a>
+                        </li>
+                        <li class="flex items-center gap-3 text-slate-400">
+                            <i data-lucide="phone" class="w-5 h-5 text-green-500"></i>
+                            <a href="tel:081932484286" class="hover:text-white transition-colors">0819 3248 4286</a>
+                        </li>
+                    </ul>
+                    <div class="mt-8">
+                        <a href="https://wa.me/6287717052018" target="_blank" class="w-full py-3 bg-green-500 hover:bg-green-600 text-white rounded-xl font-semibold flex items-center justify-center gap-2 transition-colors">
+                            <i data-lucide="phone" class="w-5 h-5"></i> Chat WhatsApp
+                        </a>
+                    </div>
+                </div>
+                
+            </div>
+            
+            <div class="border-t border-slate-800 pt-8 text-center text-slate-500 text-sm">
+                <p>&copy; 2026 PT. Sinergi Anugrah Nusantara (S.A. Consulting). All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL LAYANAN DETAIL -->
+    <div id="service-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 hidden opacity-0 transition-opacity duration-300">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeModal()"></div>
+        
+        <!-- Modal Content -->
+        <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col transform transition-transform duration-300 scale-95" id="modal-content-box">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between p-4 sm:p-6 border-b border-slate-100 shrink-0">
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 bg-indigo-50 rounded-xl flex items-center justify-center shrink-0">
+                        <i id="modal-icon" class="w-6 h-6 sm:w-8 sm:h-8 text-orange-500"></i>
+                    </div>
+                    <div>
+                        <h3 id="modal-title" class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Judul Kategori</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">Daftar layanan tersedia</p>
+                    </div>
+                </div>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 hover:bg-slate-100 p-2 rounded-full transition-colors shrink-0">
+                    <i data-lucide="x" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body (Scrollable List) -->
+            <div class="p-4 sm:p-6 overflow-y-auto flex-1 bg-slate-50">
+                <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto shadow-sm">
+                    <table class="min-w-full divide-y divide-slate-200">
+                        <thead class="bg-slate-100">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider w-24">Kode</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider w-32">Item</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Deskripsi Layanan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modal-table-body" class="bg-white divide-y divide-slate-100">
+                            <!-- Data diisi oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-4 sm:p-6 border-t border-slate-100 bg-white rounded-b-2xl flex flex-col sm:flex-row justify-between items-center gap-4 shrink-0">
+                <p class="text-sm text-slate-500 hidden sm:block">Butuh bantuan memilih layanan?</p>
+                <div class="flex gap-3 w-full sm:w-auto">
+                    <button onclick="closeModal()" class="flex-1 sm:flex-none px-4 sm:px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold transition-colors text-sm sm:text-base">
+                        Tutup
+                    </button>
+                    <a href="#kontak" onclick="closeModal()" class="flex-1 sm:flex-none px-4 sm:px-6 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-semibold transition-colors text-center shadow-md hover:shadow-lg text-sm sm:text-base">
+                        Tanya Konsultan
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN JAVASCRIPT -->
+    <script>
+        // --- DATA LAYANAN ---
+        const serviceCategories = [
+            {
+                id: 'legalitas',
+                title: 'Legalitas Badan Usaha',
+                icon: 'file-text',
+                description: 'Layanan dokumen dasar pendirian entitas dan izin komersial.',
+                items: [
+                    { code: '0011', idItem: 'FORM PT', name: 'Formulir Pendirian Perseroan Terbatas (PT)' },
+                    { code: '0012', idItem: 'PT-0', name: 'Pendirian PT Perseorangan' },
+                    { code: '0020', idItem: 'VER-PSKU', name: 'Syarat Permohonan IUI Verifikasi Pemenuhan Standar Kegiatan Usaha' },
+                    { code: '0021', idItem: 'PKP', name: 'Syarat Pengukuhan PKP (Pengusaha Kena Pajak)' },
+                    { code: '0019', idItem: 'NPWP-PA', name: 'Dokumen Pemindahan Alamat PT pada NPWP' },
+                ]
+            },
+            {
+                id: 'gedung',
+                title: 'Perizinan Bangunan & Gedung',
+                icon: 'building',
+                description: 'Sertifikasi kelayakan fungsi, keamanan, dan pemanfaatan tata ruang.',
+                items: [
+                    { code: '0025', idItem: 'PBG', name: 'Persyaratan Persetujuan Bangunan Gedung (PBG) Umum' },
+                    { code: '0013', idItem: 'KRK', name: 'Persyaratan Ketetapan Rencana Kota (KRK)' },
+                    { code: '0024', idItem: 'SLF', name: 'Persyaratan Sertifikat Laik Fungsi (SLF) Bangunan Gedung' },
+                    { code: '0005', idItem: 'SKK', name: 'Izin SKK / RKK Kebakaran' },
+                    { code: '0018', idItem: 'SPPL-IMB', name: 'Syarat Proses SPPL IMB' },
+                ]
+            },
+            {
+                id: 'pertanahan',
+                title: 'Perizinan Pertanahan & PBB',
+                icon: 'landmark',
+                description: 'Administrasi lahan, pajak bumi dan bangunan, serta tata letak properti.',
+                items: [
+                    { code: '0000', idItem: 'BN-PBB', name: 'Balik Nama atau Pecah PBB' },
+                    { code: '0010', idItem: 'PM1-PBB', name: 'Dokumen PM1 PBB Pecah & Penggabungan' },
+                    { code: '0026', idItem: 'PM1-PBB-PP', name: 'Dokumen PM1 PBB Pecah dan Penggabungan (Lanjutan)' },
+                    { code: '0023', idItem: 'S-P', name: 'Data dan Persyaratan Site Plan' },
+                    { code: '0022', idItem: 'BAST', name: 'Data dan Persyaratan BAST' },
+                ]
+            },
+            {
+                id: 'lingkungan',
+                title: 'Lingkungan & Limbah',
+                icon: 'leaf',
+                description: 'Regulasi baku mutu lingkungan hidup dan tata kelola limbah (LINGKER).',
+                items: [
+                    { code: '0001', idItem: 'TPSLB3', name: 'Izin Penyimpanan Sementara Limbah Bahan Berbahaya dan Beracun' },
+                    { code: '0007', idItem: 'TPSB3', name: 'Izin TPS B3' },
+                    { code: '0002', idItem: 'SIPA', name: 'Izin Pemanfaatan Air Bawah Sumur Pantek' },
+                    { code: '0003', idItem: 'IPAL', name: 'Izin Pemanfaatan Air Limbah' },
+                    { code: '0004', idItem: 'PTK-BMAL', name: 'Izin Pertek Pemenuhan Baku Mutu Air Limbah Pembuangan' },
+                    { code: '0008', idItem: 'PTK-LB3', name: 'Izin Pertek Pengelolaan Limbah B3' },
+                ]
+            },
+            {
+                id: 'sektoral',
+                title: 'Reklame & Sektoral Khusus',
+                icon: 'megaphone',
+                description: 'Media luar ruang, transportasi logistik, dan layanan pengadilan sipil.',
+                items: [
+                    { code: '006A', idItem: 'IPR', name: 'Izin Penyelenggaraan Reklame' },
+                    { code: '006B', idItem: 'TLBR', name: 'Izin Penyelenggaraan Tata Letak Bangunan Reklame' },
+                    { code: '006C', idItem: 'IMBR', name: 'Izin Mendirikan Reklame' },
+                    { code: '006D', idItem: 'IMBR-EXT', name: 'Syarat IMB Reklame Perpanjangan JAK EVO' },
+                    { code: '0009', idItem: 'IPP', name: 'Izin Pengangkutan dan Penjualan (IPP)' },
+                    { code: '0014', idItem: 'IPP', name: 'Izin Pengangkutan dan Penjualan Batubara' },
+                    { code: '0015', idItem: 'AK', name: 'Syarat Permohonan Akta Kematian di PN Jaksel' },
+                    { code: '0016', idItem: 'PM1-AK', name: 'Dokumen PM1 Kelurahan Surat Pengantar Kematian' },
+                    { code: '0017', idItem: 'IPR-NRTT', name: 'Izin Pemanfaatan Ruang Non Rumah Tinggal Tunggal' },
+                ]
+            }
+        ];
+
+        // --- DAFTAR KLIEN ---
+        const clients = [
+            "PT. Horn Ming Indonesia (Puma)", "Crystal Jade", "Sudirman Plaza", "Kementerian Kesehatan RI",
+            "PPM", "Ibis Styles Hotels", "Cosmax", "Bukit Pelangi Golf", 
+            "PT. Central Mega Kencana", "Hanson International", "Shangri-La Hotel", "Diamond Group",
+            "PT. Pratama Abadi Industri", "Amaris Hotel", "PT. Logam Jaya Abadi", "Cipta Karya Waterindo"
+        ];
+
+        // --- RENDER CONTENT INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Render Services Grid
+            const servicesGrid = document.getElementById('services-grid');
+            serviceCategories.forEach(category => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl border border-slate-100 cursor-pointer transition-all duration-300 group hover:-translate-y-1";
+                card.onclick = () => openModal(category.id);
+                card.innerHTML = `
+                    <div class="w-16 h-16 bg-indigo-50 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                        <i data-lucide="${category.icon}" class="w-8 h-8 text-orange-500"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-3">${category.title}</h3>
+                    <p class="text-slate-600 mb-6 line-clamp-2">${category.description}</p>
+                    <div class="flex items-center text-orange-500 font-semibold text-sm group-hover:text-orange-600">
+                        Lihat ${category.items.length} Layanan <i data-lucide="chevron-right" class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"></i>
+                    </div>
+                `;
+                servicesGrid.appendChild(card);
+            });
+
+            // Render Clients
+            const clientsContainer = document.getElementById('clients-container');
+            clients.forEach(client => {
+                const badge = document.createElement('div');
+                badge.className = "px-5 py-2.5 sm:px-6 sm:py-3 bg-slate-50 border border-slate-200 rounded-full text-slate-700 font-medium text-xs sm:text-sm hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-colors cursor-default shadow-sm";
+                badge.innerText = client;
+                clientsContainer.appendChild(badge);
+            });
+
+            // Initialize Lucide Icons
+            lucide.createIcons();
+        });
+
+        // --- MOBILE MENU LOGIC ---
+        const mobileMenu = document.getElementById('mobile-menu');
+        function toggleMobileMenu() {
+            mobileMenu.classList.toggle('hidden');
+        }
+
+        // --- MODAL LOGIC ---
+        const modal = document.getElementById('service-modal');
+        const modalContentBox = document.getElementById('modal-content-box');
+        
+        function openModal(categoryId) {
+            const category = serviceCategories.find(c => c.id === categoryId);
+            if(!category) return;
+
+            // Set Header
+            document.getElementById('modal-title').innerText = category.title;
+            const iconEl = document.getElementById('modal-icon');
+            iconEl.setAttribute('data-lucide', category.icon);
+
+            // Set Table Content
+            const tbody = document.getElementById('modal-table-body');
+            tbody.innerHTML = '';
+            category.items.forEach(item => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-indigo-50/50 transition-colors group">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-slate-500">${item.code}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-orange-600">${item.idItem}</td>
+                        <td class="px-6 py-4 text-sm text-slate-700 font-medium group-hover:text-indigo-900">${item.name}</td>
+                    </tr>
+                `;
+            });
+
+            // Re-render icons specifically for the modal header icon
+            lucide.createIcons();
+
+            // Show Modal with Animation
+            modal.classList.remove('hidden');
+            // Small delay to allow display:block to apply before animating opacity
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modalContentBox.classList.remove('scale-95');
+                modalContentBox.classList.add('scale-100');
+            }, 10);
+            
+            // Prevent body scroll
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            // Animate out
+            modal.classList.add('opacity-0');
+            modalContentBox.classList.remove('scale-100');
+            modalContentBox.classList.add('scale-95');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }, 300); // match duration-300
+        }
+    </script>
+</body>
+</html>
