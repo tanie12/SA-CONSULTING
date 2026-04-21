@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,42 +11,80 @@
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
-        .bg-pattern {
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M0 40V0H40' fill='none' stroke='%23ffffff' stroke-opacity='0.1' stroke-width='1'/%3E%3C/svg%3E");
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Custom Animations */
+        @keyframes float {
+            0% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-20px) scale(1.05); }
+            100% { transform: translateY(0px) scale(1); }
+        }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-float-delayed { animation: float 7s ease-in-out 2s infinite; }
+
+        @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); } /* Berpindah 50% karena konten akan di-duplicate */
+        }
+        .animate-marquee {
+            display: flex;
+            width: max-content;
+            animation: marquee 35s linear infinite;
+        }
+        .animate-marquee:hover { animation-play-state: paused; }
+
+        /* Scroll Reveal Effect */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Glass & Glow Effects */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .hover-glow:hover {
+            box-shadow: 0 0 25px rgba(249, 115, 22, 0.15);
+            border-color: rgba(249, 115, 22, 0.3);
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden">
+<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden selection:bg-orange-500 selection:text-white">
 
     <!-- NAVBAR -->
-    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md shadow-sm z-50 transition-all duration-300">
+    <nav id="navbar" class="fixed top-0 w-full z-50 transition-all duration-300 bg-white/80 backdrop-blur-lg border-b border-slate-200/50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-20">
                 <!-- Logo Area -->
-                <div class="flex items-center gap-3">
-                    <!-- LOGO PERUSAHAAN (Untuk Vercel/GitHub, pastikan file logo.png ada di folder yang sama dengan index.html) -->
-                    <img src="./logo.png" alt="Logo S.A. Consulting" class="w-12 h-12 sm:w-14 sm:h-14 object-contain shrink-0">
-                    
+                <a href="#beranda" class="flex items-center gap-3 group">
+                    <img src="./logo.png" alt="Logo S.A. Consulting" class="w-12 h-12 sm:w-14 sm:h-14 object-contain shrink-0 group-hover:scale-105 transition-transform duration-300 relative z-10" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjU5ZTBiIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDIyczgtNC04LTEwVjVsOC0zIDggM3Y3YzAgNi04IDEwLTggMTB6Ii8+PHBhdGggZD0ibTkgMTIgMiAyIDQtNCIvPjwvc3ZnPg=='">
                     <div>
-                        <h1 class="text-xl sm:text-2xl font-bold text-indigo-900 leading-tight">S.A. CONSULTING</h1>
-                        <p class="text-[10px] sm:text-xs font-semibold text-slate-500 tracking-wider">PT. SINERGI ANUGRAH NUSANTARA</p>
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-indigo-950 tracking-tight leading-tight group-hover:text-orange-600 transition-colors">S.A. CONSULTING</h1>
+                        <p class="text-[9px] sm:text-[11px] font-bold text-slate-500 tracking-widest uppercase">PT. Sinergi Anugrah Nusantara</p>
                     </div>
-                </div>
+                </a>
 
                 <!-- Desktop Menu -->
                 <div class="hidden md:flex items-center space-x-8">
-                    <a href="#beranda" class="text-slate-600 hover:text-orange-500 font-medium transition-colors">Beranda</a>
-                    <a href="#layanan" class="text-slate-600 hover:text-orange-500 font-medium transition-colors">Layanan Kami</a>
-                    <a href="#klien" class="text-slate-600 hover:text-orange-500 font-medium transition-colors">Klien</a>
-                    <a href="#kontak" class="px-5 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-full font-semibold transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
-                        Konsultasi Gratis
+                    <a href="#beranda" class="text-sm font-semibold text-slate-600 hover:text-orange-600 transition-colors">Beranda</a>
+                    <a href="#layanan" class="text-sm font-semibold text-slate-600 hover:text-orange-600 transition-colors">Layanan</a>
+                    <a href="#klien" class="text-sm font-semibold text-slate-600 hover:text-orange-600 transition-colors">Klien</a>
+                    <a href="#kontak" class="group relative px-6 py-2.5 rounded-full bg-indigo-950 text-white font-semibold text-sm transition-all hover:bg-orange-600 hover:shadow-[0_0_20px_rgba(234,88,12,0.4)] overflow-hidden">
+                        <span class="relative z-10">Konsultasi Gratis</span>
+                        <div class="absolute inset-0 h-full w-full bg-gradient-to-r from-orange-400 to-orange-600 transform scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300 ease-out"></div>
                     </a>
                 </div>
 
                 <!-- Mobile Menu Button -->
                 <div class="md:hidden flex items-center">
-                    <button onclick="toggleMobileMenu()" class="text-slate-600 p-2 focus:outline-none">
+                    <button onclick="toggleMobileMenu()" class="text-slate-600 p-2 focus:outline-none hover:text-orange-500 transition-colors">
                         <i data-lucide="menu" class="w-7 h-7"></i>
                     </button>
                 </div>
@@ -54,225 +92,278 @@
         </div>
 
         <!-- Mobile Dropdown -->
-        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 px-4 pt-2 pb-4 space-y-1 shadow-lg">
-            <a href="#beranda" onclick="toggleMobileMenu()" class="block px-3 py-2 text-base font-medium text-slate-700 hover:bg-slate-50 rounded-md">Beranda</a>
-            <a href="#layanan" onclick="toggleMobileMenu()" class="block px-3 py-2 text-base font-medium text-slate-700 hover:bg-slate-50 rounded-md">Layanan Kami</a>
-            <a href="#klien" onclick="toggleMobileMenu()" class="block px-3 py-2 text-base font-medium text-slate-700 hover:bg-slate-50 rounded-md">Klien</a>
-            <a href="#kontak" onclick="toggleMobileMenu()" class="block px-3 py-2 text-base font-medium text-orange-500 hover:bg-slate-50 rounded-md">Konsultasi Gratis</a>
+        <div id="mobile-menu" class="hidden md:hidden absolute top-20 left-0 w-full bg-white border-b border-slate-100 shadow-2xl origin-top animate-in slide-in-from-top-2 duration-200">
+            <div class="px-4 py-4 space-y-2">
+                <a href="#beranda" onclick="toggleMobileMenu()" class="block px-4 py-3 text-base font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors">Beranda</a>
+                <a href="#layanan" onclick="toggleMobileMenu()" class="block px-4 py-3 text-base font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors">Layanan Kami</a>
+                <a href="#klien" onclick="toggleMobileMenu()" class="block px-4 py-3 text-base font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors">Klien</a>
+                <a href="#kontak" onclick="toggleMobileMenu()" class="block px-4 py-3 text-base font-bold text-orange-600 bg-orange-50 rounded-xl transition-colors text-center mt-4">Konsultasi Gratis</a>
+            </div>
         </div>
     </nav>
 
     <!-- HERO SECTION -->
-    <section id="beranda" class="pt-32 pb-20 lg:pt-40 lg:pb-28 bg-gradient-to-br from-indigo-900 via-indigo-800 to-slate-900 relative overflow-hidden">
-        <!-- Background Pattern -->
-        <div class="absolute inset-0 bg-pattern opacity-50"></div>
+    <section id="beranda" class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 bg-slate-900 overflow-hidden">
+        <!-- Animated Background Orbs -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
+            <div class="absolute -top-[20%] -left-[10%] w-[50%] h-[70%] rounded-full bg-indigo-600/30 blur-[120px] animate-float"></div>
+            <div class="absolute top-[20%] -right-[10%] w-[40%] h-[60%] rounded-full bg-orange-500/20 blur-[100px] animate-float-delayed"></div>
+            <div class="absolute -bottom-[20%] left-[20%] w-[60%] h-[50%] rounded-full bg-blue-600/20 blur-[120px] animate-float"></div>
+        </div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div class="grid lg:grid-cols-2 gap-12 items-center">
-                <div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-orange-400 text-sm font-semibold mb-6">
-                        <i data-lucide="check-circle" class="w-4 h-4"></i> Tim Profesional & Terpercaya
+            <div class="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
+                <div class="reveal">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-sm text-orange-400 text-xs sm:text-sm font-bold mb-6 sm:mb-8 uppercase tracking-widest shadow-[0_0_15px_rgba(249,115,22,0.2)]">
+                        <span class="relative flex h-2.5 w-2.5 mr-1">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-orange-500"></span>
+                        </span>
+                        Konsultan Profesional
                     </div>
-                    <h2 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-6">
-                        Solusi Legalitas & Perizinan Bisnis Anda.
+                    <h2 class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white leading-[1.15] mb-6 tracking-tight">
+                        Solusi <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-yellow-300">Legalitas</span> & Perizinan Bisnis Anda.
                     </h2>
-                    <p class="text-base sm:text-lg md:text-xl text-indigo-100 mb-8 max-w-xl leading-relaxed">
-                        Panduan terpadu pemesanan jasa konsultasi, legalitas perusahaan, perizinan gedung, hingga dokumen lingkungan hidup secara profesional, efisien, dan transparan.
+                    <p class="text-base sm:text-lg text-slate-300 mb-8 max-w-xl leading-relaxed font-medium">
+                        Panduan terpadu pemesanan jasa konsultasi, pendirian perusahaan, perizinan gedung, hingga dokumen lingkungan dengan efisien dan transparan.
                     </p>
                     <div class="flex flex-wrap gap-4">
-                        <a href="#layanan" class="px-6 sm:px-8 py-3 sm:py-3.5 bg-orange-500 hover:bg-orange-600 text-white rounded-full font-semibold text-base sm:text-lg transition-all shadow-lg hover:shadow-orange-500/30 flex items-center gap-2">
-                            Lihat Katalog <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                        <a href="#layanan" class="group px-7 py-3.5 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-full font-semibold text-base transition-all shadow-lg hover:shadow-orange-500/40 flex items-center gap-2 transform hover:-translate-y-1">
+                            Eksplor Layanan <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
                         </a>
-                        <a href="#kontak" class="px-6 sm:px-8 py-3 sm:py-3.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white rounded-full font-semibold text-base sm:text-lg transition-all flex items-center gap-2">
-                            Hubungi Kami
+                        <a href="#kontak" class="px-7 py-3.5 bg-white/5 hover:bg-white/10 backdrop-blur-md border border-white/10 text-white rounded-full font-semibold text-base transition-all flex items-center gap-2 transform hover:-translate-y-1">
+                            Hubungi Tim Kami
                         </a>
                     </div>
                 </div>
                 
-                <!-- Hero Image/Card Composition -->
-                <div class="hidden lg:block relative">
-                    <div class="absolute -inset-1 bg-gradient-to-r from-orange-500 to-indigo-500 rounded-2xl blur opacity-30 animate-pulse"></div>
-                    <div class="relative bg-white rounded-2xl p-8 shadow-2xl border border-slate-100 transform rotate-2 hover:rotate-0 transition-transform duration-500">
-                        <div class="flex justify-between items-start mb-6">
-                            <div>
-                                <h3 class="font-bold text-xl text-slate-800">Kenapa Memilih S.A.C?</h3>
-                                <p class="text-slate-500 text-sm">Keunggulan layanan kami</p>
+                <!-- Hero Interactive Cards -->
+                <div class="hidden lg:block relative reveal" style="transition-delay: 0.2s;">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-indigo-500 to-orange-400 rounded-[2.5rem] transform rotate-3 blur-2xl opacity-20 animate-pulse"></div>
+                    <div class="glass-card rounded-[2rem] p-8 relative transform -rotate-2 hover:rotate-0 transition-all duration-500 shadow-2xl">
+                        <div class="flex items-center gap-4 mb-8">
+                            <div class="w-14 h-14 bg-gradient-to-br from-indigo-100 to-indigo-50 rounded-2xl flex items-center justify-center shadow-inner border border-indigo-100">
+                                <i data-lucide="award" class="w-7 h-7 text-indigo-600"></i>
                             </div>
-                            <div class="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center">
-                                <i data-lucide="shield-check" class="w-6 h-6 text-indigo-600"></i>
+                            <div>
+                                <h3 class="font-extrabold text-2xl text-slate-800">S.A.C Advantage</h3>
+                                <p class="text-slate-500 font-medium">Nilai lebih untuk bisnis Anda</p>
                             </div>
                         </div>
-                        <ul class="space-y-4">
-                            <li class="flex items-center gap-3 text-slate-700 font-medium">
-                                <div class="flex-shrink-0 w-6 h-6 rounded-full bg-green-100 flex items-center justify-center">
-                                    <i data-lucide="check-circle" class="w-4 h-4 text-green-600"></i>
+                        <div class="space-y-5">
+                            <div class="flex items-center gap-4 group cursor-default">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-green-50 flex items-center justify-center group-hover:scale-110 transition-transform group-hover:bg-green-100">
+                                    <i data-lucide="check" class="w-5 h-5 text-green-600"></i>
                                 </div>
-                                Mengutamakan 'Edukasi' Klien
-                            </li>
-                            <li class="flex items-center gap-3 text-slate-700 font-medium">
-                                <div class="flex-shrink-0 w-6 h-6 rounded-full bg-green-100 flex items-center justify-center">
-                                    <i data-lucide="check-circle" class="w-4 h-4 text-green-600"></i>
+                                <div>
+                                    <h4 class="text-slate-800 font-bold text-sm">Mengutamakan 'Edukasi'</h4>
+                                    <p class="text-slate-500 text-xs mt-0.5">Pemahaman penuh untuk klien</p>
                                 </div>
-                                Ditangani Tim Profesional
-                            </li>
-                            <li class="flex items-center gap-3 text-slate-700 font-medium">
-                                <div class="flex-shrink-0 w-6 h-6 rounded-full bg-green-100 flex items-center justify-center">
-                                    <i data-lucide="check-circle" class="w-4 h-4 text-green-600"></i>
+                            </div>
+                            <div class="flex items-center gap-4 group cursor-default">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center group-hover:scale-110 transition-transform group-hover:bg-indigo-100">
+                                    <i data-lucide="users" class="w-5 h-5 text-indigo-600"></i>
                                 </div>
-                                Jaminan Efisiensi Biaya
-                            </li>
-                            <li class="flex items-center gap-3 text-slate-700 font-medium">
-                                <div class="flex-shrink-0 w-6 h-6 rounded-full bg-green-100 flex items-center justify-center">
-                                    <i data-lucide="check-circle" class="w-4 h-4 text-green-600"></i>
+                                <div>
+                                    <h4 class="text-slate-800 font-bold text-sm">Tim Profesional</h4>
+                                    <p class="text-slate-500 text-xs mt-0.5">Penanganan oleh ahli tersertifikasi</p>
                                 </div>
-                                Layanan Konsultasi Gratis
-                            </li>
-                        </ul>
+                            </div>
+                            <div class="flex items-center gap-4 group cursor-default">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-orange-50 flex items-center justify-center group-hover:scale-110 transition-transform group-hover:bg-orange-100">
+                                    <i data-lucide="pie-chart" class="w-5 h-5 text-orange-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-slate-800 font-bold text-sm">Efisiensi Biaya</h4>
+                                    <p class="text-slate-500 text-xs mt-0.5">Transparan tanpa biaya tersembunyi</p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+        
+        <!-- Custom Shape Divider -->
+        <div class="absolute bottom-0 left-0 w-full overflow-hidden leading-[0] transform rotate-180">
+            <svg class="block w-full h-[50px] lg:h-[80px]" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" fill="#f8fafc"></path>
+            </svg>
+        </div>
     </section>
 
     <!-- SERVICES CATALOG SECTION -->
-    <section id="layanan" class="py-20 bg-slate-50">
+    <section id="layanan" class="py-24 bg-slate-50 relative">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-3xl mx-auto mb-16">
-                <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Katalog Layanan Resmi</h2>
-                <p class="text-lg text-slate-600">Pilih kategori layanan di bawah ini untuk melihat rincian perizinan dan dokumen legalitas yang kami kerjakan. Klik untuk melihat selengkapnya.</p>
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                <span class="text-orange-600 font-bold tracking-wider text-sm uppercase mb-2 block">Spesialisasi Kami</span>
+                <h2 class="text-3xl md:text-5xl font-extrabold text-indigo-950 mb-6 tracking-tight">Katalog Layanan Resmi</h2>
+                <p class="text-lg text-slate-600 leading-relaxed">Pilih kategori layanan di bawah ini untuk melihat rincian perizinan yang kami kerjakan. Klik pada kartu untuk melihat daftar spesifiknya.</p>
             </div>
 
-            <div id="services-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div id="services-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 relative z-10">
                 <!-- Diisi oleh JavaScript -->
             </div>
         </div>
     </section>
 
-    <!-- CLIENTS SECTION -->
-    <section id="klien" class="py-20 bg-white border-t border-slate-100">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-12">
-                <h2 class="text-3xl font-bold text-slate-900 mb-4">Klien Kepercayaan Kami</h2>
-                <p class="text-slate-600">Perusahaan dan institusi yang telah bermitra dengan S.A. Consulting.</p>
-            </div>
+    <!-- CLIENTS SECTION (Marquee) -->
+    <section id="klien" class="py-24 bg-white border-y border-slate-100 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 text-center reveal">
+            <h2 class="text-2xl md:text-3xl font-extrabold text-indigo-950 mb-4 tracking-tight">Telah Dipercaya Oleh</h2>
+            <p class="text-slate-500 font-medium">Perusahaan dan institusi ternama yang bermitra dengan kami.</p>
+        </div>
+        
+        <!-- Infinite Scroll Container -->
+        <div class="relative w-full flex items-center reveal" style="transition-delay: 0.2s;">
+            <!-- Gradien pinggir agar efek menghilang halus -->
+            <div class="absolute left-0 top-0 bottom-0 w-20 md:w-40 bg-gradient-to-r from-white to-transparent z-10"></div>
+            <div class="absolute right-0 top-0 bottom-0 w-20 md:w-40 bg-gradient-to-l from-white to-transparent z-10"></div>
             
-            <div id="clients-container" class="flex flex-wrap justify-center gap-3 md:gap-5">
-                <!-- Diisi oleh JavaScript -->
+            <div class="overflow-hidden whitespace-nowrap py-4 w-full">
+                <div id="clients-track" class="animate-marquee hover-glow-stop flex gap-4 md:gap-8 items-center px-4">
+                    <!-- Data diisi oleh JavaScript lalu diduplikasi -->
+                </div>
             </div>
         </div>
     </section>
 
     <!-- CONTACT / FOOTER -->
-    <footer id="kontak" class="bg-slate-900 pt-16 pb-8 border-t-4 border-orange-500 relative">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid md:grid-cols-2 lg:grid-cols-12 gap-12 mb-12">
+    <footer id="kontak" class="bg-indigo-950 pt-20 pb-10 relative overflow-hidden">
+        <!-- Footer pattern -->
+        <div class="absolute inset-0 opacity-[0.03]" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 30px 30px;"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 mb-16">
                 
-                <div class="lg:col-span-5">
+                <div class="lg:col-span-5 reveal">
                     <div class="flex items-center gap-3 mb-6">
-                        <!-- LOGO PERUSAHAAN FOOTER -->
-                        <img src="./logo.png" alt="Logo S.A. Consulting" class="w-12 h-12 object-contain shrink-0 bg-white rounded-lg p-1">
-                        
+                        <div class="w-14 h-14 bg-white rounded-xl shadow-lg flex items-center justify-center relative overflow-hidden shrink-0">
+                            <img src="./logo.png" alt="Logo S.A. Consulting" class="w-10 h-10 object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                            <i data-lucide="shield-check" class="w-8 h-8 text-indigo-900 hidden"></i>
+                        </div>
                         <div>
-                            <h2 class="text-xl font-bold text-white leading-tight">S.A. CONSULTING</h2>
-                            <p class="text-[10px] font-semibold text-slate-400 tracking-wider">PT. SINERGI ANUGRAH NUSANTARA</p>
+                            <h2 class="text-2xl font-extrabold text-white tracking-tight">S.A. CONSULTING</h2>
+                            <p class="text-[10px] font-bold text-orange-400 tracking-widest uppercase mt-0.5">PT. Sinergi Anugrah Nusantara</p>
                         </div>
                     </div>
-                    <p class="text-slate-400 leading-relaxed mb-6">
+                    <p class="text-slate-400 leading-relaxed mb-6 font-medium pr-4">
                         Mitra profesional terpercaya untuk penyelesaian perizinan bangunan, legalitas usaha, dan dokumen lingkungan di seluruh Indonesia.
                     </p>
                 </div>
 
-                <div class="lg:col-span-4">
-                    <h3 class="text-white font-bold text-lg mb-6">Kantor & Lokasi</h3>
-                    <ul class="space-y-4">
-                        <li class="flex items-start gap-3 text-slate-400">
-                            <i data-lucide="map-pin" class="w-5 h-5 text-orange-500 shrink-0 mt-0.5"></i>
-                            <span>Jl. Cempaka I no.8 Cileungsi,<br/>Bogor, Jawa Barat</span>
+                <div class="lg:col-span-4 reveal" style="transition-delay: 0.2s;">
+                    <h3 class="text-white font-bold text-lg mb-6 flex items-center gap-2">
+                        <i data-lucide="map-pin" class="w-5 h-5 text-orange-500"></i> Lokasi Kantor
+                    </h3>
+                    <ul class="space-y-6">
+                        <li class="flex items-start gap-4 group">
+                            <div class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0 group-hover:bg-orange-500/20 transition-colors">
+                                <i data-lucide="building" class="w-4 h-4 text-slate-300 group-hover:text-orange-400"></i>
+                            </div>
+                            <span class="text-slate-400 text-sm leading-relaxed pt-1">Jl. Cempaka I no.8 Cileungsi,<br/><span class="text-white font-medium">Bogor, Jawa Barat</span></span>
                         </li>
-                        <li class="flex items-start gap-3 text-slate-400">
-                            <i data-lucide="map-pin" class="w-5 h-5 text-orange-500 shrink-0 mt-0.5"></i>
-                            <span>Sentra Timur Residence S.03.03 G<br/>Jakarta Timur</span>
+                        <li class="flex items-start gap-4 group">
+                            <div class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0 group-hover:bg-orange-500/20 transition-colors">
+                                <i data-lucide="building-2" class="w-4 h-4 text-slate-300 group-hover:text-orange-400"></i>
+                            </div>
+                            <span class="text-slate-400 text-sm leading-relaxed pt-1">Sentra Timur Residence S.03.03 G<br/><span class="text-white font-medium">Jakarta Timur</span></span>
                         </li>
                     </ul>
                 </div>
 
-                <div class="lg:col-span-3">
-                    <h3 class="text-white font-bold text-lg mb-6">Hubungi Kami</h3>
-                    <ul class="space-y-4">
-                        <li class="flex items-center gap-3 text-slate-400">
-                            <i data-lucide="phone" class="w-5 h-5 text-green-500"></i>
-                            <a href="tel:087717052018" class="hover:text-white transition-colors">0877 17 05 2018</a>
+                <div class="lg:col-span-3 reveal" style="transition-delay: 0.4s;">
+                    <h3 class="text-white font-bold text-lg mb-6 flex items-center gap-2">
+                        <i data-lucide="phone-call" class="w-5 h-5 text-orange-500"></i> Kontak Cepat
+                    </h3>
+                    <ul class="space-y-4 mb-8">
+                        <li>
+                            <a href="tel:087717052018" class="flex items-center gap-3 text-slate-400 hover:text-white transition-colors group">
+                                <span class="text-lg font-semibold tracking-wide">0877 1705 2018</span>
+                            </a>
                         </li>
-                        <li class="flex items-center gap-3 text-slate-400">
-                            <i data-lucide="phone" class="w-5 h-5 text-green-500"></i>
-                            <a href="tel:081932484286" class="hover:text-white transition-colors">0819 3248 4286</a>
+                        <li>
+                            <a href="tel:081932484286" class="flex items-center gap-3 text-slate-400 hover:text-white transition-colors group">
+                                <span class="text-lg font-semibold tracking-wide">0819 3248 4286</span>
+                            </a>
                         </li>
                     </ul>
-                    <div class="mt-8">
-                        <a href="https://wa.me/6287717052018" target="_blank" class="w-full py-3 bg-green-500 hover:bg-green-600 text-white rounded-xl font-semibold flex items-center justify-center gap-2 transition-colors">
-                            <i data-lucide="phone" class="w-5 h-5"></i> Chat WhatsApp
-                        </a>
-                    </div>
+                    <a href="https://wa.me/6287717052018" target="_blank" class="w-full py-3.5 bg-green-500 hover:bg-green-600 text-white rounded-xl font-bold flex items-center justify-center gap-2 transition-all transform hover:-translate-y-1 shadow-[0_0_15px_rgba(34,197,94,0.3)]">
+                        <i data-lucide="message-circle" class="w-5 h-5"></i> Chat WhatsApp
+                    </a>
                 </div>
                 
             </div>
             
-            <div class="border-t border-slate-800 pt-8 text-center text-slate-500 text-sm">
-                <p>&copy; 2026 PT. Sinergi Anugrah Nusantara (S.A. Consulting). All rights reserved.</p>
+            <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 reveal">
+                <p class="text-slate-500 text-sm font-medium">
+                    &copy; 2026 PT. Sinergi Anugrah Nusantara. All rights reserved.
+                </p>
+                <div class="flex gap-4">
+                    <!-- Placeholder social links -->
+                    <a href="#" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:bg-orange-500 hover:text-white transition-colors">
+                        <i data-lucide="instagram" class="w-4 h-4"></i>
+                    </a>
+                    <a href="#" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:bg-orange-500 hover:text-white transition-colors">
+                        <i data-lucide="facebook" class="w-4 h-4"></i>
+                    </a>
+                </div>
             </div>
         </div>
     </footer>
 
+    <!-- FLOATING WA BUTTON -->
+    <a href="https://wa.me/6287717052018" target="_blank" class="fixed bottom-6 right-6 z-50 w-14 h-14 bg-green-500 text-white rounded-full flex items-center justify-center shadow-[0_10px_25px_rgba(34,197,94,0.5)] hover:bg-green-600 hover:scale-110 transition-all duration-300 animate-bounce group" style="animation-duration: 2s;">
+        <i data-lucide="message-circle" class="w-7 h-7 group-hover:animate-pulse"></i>
+    </a>
+
     <!-- MODAL LAYANAN DETAIL -->
     <div id="service-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 hidden opacity-0 transition-opacity duration-300">
-        <!-- Backdrop -->
-        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeModal()"></div>
+        <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-md" onclick="closeModal()"></div>
         
-        <!-- Modal Content -->
-        <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col transform transition-transform duration-300 scale-95" id="modal-content-box">
+        <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col transform transition-transform duration-300 scale-95 overflow-hidden border border-slate-100" id="modal-content-box">
+            
             <!-- Modal Header -->
-            <div class="flex items-center justify-between p-4 sm:p-6 border-b border-slate-100 shrink-0">
-                <div class="flex items-center gap-3 sm:gap-4">
-                    <div class="w-10 h-10 sm:w-12 sm:h-12 bg-indigo-50 rounded-xl flex items-center justify-center shrink-0">
-                        <i id="modal-icon" class="w-6 h-6 sm:w-8 sm:h-8 text-orange-500"></i>
+            <div class="relative px-6 py-5 bg-gradient-to-r from-slate-50 to-white border-b border-slate-100 shrink-0 flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div id="modal-icon-container" class="w-12 h-12 rounded-2xl flex items-center justify-center shadow-inner">
+                        <i id="modal-icon" class="w-6 h-6 text-white"></i>
                     </div>
                     <div>
-                        <h3 id="modal-title" class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Judul Kategori</h3>
-                        <p class="text-xs sm:text-sm text-slate-500">Daftar layanan tersedia</p>
+                        <h3 id="modal-title" class="text-xl font-extrabold text-slate-800 tracking-tight">Kategori</h3>
+                        <p class="text-sm text-slate-500 font-medium">Daftar perizinan & dokumen</p>
                     </div>
                 </div>
-                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 hover:bg-slate-100 p-2 rounded-full transition-colors shrink-0">
-                    <i data-lucide="x" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-red-500 hover:bg-red-50 p-2.5 rounded-full transition-colors shrink-0">
+                    <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <!-- Modal Body (Scrollable List) -->
-            <div class="p-4 sm:p-6 overflow-y-auto flex-1 bg-slate-50">
-                <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto shadow-sm">
-                    <table class="min-w-full divide-y divide-slate-200">
-                        <thead class="bg-slate-100">
-                            <tr>
-                                <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider w-24">Kode</th>
-                                <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider w-32">Item</th>
-                                <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Deskripsi Layanan</th>
-                            </tr>
-                        </thead>
-                        <tbody id="modal-table-body" class="bg-white divide-y divide-slate-100">
-                            <!-- Data diisi oleh JavaScript -->
-                        </tbody>
-                    </table>
-                </div>
+            <!-- Modal Body -->
+            <div class="p-0 overflow-y-auto flex-1 bg-slate-50/50 relative custom-scrollbar">
+                <table class="min-w-full divide-y divide-slate-200">
+                    <thead class="bg-slate-100/80 sticky top-0 backdrop-blur-sm z-10">
+                        <tr>
+                            <th scope="col" class="px-6 py-3.5 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider w-24">Kode</th>
+                            <th scope="col" class="px-6 py-3.5 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider w-32">Item ID</th>
+                            <th scope="col" class="px-6 py-3.5 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider">Nama & Deskripsi Layanan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modal-table-body" class="bg-white divide-y divide-slate-100">
+                        <!-- Data diisi oleh JS -->
+                    </tbody>
+                </table>
             </div>
 
             <!-- Modal Footer -->
-            <div class="p-4 sm:p-6 border-t border-slate-100 bg-white rounded-b-2xl flex flex-col sm:flex-row justify-between items-center gap-4 shrink-0">
-                <p class="text-sm text-slate-500 hidden sm:block">Butuh bantuan memilih layanan?</p>
+            <div class="px-6 py-4 bg-white border-t border-slate-100 shrink-0 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <p class="text-sm font-medium text-slate-500 hidden sm:block">Butuh konsultasi lebih lanjut?</p>
                 <div class="flex gap-3 w-full sm:w-auto">
-                    <button onclick="closeModal()" class="flex-1 sm:flex-none px-4 sm:px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold transition-colors text-sm sm:text-base">
+                    <button onclick="closeModal()" class="flex-1 sm:flex-none px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition-colors text-sm">
                         Tutup
                     </button>
-                    <a href="#kontak" onclick="closeModal()" class="flex-1 sm:flex-none px-4 sm:px-6 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-semibold transition-colors text-center shadow-md hover:shadow-lg text-sm sm:text-base">
-                        Tanya Konsultan
+                    <a href="https://wa.me/6287717052018" target="_blank" class="flex-1 sm:flex-none px-6 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-bold transition-colors text-center shadow-md hover:shadow-orange-500/30 text-sm flex items-center justify-center gap-2">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i> Tanya CS
                     </a>
                 </div>
             </div>
@@ -284,9 +375,8 @@
         // --- DATA LAYANAN ---
         const serviceCategories = [
             {
-                id: 'legalitas',
-                title: 'Legalitas Badan Usaha',
-                icon: 'file-text',
+                id: 'legalitas', title: 'Legalitas Badan Usaha', icon: 'file-text',
+                color: 'from-blue-500 to-indigo-600', textGlow: 'group-hover:text-indigo-600',
                 description: 'Layanan dokumen dasar pendirian entitas dan izin komersial.',
                 items: [
                     { code: '0011', idItem: 'FORM PT', name: 'Formulir Pendirian Perseroan Terbatas (PT)' },
@@ -297,9 +387,8 @@
                 ]
             },
             {
-                id: 'gedung',
-                title: 'Perizinan Bangunan & Gedung',
-                icon: 'building',
+                id: 'gedung', title: 'Perizinan Bangunan & Gedung', icon: 'building-2',
+                color: 'from-orange-400 to-red-500', textGlow: 'group-hover:text-orange-600',
                 description: 'Sertifikasi kelayakan fungsi, keamanan, dan pemanfaatan tata ruang.',
                 items: [
                     { code: '0025', idItem: 'PBG', name: 'Persyaratan Persetujuan Bangunan Gedung (PBG) Umum' },
@@ -310,9 +399,8 @@
                 ]
             },
             {
-                id: 'pertanahan',
-                title: 'Perizinan Pertanahan & PBB',
-                icon: 'landmark',
+                id: 'pertanahan', title: 'Perizinan Pertanahan & PBB', icon: 'landmark',
+                color: 'from-emerald-400 to-teal-600', textGlow: 'group-hover:text-emerald-600',
                 description: 'Administrasi lahan, pajak bumi dan bangunan, serta tata letak properti.',
                 items: [
                     { code: '0000', idItem: 'BN-PBB', name: 'Balik Nama atau Pecah PBB' },
@@ -323,9 +411,8 @@
                 ]
             },
             {
-                id: 'lingkungan',
-                title: 'Lingkungan & Limbah',
-                icon: 'leaf',
+                id: 'lingkungan', title: 'Lingkungan & Limbah', icon: 'leaf',
+                color: 'from-green-500 to-emerald-600', textGlow: 'group-hover:text-green-600',
                 description: 'Regulasi baku mutu lingkungan hidup dan tata kelola limbah (LINGKER).',
                 items: [
                     { code: '0001', idItem: 'TPSLB3', name: 'Izin Penyimpanan Sementara Limbah Bahan Berbahaya dan Beracun' },
@@ -337,9 +424,8 @@
                 ]
             },
             {
-                id: 'sektoral',
-                title: 'Reklame & Sektoral Khusus',
-                icon: 'megaphone',
+                id: 'sektoral', title: 'Reklame & Khusus', icon: 'megaphone',
+                color: 'from-purple-500 to-pink-600', textGlow: 'group-hover:text-purple-600',
                 description: 'Media luar ruang, transportasi logistik, dan layanan pengadilan sipil.',
                 items: [
                     { code: '006A', idItem: 'IPR', name: 'Izin Penyelenggaraan Reklame' },
@@ -357,44 +443,85 @@
 
         // --- DAFTAR KLIEN ---
         const clients = [
-            "PT. Horn Ming Indonesia (Puma)", "Crystal Jade", "Sudirman Plaza", "Kementerian Kesehatan RI",
+            "PT. Horn Ming Indonesia (Puma)", "Crystal Jade", "Sudirman Plaza", "Kemenkes RI",
             "PPM", "Ibis Styles Hotels", "Cosmax", "Bukit Pelangi Golf", 
-            "PT. Central Mega Kencana", "Hanson International", "Shangri-La Hotel", "Diamond Group",
-            "PT. Pratama Abadi Industri", "Amaris Hotel", "PT. Logam Jaya Abadi", "Cipta Karya Waterindo"
+            "Central Mega Kencana", "Hanson International", "Shangri-La Hotel", "Diamond Group",
+            "Pratama Abadi Industri", "Amaris Hotel", "Logam Jaya Abadi", "Cipta Karya Waterindo"
         ];
 
         // --- RENDER CONTENT INITIALIZATION ---
         document.addEventListener('DOMContentLoaded', () => {
-            // Render Services Grid
+            // Render Services
             const servicesGrid = document.getElementById('services-grid');
+            let delay = 0;
+            
             serviceCategories.forEach(category => {
                 const card = document.createElement('div');
-                card.className = "bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl border border-slate-100 cursor-pointer transition-all duration-300 group hover:-translate-y-1";
+                card.className = `reveal bg-white rounded-[2rem] p-8 shadow-md border border-slate-100 cursor-pointer hover-glow group transition-all duration-300 transform hover:-translate-y-2 relative overflow-hidden`;
+                card.style.transitionDelay = `${delay}s`;
                 card.onclick = () => openModal(category.id);
+                
+                // decorative gradient bg hover
+                const bgGradient = document.createElement('div');
+                bgGradient.className = `absolute inset-0 bg-gradient-to-br ${category.color} opacity-0 group-hover:opacity-5 transition-opacity duration-300`;
+                
                 card.innerHTML = `
-                    <div class="w-16 h-16 bg-indigo-50 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-                        <i data-lucide="${category.icon}" class="w-8 h-8 text-orange-500"></i>
+                    <div class="w-16 h-16 bg-gradient-to-br ${category.color} rounded-2xl flex items-center justify-center mb-6 shadow-lg transform group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
+                        <i data-lucide="${category.icon}" class="w-8 h-8 text-white"></i>
                     </div>
-                    <h3 class="text-xl font-bold text-slate-900 mb-3">${category.title}</h3>
-                    <p class="text-slate-600 mb-6 line-clamp-2">${category.description}</p>
-                    <div class="flex items-center text-orange-500 font-semibold text-sm group-hover:text-orange-600">
-                        Lihat ${category.items.length} Layanan <i data-lucide="chevron-right" class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"></i>
+                    <h3 class="text-xl font-extrabold text-slate-800 mb-3 tracking-tight ${category.textGlow} transition-colors">${category.title}</h3>
+                    <p class="text-slate-500 mb-8 font-medium text-sm leading-relaxed">${category.description}</p>
+                    <div class="absolute bottom-8 left-8 right-8 flex items-center justify-between border-t border-slate-100 pt-4 mt-auto">
+                        <span class="text-sm font-bold text-slate-400 group-hover:text-slate-800 transition-colors">${category.items.length} Item</span>
+                        <div class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-slate-800 transition-colors">
+                            <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-white transition-colors"></i>
+                        </div>
                     </div>
                 `;
+                card.appendChild(bgGradient);
                 servicesGrid.appendChild(card);
+                delay += 0.15; // staggering effect
             });
 
-            // Render Clients
-            const clientsContainer = document.getElementById('clients-container');
-            clients.forEach(client => {
-                const badge = document.createElement('div');
-                badge.className = "px-5 py-2.5 sm:px-6 sm:py-3 bg-slate-50 border border-slate-200 rounded-full text-slate-700 font-medium text-xs sm:text-sm hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-colors cursor-default shadow-sm";
-                badge.innerText = client;
-                clientsContainer.appendChild(badge);
-            });
+            // Render Clients (Marquee)
+            const clientsTrack = document.getElementById('clients-track');
+            
+            // Render card function
+            const renderClientBadge = (client) => {
+                return `
+                <div class="px-8 py-4 bg-white border border-slate-100 rounded-2xl shadow-sm flex-shrink-0 flex items-center justify-center hover:border-orange-200 hover:shadow-md transition-all cursor-default">
+                    <span class="text-slate-700 font-bold text-sm uppercase tracking-wider">${client}</span>
+                </div>
+                `;
+            };
+
+            let marqueeHTML = '';
+            // Render original list
+            clients.forEach(c => marqueeHTML += renderClientBadge(c));
+            // Duplicate 3 times to ensure infinite scroll is completely seamless even on ultrawide monitors
+            marqueeHTML += marqueeHTML + marqueeHTML;
+            
+            clientsTrack.innerHTML = marqueeHTML;
 
             // Initialize Lucide Icons
             lucide.createIcons();
+
+            // Set up Intersection Observer for Scroll Animations
+            const revealElements = document.querySelectorAll('.reveal');
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        // Optional: unobserve if you only want it to animate once
+                        revealObserver.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: "0px 0px -50px 0px"
+            });
+
+            revealElements.forEach(el => revealObserver.observe(el));
         });
 
         // --- MOBILE MENU LOGIC ---
@@ -411,42 +538,45 @@
             const category = serviceCategories.find(c => c.id === categoryId);
             if(!category) return;
 
-            // Set Header
+            // Set Header Content & Color
             document.getElementById('modal-title').innerText = category.title;
+            const iconContainer = document.getElementById('modal-icon-container');
+            iconContainer.className = `w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg bg-gradient-to-br ${category.color}`;
+            
             const iconEl = document.getElementById('modal-icon');
             iconEl.setAttribute('data-lucide', category.icon);
 
             // Set Table Content
             const tbody = document.getElementById('modal-table-body');
             tbody.innerHTML = '';
-            category.items.forEach(item => {
+            category.items.forEach((item, index) => {
                 tbody.innerHTML += `
-                    <tr class="hover:bg-indigo-50/50 transition-colors group">
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-slate-500">${item.code}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-orange-600">${item.idItem}</td>
-                        <td class="px-6 py-4 text-sm text-slate-700 font-medium group-hover:text-indigo-900">${item.name}</td>
+                    <tr class="hover:bg-slate-50 transition-colors group cursor-default">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="inline-flex px-2.5 py-1 rounded-md bg-slate-100 text-slate-500 font-mono text-xs font-bold">${item.code}</span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-[13px] font-bold text-orange-600">${item.idItem}</td>
+                        <td class="px-6 py-4 text-[13px] text-slate-700 font-medium group-hover:text-indigo-900 leading-snug">${item.name}</td>
                     </tr>
                 `;
             });
 
-            // Re-render icons specifically for the modal header icon
+            // Re-render icons
             lucide.createIcons();
 
-            // Show Modal with Animation
+            // Animate In
             modal.classList.remove('hidden');
-            // Small delay to allow display:block to apply before animating opacity
             setTimeout(() => {
                 modal.classList.remove('opacity-0');
                 modalContentBox.classList.remove('scale-95');
                 modalContentBox.classList.add('scale-100');
             }, 10);
             
-            // Prevent body scroll
-            document.body.style.overflow = 'hidden';
+            document.body.style.overflow = 'hidden'; // prevent scroll behind modal
         }
 
         function closeModal() {
-            // Animate out
+            // Animate Out
             modal.classList.add('opacity-0');
             modalContentBox.classList.remove('scale-100');
             modalContentBox.classList.add('scale-95');
@@ -454,7 +584,7 @@
             setTimeout(() => {
                 modal.classList.add('hidden');
                 document.body.style.overflow = 'auto';
-            }, 300); // match duration-300
+            }, 300);
         }
     </script>
 </body>
