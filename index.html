@@ -74,6 +74,7 @@
                 <!-- Desktop Menu -->
                 <div class="hidden md:flex items-center space-x-8">
                     <a href="#beranda" class="text-sm font-semibold text-slate-600 hover:text-orange-600 transition-colors">Beranda</a>
+                    <a href="#profil" class="text-sm font-semibold text-slate-600 hover:text-orange-600 transition-colors">Profil</a>
                     <a href="#layanan" class="text-sm font-semibold text-slate-600 hover:text-orange-600 transition-colors">Layanan</a>
                     <a href="#klien" class="text-sm font-semibold text-slate-600 hover:text-orange-600 transition-colors">Klien</a>
                     <a href="#kontak" class="group relative px-6 py-2.5 rounded-full bg-indigo-950 text-white font-semibold text-sm transition-all hover:bg-orange-600 hover:shadow-[0_0_20px_rgba(234,88,12,0.4)] overflow-hidden">
@@ -95,6 +96,7 @@
         <div id="mobile-menu" class="hidden md:hidden absolute top-20 left-0 w-full bg-white border-b border-slate-100 shadow-2xl origin-top animate-in slide-in-from-top-2 duration-200">
             <div class="px-4 py-4 space-y-2">
                 <a href="#beranda" onclick="toggleMobileMenu()" class="block px-4 py-3 text-base font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors">Beranda</a>
+                <a href="#profil" onclick="toggleMobileMenu()" class="block px-4 py-3 text-base font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors">Profil Perusahaan</a>
                 <a href="#layanan" onclick="toggleMobileMenu()" class="block px-4 py-3 text-base font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors">Layanan Kami</a>
                 <a href="#klien" onclick="toggleMobileMenu()" class="block px-4 py-3 text-base font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors">Klien</a>
                 <a href="#kontak" onclick="toggleMobileMenu()" class="block px-4 py-3 text-base font-bold text-orange-600 bg-orange-50 rounded-xl transition-colors text-center mt-4">Konsultasi Gratis</a>
@@ -187,8 +189,91 @@
         <!-- Custom Shape Divider -->
         <div class="absolute bottom-0 left-0 w-full overflow-hidden leading-[0] transform rotate-180">
             <svg class="block w-full h-[50px] lg:h-[80px]" viewBox="0 0 1200 120" preserveAspectRatio="none">
-                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" fill="#f8fafc"></path>
+                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" fill="#ffffff"></path>
             </svg>
+        </div>
+    </section>
+
+    <!-- COMPANY PROFILE SECTION -->
+    <section id="profil" class="py-24 bg-white relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                
+                <!-- Left Content: Text Profile -->
+                <div class="reveal relative z-10">
+                    <span class="text-orange-600 font-bold tracking-wider text-sm uppercase mb-3 block flex items-center gap-2">
+                        <span class="w-8 h-0.5 bg-orange-600"></span> Tentang Perusahaan
+                    </span>
+                    <h2 class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-indigo-950 mb-6 tracking-tight leading-[1.2]">
+                        Mitra Strategis Untuk <br/><span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-400">Legalitas Bisnis</span> Anda.
+                    </h2>
+                    <p class="text-slate-600 text-lg leading-relaxed mb-6">
+                        <strong class="text-indigo-950 font-bold">PT. Sinergi Anugrah Nusantara (S.A. Consulting)</strong> hadir sebagai solusi menyeluruh dalam menghadapi kompleksitas regulasi dan birokrasi di Indonesia.
+                    </p>
+                    <p class="text-slate-600 leading-relaxed mb-10">
+                        Kami adalah konsultan yang mendedikasikan diri untuk mempermudah langkah para pelaku usaha—mulai dari pendirian awal, perizinan bangunan gedung, aspek pertanahan, hingga dokumen teknis lingkungan hidup. Kami memastikan setiap proses berjalan sesuai kaidah hukum, hemat waktu, dan efisien.
+                    </p>
+
+                    <!-- Stats / Mini Features -->
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="border-l-4 border-indigo-600 pl-4">
+                            <h4 class="text-3xl font-extrabold text-indigo-950 mb-1">Terpadu</h4>
+                            <p class="text-sm text-slate-500 font-medium">Layanan Hulu ke Hilir</p>
+                        </div>
+                        <div class="border-l-4 border-orange-500 pl-4">
+                            <h4 class="text-3xl font-extrabold text-indigo-950 mb-1">Edukasi</h4>
+                            <p class="text-sm text-slate-500 font-medium">Pemahaman Regulasi</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Content: Visual/Images -->
+                <div class="reveal relative" style="transition-delay: 0.2s;">
+                    <!-- Decorative background behind images -->
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-gradient-to-tr from-indigo-50 to-orange-50 rounded-full blur-3xl -z-10"></div>
+                    
+                    <div class="grid grid-cols-2 gap-4 relative">
+                        <!-- Image 1 -->
+                        <div class="space-y-4 pt-12 transform translate-y-8">
+                            <div class="bg-indigo-100 rounded-3xl overflow-hidden shadow-lg h-48 sm:h-64 relative group">
+                                <img src="https://images.unsplash.com/photo-1556761175-4b46a572b786?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Consulting Meeting" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                                <div class="absolute inset-0 bg-indigo-900/20 group-hover:bg-transparent transition-colors duration-500"></div>
+                            </div>
+                            <div class="bg-slate-100 rounded-3xl p-6 shadow-sm border border-slate-200">
+                                <i data-lucide="scale" class="w-8 h-8 text-orange-500 mb-3"></i>
+                                <h4 class="font-bold text-slate-800">Kepatuhan Hukum</h4>
+                                <p class="text-xs text-slate-500 mt-1">Sesuai regulasi terbaru</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Image 2 -->
+                        <div class="space-y-4">
+                            <div class="bg-slate-100 rounded-3xl p-6 shadow-sm border border-slate-200 relative overflow-hidden">
+                                <div class="absolute -right-4 -top-4 w-16 h-16 bg-orange-100 rounded-full blur-xl"></div>
+                                <i data-lucide="shield-check" class="w-8 h-8 text-indigo-600 mb-3 relative z-10"></i>
+                                <h4 class="font-bold text-slate-800 relative z-10">Izin Tepat Waktu</h4>
+                                <p class="text-xs text-slate-500 mt-1 relative z-10">Operasional lancar</p>
+                            </div>
+                            <div class="bg-orange-100 rounded-3xl overflow-hidden shadow-lg h-48 sm:h-64 relative group">
+                                <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Office Building" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                                <div class="absolute inset-0 bg-orange-900/20 group-hover:bg-transparent transition-colors duration-500"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Floating Badge -->
+                    <div class="absolute top-1/2 -left-8 sm:-left-12 transform -translate-y-1/2 bg-white p-4 rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.1)] border border-slate-100 flex items-center gap-4 animate-float">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center shrink-0">
+                            <i data-lucide="briefcase" class="w-6 h-6 text-green-600"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-500 uppercase">Fokus Utama</p>
+                            <p class="text-sm font-extrabold text-indigo-950">Legalitas & Izin</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
         </div>
     </section>
 
