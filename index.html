@@ -144,48 +144,87 @@
                     </div>
                 </div>
                 
-                <!-- Hero Interactive Cards -->
-                <div class="hidden lg:block relative reveal" style="transition-delay: 0.2s;">
-                    <div class="absolute inset-0 bg-gradient-to-tr from-indigo-500 to-orange-400 rounded-[2.5rem] transform rotate-3 blur-2xl opacity-20 animate-pulse"></div>
-                    <div class="glass-card rounded-[2rem] p-8 relative transform -rotate-2 hover:rotate-0 transition-all duration-500 shadow-2xl">
-                        <div class="flex items-center gap-4 mb-8">
+                <!-- Hero Interactive Cards (DIPERBARUI) -->
+                <div class="hidden lg:block relative reveal w-full" style="transition-delay: 0.2s;">
+                    <!-- Glow Background Card -->
+                    <div class="absolute inset-0 bg-gradient-to-tr from-indigo-500 to-orange-400 rounded-[2.5rem] transform rotate-3 blur-2xl opacity-25 animate-pulse"></div>
+                    
+                    <!-- Main Feature Card -->
+                    <div class="glass-card rounded-[2rem] p-7 relative transform -rotate-1 hover:rotate-0 transition-all duration-500 shadow-2xl z-10 border border-white/30">
+                        <div class="flex items-center gap-4 mb-6">
                             <div class="w-14 h-14 bg-gradient-to-br from-indigo-100 to-indigo-50 rounded-2xl flex items-center justify-center shadow-inner border border-indigo-100">
                                 <i data-lucide="award" class="w-7 h-7 text-indigo-600"></i>
                             </div>
                             <div>
                                 <h3 class="font-extrabold text-2xl text-slate-800">S.A.C Advantage</h3>
-                                <p class="text-slate-500 font-medium">Nilai lebih untuk bisnis Anda</p>
+                                <p class="text-slate-500 font-medium text-sm">Nilai unggul layanan kami</p>
                             </div>
                         </div>
-                        <div class="space-y-5">
-                            <div class="flex items-center gap-4 group cursor-default">
-                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-green-50 flex items-center justify-center group-hover:scale-110 transition-transform group-hover:bg-green-100">
-                                    <i data-lucide="check" class="w-5 h-5 text-green-600"></i>
+                        
+                        <!-- Grid 2x2 Layout -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <!-- Box 1 -->
+                            <div class="p-4 rounded-2xl bg-white/50 border border-white/60 hover:bg-white hover:shadow-md transition-all group cursor-default">
+                                <div class="w-10 h-10 rounded-full bg-green-50 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                                    <i data-lucide="book-open" class="w-5 h-5 text-green-600"></i>
                                 </div>
-                                <div>
-                                    <h4 class="text-slate-800 font-bold text-sm">Mengutamakan 'Edukasi'</h4>
-                                    <p class="text-slate-500 text-xs mt-0.5">Pemahaman penuh untuk klien</p>
-                                </div>
+                                <h4 class="text-slate-800 font-bold text-sm mb-1">Fokus 'Edukasi'</h4>
+                                <p class="text-slate-500 text-[11px] leading-relaxed font-medium">Pemahaman regulasi penuh bagi klien</p>
                             </div>
-                            <div class="flex items-center gap-4 group cursor-default">
-                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center group-hover:scale-110 transition-transform group-hover:bg-indigo-100">
-                                    <i data-lucide="users" class="w-5 h-5 text-indigo-600"></i>
+                            <!-- Box 2 -->
+                            <div class="p-4 rounded-2xl bg-white/50 border border-white/60 hover:bg-white hover:shadow-md transition-all group cursor-default">
+                                <div class="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                                    <i data-lucide="users-round" class="w-5 h-5 text-indigo-600"></i>
                                 </div>
-                                <div>
-                                    <h4 class="text-slate-800 font-bold text-sm">Tim Profesional</h4>
-                                    <p class="text-slate-500 text-xs mt-0.5">Penanganan oleh ahli tersertifikasi</p>
-                                </div>
+                                <h4 class="text-slate-800 font-bold text-sm mb-1">Tim Profesional</h4>
+                                <p class="text-slate-500 text-[11px] leading-relaxed font-medium">Penanganan oleh ahli tersertifikasi</p>
                             </div>
-                            <div class="flex items-center gap-4 group cursor-default">
-                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-orange-50 flex items-center justify-center group-hover:scale-110 transition-transform group-hover:bg-orange-100">
+                            <!-- Box 3 -->
+                            <div class="p-4 rounded-2xl bg-white/50 border border-white/60 hover:bg-white hover:shadow-md transition-all group cursor-default">
+                                <div class="w-10 h-10 rounded-full bg-orange-50 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                                     <i data-lucide="pie-chart" class="w-5 h-5 text-orange-600"></i>
                                 </div>
-                                <div>
-                                    <h4 class="text-slate-800 font-bold text-sm">Efisiensi Biaya</h4>
-                                    <p class="text-slate-500 text-xs mt-0.5">Transparan tanpa biaya tersembunyi</p>
+                                <h4 class="text-slate-800 font-bold text-sm mb-1">Efisiensi Biaya</h4>
+                                <p class="text-slate-500 text-[11px] leading-relaxed font-medium">Transparan tanpa ada biaya tersembunyi</p>
+                            </div>
+                            <!-- Box 4 -->
+                            <div class="p-4 rounded-2xl bg-white/50 border border-white/60 hover:bg-white hover:shadow-md transition-all group cursor-default">
+                                <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                                    <i data-lucide="message-square-text" class="w-5 h-5 text-blue-600"></i>
                                 </div>
+                                <h4 class="text-slate-800 font-bold text-sm mb-1">Gratis Konsultasi</h4>
+                                <p class="text-slate-500 text-[11px] leading-relaxed font-medium">Layanan diskusi & solusi awal gratis</p>
                             </div>
                         </div>
+                    </div>
+
+                    <!-- Floating Mini Card 1: Trust Rating -->
+                    <div class="absolute -bottom-6 -right-6 glass-card p-3 sm:p-4 rounded-2xl shadow-xl border border-white/40 flex items-center gap-3 z-20 animate-float transform rotate-3">
+                        <div class="flex -space-x-3">
+                            <!-- Dummy client avatars -->
+                            <img class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 border-white object-cover shadow-sm" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=100&q=80" alt="Client 1">
+                            <img class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 border-white object-cover shadow-sm" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=100&q=80" alt="Client 2">
+                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 border-white bg-indigo-100 flex items-center justify-center text-[10px] sm:text-xs font-extrabold text-indigo-600 shadow-sm">50+</div>
+                        </div>
+                        <div>
+                            <div class="flex text-amber-400 mb-0.5">
+                                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                            </div>
+                            <p class="text-[11px] sm:text-xs font-bold text-slate-700">Klien Terpercaya</p>
+                        </div>
+                    </div>
+
+                    <!-- Floating Badge 2: Verified Label -->
+                    <div class="absolute -top-5 -left-5 glass-card px-4 py-2 sm:px-5 sm:py-2.5 rounded-full shadow-lg border border-white/40 flex items-center gap-2 z-20 animate-float-delayed transform -rotate-2">
+                        <span class="relative flex h-2.5 w-2.5">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
+                        </span>
+                        <span class="text-xs sm:text-sm font-bold text-slate-700">Resmi & Terdaftar</span>
                     </div>
                 </div>
             </div>
@@ -429,20 +468,9 @@
                 </button>
             </div>
 
-            <!-- Modal Body -->
-            <div class="p-0 overflow-y-auto flex-1 bg-slate-50/50 relative custom-scrollbar">
-                <table class="min-w-full divide-y divide-slate-200">
-                    <thead class="bg-slate-100/80 sticky top-0 backdrop-blur-sm z-10">
-                        <tr>
-                            <th scope="col" class="px-6 py-3.5 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider w-24">Kode</th>
-                            <th scope="col" class="px-6 py-3.5 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider w-32">Item ID</th>
-                            <th scope="col" class="px-6 py-3.5 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider">Nama & Deskripsi Layanan</th>
-                        </tr>
-                    </thead>
-                    <tbody id="modal-table-body" class="bg-white divide-y divide-slate-100">
-                        <!-- Data diisi oleh JS -->
-                    </tbody>
-                </table>
+            <!-- Modal Body (Updated to remove table and use container) -->
+            <div id="modal-body-container" class="p-0 overflow-y-auto flex-1 bg-slate-50/50 relative custom-scrollbar">
+                <!-- Data diisi oleh JS dalam bentuk Grid Card -->
             </div>
 
             <!-- Modal Footer -->
@@ -462,71 +490,122 @@
 
     <!-- MAIN JAVASCRIPT -->
     <script>
-        // --- DATA LAYANAN ---
+        // --- DATA LAYANAN (DIPERBARUI DENGAN UI CARD & IKON) ---
         const serviceCategories = [
             {
-                id: 'legalitas', title: 'Legalitas Badan Usaha', icon: 'file-text',
+                id: 'pendirian', title: 'Pendirian Badan Usaha', icon: 'building-2',
                 color: 'from-blue-500 to-indigo-600', textGlow: 'group-hover:text-indigo-600',
-                description: 'Layanan dokumen dasar pendirian entitas dan izin komersial.',
+                iconColor: 'text-indigo-600', iconBg: 'bg-indigo-50', hoverBorder: 'hover:border-indigo-300',
+                description: 'Pendirian legalitas entitas bisnis skala mikro hingga multinasional.',
                 items: [
-                    { code: '0011', idItem: 'FORM PT', name: 'Formulir Pendirian Perseroan Terbatas (PT)' },
-                    { code: '0012', idItem: 'PT-0', name: 'Pendirian PT Perseorangan' },
-                    { code: '0020', idItem: 'VER-PSKU', name: 'Syarat Permohonan IUI Verifikasi Pemenuhan Standar Kegiatan Usaha' },
-                    { code: '0021', idItem: 'PKP', name: 'Syarat Pengukuhan PKP (Pengusaha Kena Pajak)' },
-                    { code: '0019', idItem: 'NPWP-PA', name: 'Dokumen Pemindahan Alamat PT pada NPWP' },
+                    { name: "PT (Perseroan Terbatas)", icon: "building" },
+                    { name: "PT Perorangan / Mikro", icon: "user-check" },
+                    { name: "PT PMA (Modal Asing)", icon: "globe" },
+                    { name: "CV & Firma", icon: "users" },
+                    { name: "Yayasan & Perkumpulan", icon: "heart-handshake" },
+                    { name: "Persekutuan Perdata", icon: "briefcase" },
+                    { name: "Koperasi & Organisasi", icon: "network" }
                 ]
             },
             {
-                id: 'gedung', title: 'Perizinan Bangunan & Gedung', icon: 'building-2',
+                id: 'perizinan_oss', title: 'Perizinan Usaha & OSS', icon: 'file-check-2',
+                color: 'from-cyan-500 to-blue-600', textGlow: 'group-hover:text-blue-600',
+                iconColor: 'text-blue-600', iconBg: 'bg-blue-50', hoverBorder: 'hover:border-blue-300',
+                description: 'Pengurusan sistem perizinan terintegrasi dan dokumen perpajakan.',
+                items: [
+                    { name: "Pembuatan NIB & Akun OSS", icon: "laptop" },
+                    { name: "Kesesuaian Tata Ruang (PKKPR)", icon: "map-pin" },
+                    { name: "Verifikasi Sertifikat Standar", icon: "file-badge" },
+                    { name: "Tambah / Kurang KBLI", icon: "list-plus" },
+                    { name: "Pengurusan NPWP Perusahaan", icon: "credit-card" },
+                    { name: "Laporan Pajak (Bulanan/Tahunan)", icon: "calculator" }
+                ]
+            },
+            {
+                id: 'hukum_notaris', title: 'Layanan Hukum & Notaris', icon: 'scale',
                 color: 'from-orange-400 to-red-500', textGlow: 'group-hover:text-orange-600',
-                description: 'Sertifikasi kelayakan fungsi, keamanan, dan pemanfaatan tata ruang.',
+                iconColor: 'text-orange-600', iconBg: 'bg-orange-50', hoverBorder: 'hover:border-orange-300',
+                description: 'Fasilitasi akta autentik, perjanjian, dan pendampingan advokasi.',
                 items: [
-                    { code: '0025', idItem: 'PBG', name: 'Persyaratan Persetujuan Bangunan Gedung (PBG) Umum' },
-                    { code: '0013', idItem: 'KRK', name: 'Persyaratan Ketetapan Rencana Kota (KRK)' },
-                    { code: '0024', idItem: 'SLF', name: 'Persyaratan Sertifikat Laik Fungsi (SLF) Bangunan Gedung' },
-                    { code: '0005', idItem: 'SKK', name: 'Izin SKK / RKK Kebakaran' },
-                    { code: '0018', idItem: 'SPPL-IMB', name: 'Syarat Proses SPPL IMB' },
+                    { name: "Akta Perjanjian Jual Beli / Sewa", icon: "file-signature" },
+                    { name: "Akta Waris, Wasiat & Hibah", icon: "scroll" },
+                    { name: "RUPS & Perubahan Direksi", icon: "users-round" },
+                    { name: "Warmeking & Legalisasi", icon: "stamp" },
+                    { name: "Pembuatan Perjanjian (Kontrak)", icon: "handshake" },
+                    { name: "Konsultasi & Legal Opinion", icon: "message-square-quote" },
+                    { name: "Somasi & Mediasi Kasus", icon: "gavel" },
+                    { name: "Hukum Ketenagakerjaan & Keluarga", icon: "shield-alert" }
                 ]
             },
             {
-                id: 'pertanahan', title: 'Perizinan Pertanahan & PBB', icon: 'landmark',
-                color: 'from-emerald-400 to-teal-600', textGlow: 'group-hover:text-emerald-600',
-                description: 'Administrasi lahan, pajak bumi dan bangunan, serta tata letak properti.',
+                id: 'haki_standarisasi', title: 'HAKI & Standarisasi', icon: 'lightbulb',
+                color: 'from-amber-400 to-orange-500', textGlow: 'group-hover:text-amber-600',
+                iconColor: 'text-amber-600', iconBg: 'bg-amber-50', hoverBorder: 'hover:border-amber-300',
+                description: 'Perlindungan merek dagang, hak cipta, dan sertifikasi produk.',
                 items: [
-                    { code: '0000', idItem: 'BN-PBB', name: 'Balik Nama atau Pecah PBB' },
-                    { code: '0010', idItem: 'PM1-PBB', name: 'Dokumen PM1 PBB Pecah & Penggabungan' },
-                    { code: '0026', idItem: 'PM1-PBB-PP', name: 'Dokumen PM1 PBB Pecah dan Penggabungan (Lanjutan)' },
-                    { code: '0023', idItem: 'S-P', name: 'Data dan Persyaratan Site Plan' },
-                    { code: '0022', idItem: 'BAST', name: 'Data dan Persyaratan BAST' },
+                    { name: "Pendaftaran Hak Merek", icon: "trademark" },
+                    { name: "Pendaftaran Hak Cipta", icon: "copyright" },
+                    { name: "Pendaftaran Hak Paten", icon: "award" },
+                    { name: "Pendaftaran Desain Industri", icon: "pen-tool" },
+                    { name: "Sertifikasi HALAL", icon: "check-circle-2" },
+                    { name: "Izin Edar BPOM & PIRT", icon: "package-check" },
+                    { name: "Sertifikasi SNI & ISO", icon: "shield-check" }
                 ]
             },
             {
-                id: 'lingkungan', title: 'Lingkungan & Limbah', icon: 'leaf',
-                color: 'from-green-500 to-emerald-600', textGlow: 'group-hover:text-green-600',
-                description: 'Regulasi baku mutu lingkungan hidup dan tata kelola limbah (LINGKER).',
+                id: 'izin_khusus', title: 'Perizinan Sektoral Khusus', icon: 'briefcase',
+                color: 'from-emerald-400 to-teal-600', textGlow: 'group-hover:text-teal-600',
+                iconColor: 'text-teal-600', iconBg: 'bg-teal-50', hoverBorder: 'hover:border-teal-300',
+                description: 'Izin komersial spesifik untuk berbagai bidang industri dan niaga.',
                 items: [
-                    { code: '0001', idItem: 'TPSLB3', name: 'Izin Penyimpanan Sementara Limbah Bahan Berbahaya dan Beracun' },
-                    { code: '0007', idItem: 'TPSB3', name: 'Izin TPS B3' },
-                    { code: '0002', idItem: 'SIPA', name: 'Izin Pemanfaatan Air Bawah Sumur Pantek' },
-                    { code: '0003', idItem: 'IPAL', name: 'Izin Pemanfaatan Air Limbah' },
-                    { code: '0004', idItem: 'PTK-BMAL', name: 'Izin Pertek Pemenuhan Baku Mutu Air Limbah Pembuangan' },
-                    { code: '0008', idItem: 'PTK-LB3', name: 'Izin Pertek Pengelolaan Limbah B3' },
+                    { name: "Izin Restoran / Cafe / BAR", icon: "utensils" },
+                    { name: "Izin Klinik Pratama & Utama", icon: "stethoscope" },
+                    { name: "Izin Hotel & Kost-kostan", icon: "hotel" },
+                    { name: "Izin Reklame & Papan Nama", icon: "megaphone" },
+                    { name: "SBUJK & SBUJPT (Konstruksi)", icon: "hard-hat" },
+                    { name: "PI Besi/Baja & Kehutanan", icon: "factory" },
+                    { name: "Izin Pariwisata (MICE / BPW)", icon: "ticket" }
                 ]
             },
             {
-                id: 'sektoral', title: 'Reklame & Khusus', icon: 'megaphone',
+                id: 'pertanahan', title: 'Pertanahan & Properti', icon: 'map',
                 color: 'from-purple-500 to-pink-600', textGlow: 'group-hover:text-purple-600',
-                description: 'Media luar ruang, transportasi logistik, dan layanan pengadilan sipil.',
+                iconColor: 'text-purple-600', iconBg: 'bg-purple-50', hoverBorder: 'hover:border-purple-300',
+                description: 'Pengurusan legalitas lahan, pajak bumi, dan urusan sertifikat.',
                 items: [
-                    { code: '006A', idItem: 'IPR', name: 'Izin Penyelenggaraan Reklame' },
-                    { code: '006B', idItem: 'TLBR', name: 'Izin Penyelenggaraan Tata Letak Bangunan Reklame' },
-                    { code: '006C', idItem: 'IMBR', name: 'Izin Mendirikan Reklame' },
-                    { code: '006D', idItem: 'IMBR-EXT', name: 'Syarat IMB Reklame Perpanjangan JAK EVO' },
-                    { code: '0009', idItem: 'IPP', name: 'Izin Pengangkutan dan Penjualan (IPP)' },
-                    { code: '0014', idItem: 'IPP', name: 'Izin Pengangkutan dan Penjualan Batubara' },
-                    { code: '0015', idItem: 'AK', name: 'Syarat Permohonan Akta Kematian di PN Jaksel' },
-                    { code: '0016', idItem: 'PM1-AK', name: 'Dokumen PM1 Kelurahan Surat Pengantar Kematian' },
-                    { code: '0017', idItem: 'IPR-NRTT', name: 'Izin Pemanfaatan Ruang Non Rumah Tinggal Tunggal' },
+                    { name: "Pembuatan Sertifikat Tanah", icon: "file-text" },
+                    { name: "Pengecekan Legalitas ke BPN", icon: "search-check" },
+                    { name: "Akta Jual Beli (AJB) Properti", icon: "home" },
+                    { name: "Balik Nama & Ahli Waris Lahan", icon: "users-round" },
+                    { name: "Pemecahan / Penggabungan PBB", icon: "layout-grid" }
+                ]
+            },
+            {
+                id: 'gedung_lingkungan', title: 'Gedung & Lingkungan', icon: 'leaf',
+                color: 'from-green-500 to-emerald-600', textGlow: 'group-hover:text-green-600',
+                iconColor: 'text-green-600', iconBg: 'bg-green-50', hoverBorder: 'hover:border-green-300',
+                description: 'Sertifikasi bangunan fisik serta dokumen dampak lingkungan.',
+                items: [
+                    { name: "Persetujuan Bangunan Gedung (PBG)", icon: "building" },
+                    { name: "Sertifikat Laik Fungsi (SLF)", icon: "clipboard-check" },
+                    { name: "Dokumen AMDAL & UKL-UPL", icon: "trees" },
+                    { name: "Izin TPS Limbah B3", icon: "trash-2" },
+                    { name: "Izin Pemanfaatan Air (IPAL/SIPA)", icon: "droplets" },
+                    { name: "Ketetapan Rencana Kota (KRK)", icon: "map" },
+                    { name: "Izin SKK / Instalasi Kebakaran", icon: "flame" }
+                ]
+            },
+            {
+                id: 'kitas', title: 'Izin WNA & KITAS', icon: 'plane',
+                color: 'from-rose-400 to-red-600', textGlow: 'group-hover:text-rose-600',
+                iconColor: 'text-rose-600', iconBg: 'bg-rose-50', hoverBorder: 'hover:border-rose-300',
+                description: 'Fasilitasi izin tinggal dan kerja bagi Warga Negara Asing (WNA).',
+                items: [
+                    { name: "KITAS Investor (2 Tahun)", icon: "briefcase" },
+                    { name: "KITAS Pekerja / RPTKA (1 Tahun)", icon: "user-cog" },
+                    { name: "KITAS Keluarga / Penyatuan", icon: "users" },
+                    { name: "Pengurusan Visa & MERP", icon: "passport" },
+                    { name: "Pembayaran PNBP Negara", icon: "landmark" }
                 ]
             }
         ];
@@ -586,9 +665,7 @@
             };
 
             let marqueeHTML = '';
-            // Render original list
             clients.forEach(c => marqueeHTML += renderClientBadge(c));
-            // Duplicate 3 times to ensure infinite scroll is completely seamless even on ultrawide monitors
             marqueeHTML += marqueeHTML + marqueeHTML;
             
             clientsTrack.innerHTML = marqueeHTML;
@@ -602,7 +679,6 @@
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
                         entry.target.classList.add('active');
-                        // Optional: unobserve if you only want it to animate once
                         revealObserver.unobserve(entry.target);
                     }
                 });
@@ -620,7 +696,7 @@
             mobileMenu.classList.toggle('hidden');
         }
 
-        // --- MODAL LOGIC ---
+        // --- MODAL LOGIC (DIPERBARUI DENGAN UI KARTU & SHAPE DINAMIS) ---
         const modal = document.getElementById('service-modal');
         const modalContentBox = document.getElementById('modal-content-box');
         
@@ -636,22 +712,50 @@
             const iconEl = document.getElementById('modal-icon');
             iconEl.setAttribute('data-lucide', category.icon);
 
-            // Set Table Content
-            const tbody = document.getElementById('modal-table-body');
-            tbody.innerHTML = '';
-            category.items.forEach((item, index) => {
-                tbody.innerHTML += `
-                    <tr class="hover:bg-slate-50 transition-colors group cursor-default">
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <span class="inline-flex px-2.5 py-1 rounded-md bg-slate-100 text-slate-500 font-mono text-xs font-bold">${item.code}</span>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-[13px] font-bold text-orange-600">${item.idItem}</td>
-                        <td class="px-6 py-4 text-[13px] text-slate-700 font-medium group-hover:text-indigo-900 leading-snug">${item.name}</td>
-                    </tr>
+            // Set Grid Items Content (Rich Card UI + Shapes)
+            const modalBodyContainer = document.getElementById('modal-body-container');
+            
+            // Background patterns & shapes
+            let itemsHTML = `
+                <!-- Polkadot Pattern -->
+                <div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(#000 1.5px, transparent 1.5px); background-size: 20px 20px;"></div>
+                
+                <!-- Glow Shape Dinamis Sesuai Warna Kategori -->
+                <div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br ${category.color} opacity-10 rounded-full blur-3xl pointer-events-none transform translate-x-1/3 -translate-y-1/3"></div>
+                
+                <div class="relative z-10 p-5 sm:p-7">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            `;
+            
+            category.items.forEach((item) => {
+                itemsHTML += `
+                    <div class="group flex items-center gap-4 p-3.5 sm:p-4 bg-white border border-slate-100 rounded-2xl ${category.hoverBorder} hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] hover:-translate-y-1 transition-all duration-300 cursor-default">
+                        
+                        <!-- Icon Box -->
+                        <div class="flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform ${category.iconBg} border border-white">
+                            <i data-lucide="${item.icon}" class="w-6 h-6 ${category.iconColor}"></i>
+                        </div>
+                        
+                        <!-- Text -->
+                        <div class="flex-1">
+                            <h4 class="text-[13px] sm:text-sm font-extrabold text-slate-700 leading-tight group-hover:${category.iconColor} transition-colors">${item.name}</h4>
+                        </div>
+                        
+                        <!-- Arrow (Muncul saat di hover) -->
+                        <div class="opacity-0 group-hover:opacity-100 transition-opacity transform translate-x-[-10px] group-hover:translate-x-0 duration-300">
+                            <i data-lucide="chevron-right" class="w-5 h-5 text-slate-300"></i>
+                        </div>
+                    </div>
                 `;
             });
+            
+            itemsHTML += `
+                    </div>
+                </div>
+            `;
+            modalBodyContainer.innerHTML = itemsHTML;
 
-            // Re-render icons
+            // Re-render icons for the newly added elements
             lucide.createIcons();
 
             // Animate In
