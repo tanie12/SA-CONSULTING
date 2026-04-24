@@ -59,6 +59,21 @@
             box-shadow: 0 0 25px rgba(249, 115, 22, 0.15);
             border-color: rgba(249, 115, 22, 0.3);
         }
+
+        /* Custom Scrollbar untuk Chatbot & Modal */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden selection:bg-orange-500 selection:text-white">
@@ -442,9 +457,46 @@
     </footer>
 
     <!-- FLOATING WA BUTTON -->
-    <a href="https://wa.me/6287717052018" target="_blank" class="fixed bottom-6 right-6 z-50 w-14 h-14 bg-green-500 text-white rounded-full flex items-center justify-center shadow-[0_10px_25px_rgba(34,197,94,0.5)] hover:bg-green-600 hover:scale-110 transition-all duration-300 animate-bounce group" style="animation-duration: 2s;">
+    <a href="https://wa.me/6287717052018" target="_blank" class="fixed bottom-6 right-4 sm:right-6 z-50 w-14 h-14 bg-green-500 text-white rounded-full flex items-center justify-center shadow-[0_10px_25px_rgba(34,197,94,0.5)] hover:bg-green-600 hover:scale-110 transition-all duration-300 animate-bounce group" style="animation-duration: 2s;">
         <i data-lucide="message-circle" class="w-7 h-7 group-hover:animate-pulse"></i>
     </a>
+
+    <!-- FLOATING CHATBOT BUTTON -->
+    <button id="chatbot-toggle" class="fixed bottom-24 right-4 sm:right-6 z-50 w-14 h-14 bg-indigo-950 text-white rounded-full flex items-center justify-center shadow-[0_10px_25px_rgba(30,27,75,0.4)] hover:bg-indigo-800 hover:scale-110 transition-all duration-300 group">
+        <i data-lucide="bot" class="w-7 h-7 group-hover:animate-pulse"></i>
+    </button>
+
+    <!-- CHATBOT WINDOW -->
+    <div id="chatbot-window" class="fixed bottom-20 sm:bottom-24 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-100 flex flex-col overflow-hidden transition-all duration-300 origin-bottom-right scale-0 opacity-0 max-h-[75vh] sm:max-h-[80vh]">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-indigo-950 to-indigo-900 p-4 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-white/10 border border-white/20 flex items-center justify-center shadow-inner">
+                    <i data-lucide="bot" class="w-6 h-6 text-orange-400"></i>
+                </div>
+                <div>
+                    <h4 class="text-white font-extrabold text-sm tracking-tight">S.A.C Assistant</h4>
+                    <p class="text-indigo-200 text-[10px] font-medium flex items-center gap-1.5 mt-0.5"><span class="relative flex h-1.5 w-1.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span><span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-green-500"></span></span> Online</p>
+                </div>
+            </div>
+            <button id="chatbot-close" class="text-indigo-200 hover:text-white hover:bg-white/10 p-2 rounded-full transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <!-- Messages Area -->
+        <div id="chatbot-messages" class="flex-1 p-4 sm:p-5 h-[50vh] sm:h-[26rem] overflow-y-auto bg-slate-50 block scroll-smooth custom-scrollbar overscroll-contain">
+            <!-- Messages injected via JS -->
+        </div>
+        <!-- Input Area -->
+        <div class="p-3 bg-white border-t border-slate-100 shrink-0">
+            <form id="chatbot-form" class="flex gap-2 relative">
+                <input type="text" id="chatbot-input" placeholder="Ketik pesan Anda..." class="flex-1 bg-slate-100 border border-transparent focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 rounded-2xl text-sm px-4 py-3 outline-none transition-all shadow-inner" autocomplete="off">
+                <button type="submit" class="w-11 h-11 bg-orange-500 hover:bg-orange-600 text-white rounded-2xl flex items-center justify-center shrink-0 transition-colors shadow-md">
+                    <i data-lucide="send" class="w-5 h-5 ml-0.5"></i>
+                </button>
+            </form>
+        </div>
+    </div>
 
     <!-- MODAL LAYANAN DETAIL -->
     <div id="service-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 hidden opacity-0 transition-opacity duration-300">
@@ -601,11 +653,14 @@
                 iconColor: 'text-rose-600', iconBg: 'bg-rose-50', hoverBorder: 'hover:border-rose-300',
                 description: 'Fasilitasi izin tinggal dan kerja bagi Warga Negara Asing (WNA).',
                 items: [
-                    { name: "KITAS Investor (2 Tahun)", icon: "briefcase" },
-                    { name: "KITAS Pekerja / RPTKA (1 Tahun)", icon: "user-cog" },
-                    { name: "KITAS Keluarga / Penyatuan", icon: "users" },
-                    { name: "Pengurusan Visa & MERP", icon: "passport" },
-                    { name: "Pembayaran PNBP Negara", icon: "landmark" }
+                    { name: "KITAS Bekerja", icon: "briefcase" },
+                    { name: "KITAS Investor", icon: "gem" },
+                    { name: "KITAS Pernikahan WNA-WNI", icon: "heart-handshake" },
+                    { name: "KITAS Ex WNI", icon: "user-check" },
+                    { name: "KITAS Pelajar", icon: "graduation-cap" },
+                    { name: "KITAP (Izin Tinggal Tetap)", icon: "home" },
+                    { name: "E-Visa", icon: "passport" },
+                    { name: "RPTKA, IMTA, EPO, dll", icon: "file-text" }
                 ]
             }
         ];
@@ -780,6 +835,278 @@
                 document.body.style.overflow = 'auto';
             }, 300);
         }
+
+        // --- CHATBOT LOGIC (SMART AI INTEGRATION) ---
+        const chatbotWindow = document.getElementById('chatbot-window');
+        const chatbotToggle = document.getElementById('chatbot-toggle');
+        const chatbotClose = document.getElementById('chatbot-close');
+        const chatbotMessages = document.getElementById('chatbot-messages');
+        const chatbotForm = document.getElementById('chatbot-form');
+        const chatbotInput = document.getElementById('chatbot-input');
+        
+        let isChatbotOpen = false;
+        let isFirstTimeOpen = true;
+        let chatHistory = []; // Menyimpan riwayat obrolan AI
+        
+        let chatStep = 'ask_name'; // Tambahan untuk minta nama
+        let currentUserName = 'Guest'; // Menyimpan nama klien
+
+        // Placeholder fungsi Firebase (akan ditimpa oleh module Firebase di bawah)
+        window.logChatMessage = async function(userName, message, sender) {};
+
+        // Prompt Sistem (Otak/Knowledge Base AI)
+        const systemPrompt = `Anda adalah Asisten Virtual (Customer Service) resmi dari S.A. Consulting (PT. Sinergi Anugrah Nusantara). Tugas Anda adalah menjawab pertanyaan klien berdasarkan data perusahaan berikut.
+        
+        [DATA PERUSAHAAN]
+        - Nama: PT. Sinergi Anugrah Nusantara (S.A. Consulting)
+        - Tagline: Mitra Strategis Legalitas Bisnis Anda.
+        - Lokasi Bogor: Jl. Cempaka I no.8 Cileungsi.
+        - Lokasi Jakarta: Sentra Timur Residence S.03.03 G, Jakarta Timur.
+        - Kontak: WA 0877-1705-2018 atau 0819-3248-4286.
+        
+        [LAYANAN KAMI]
+        1. Pendirian Usaha: PT, PT Perorangan, PMA, CV, Firma, Yayasan, Koperasi, Perkumpulan.
+        2. Perizinan & OSS: NIB, NPWP, Verifikasi Standar (SS), PKKPR, KBLI, Laporan Pajak.
+        3. Hukum & Notaris: Akta Jual Beli (AJB), Akta Sewa, Pisah Harta, Waris, Wasiat, Perubahan Direktur/Komisaris, RUPS, Warmeking, Legalisir, Konsultasi Hukum, Somasi, Mediasi.
+        4. HAKI: Hak Merek, Hak Cipta, Paten, Desain Industri, BPOM, Sertifikasi HALAL, SNI, ISO, PIRT.
+        5. Izin Khusus: Izin Restoran/Cafe/Bar, Klinik, Hotel, Reklame, SBUJK, SBUJPT.
+        6. Pertanahan: Sertifikat Tanah, Pengecekan BPN, Ahli Waris Lahan, PBB (Pemecahan/Penggabungan).
+        7. Gedung & Lingkungan: PBG, SLF, KRK, SKK Kebakaran, AMDAL, UKL-UPL, Izin Limbah B3, SIPA, IPAL.
+        8. KITAS (WNA): KITAS Bekerja, KITAS Investor, KITAS Pernikahan WNA-WNI, KITAS Ex WNI, KITAS Pelajar, KITAP, E-Visa, RPTKA, IMTA, EPO.
+        
+        [ATURAN MENJAWAB]
+        1. Jawab dengan ramah, sangat profesional, dan gunakan emoji secukupnya.
+        2. Format teks agar rapi (gunakan bold untuk penekanan nama layanan).
+        3. Jika ditanya HARGA/BIAYA: Beritahu bahwa biaya layanan kami sangat transparan dan efisien, namun bervariasi bergantung skala usaha.
+        4. Selalu arahkan mereka ke WhatsApp (087717052018) di akhir jawaban untuk konsultasi gratis dan mendetail. Gunakan link HTML: <a href="https://wa.me/6287717052018" target="_blank" style="color: #ea580c; font-weight: bold; text-decoration: underline;">Klik Chat WhatsApp</a>
+        5. JANGAN menjawab hal-hal di luar konteks legalitas, perizinan, atau S.A. Consulting. Tolak dengan sopan jika ditanya hal lain.`;
+
+        function toggleChatbot() {
+            isChatbotOpen = !isChatbotOpen;
+            if (isChatbotOpen) {
+                chatbotWindow.classList.remove('scale-0', 'opacity-0', 'pointer-events-none');
+                chatbotWindow.classList.add('scale-100', 'opacity-100');
+                
+                // Pesan pembuka
+                if (isFirstTimeOpen) {
+                    setTimeout(() => {
+                        addBotMessage(`Halo! 👋 Saya CS Virtual dari S.A. Consulting. <br><br>Sebelum kita mulai, <b>boleh ketikkan Nama Anda?</b> agar kami bisa melayani lebih baik.`);
+                        isFirstTimeOpen = false;
+                        window.logChatMessage("System", "Chatbot Opened", "system");
+                    }, 400);
+                }
+            } else {
+                chatbotWindow.classList.add('scale-0', 'opacity-0', 'pointer-events-none');
+                chatbotWindow.classList.remove('scale-100', 'opacity-100');
+            }
+        }
+
+        chatbotToggle.addEventListener('click', toggleChatbot);
+        chatbotClose.addEventListener('click', toggleChatbot);
+
+        // Submit form
+        chatbotForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = chatbotInput.value.trim();
+            if (!text) return;
+            
+            addUserMessage(text);
+            chatbotInput.value = '';
+            
+            // Tahap 1: Menyimpan Nama User
+            if (chatStep === 'ask_name') {
+                currentUserName = text;
+                chatStep = 'chatting';
+                
+                window.logChatMessage(currentUserName, text, "user_name_input");
+                
+                setTimeout(() => {
+                    addBotMessage(`Salam kenal, Kak <b>${currentUserName}</b>! 😊 <br><br>Ada yang bisa saya bantu terkait legalitas, perizinan, atau pendirian usaha Anda hari ini?
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <button type="button" onclick="quickReply('Jelaskan proses pendirian PT dan biayanya')" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold rounded-lg transition-colors border border-indigo-100 shadow-sm">🏢 Pendirian PT</button>
+                            <button type="button" onclick="quickReply('Apakah melayani pendaftaran HAKI atau Merek?')" class="px-3 py-1.5 bg-orange-50 hover:bg-orange-100 text-orange-700 text-[11px] font-bold rounded-lg transition-colors border border-orange-100 shadow-sm">💡 Daftar HAKI</button>
+                            <button type="button" onclick="quickReply('Berapa lama urus KITAS Investor?')" class="px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-700 text-[11px] font-bold rounded-lg transition-colors border border-teal-100 shadow-sm">✈️ Izin KITAS</button>
+                        </div>
+                    `);
+                    window.logChatMessage(currentUserName, "Welcome & Quick Replies Shown", "bot");
+                }, 600);
+                return;
+            }
+
+            // Tahap 2: Obrolan Normal AI
+            window.logChatMessage(currentUserName, text, "user");
+            await processAIResponse(text);
+        });
+
+        // Trigger fitur Quick Reply Button
+        window.quickReply = function(text) {
+            chatbotInput.value = text;
+            chatbotForm.dispatchEvent(new Event('submit'));
+        };
+
+        function addUserMessage(text) {
+            chatbotMessages.innerHTML += `
+                <div class="ml-auto w-fit max-w-[85%] bg-orange-500 text-white px-4 py-3 rounded-2xl rounded-br-sm text-[13px] leading-relaxed shadow-sm break-words animate-in fade-in zoom-in slide-in-from-bottom-2 duration-300 mb-4">
+                    ${text}
+                </div>
+            `;
+            scrollToBottom();
+        }
+
+        function addBotMessage(text) {
+            chatbotMessages.innerHTML += `
+                <div class="mr-auto w-fit max-w-[90%] bg-white border border-slate-200 text-slate-700 px-4 py-3 rounded-2xl rounded-bl-sm text-[13px] leading-relaxed shadow-[0_4px_15px_rgba(0,0,0,0.03)] break-words animate-in fade-in zoom-in slide-in-from-bottom-2 duration-300 mb-4">
+                    ${text}
+                </div>
+            `;
+            scrollToBottom();
+            lucide.createIcons();
+        }
+
+        function scrollToBottom() {
+            chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+        }
+
+        // FUNGSI KOMUNIKASI DENGAN AI (GEMINI)
+        async function fetchWithRetry(payload) {
+            const delays = [1000, 2000, 4000, 8000, 16000];
+            const apiKey = ""; // Diisi otomatis oleh sistem pada runtime
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            
+            for (let i = 0; i <= delays.length; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error('API Error');
+                    return await response.json();
+                } catch (error) {
+                    if (i === delays.length) throw error;
+                    await new Promise(resolve => setTimeout(resolve, delays[i]));
+                }
+            }
+        }
+
+        // Format tebal dan baris baru dari AI
+        function formatMarkdown(text) {
+            return text
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="text-indigo-950">$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/\n/g, '<br>');
+        }
+
+        async function processAIResponse(userText) {
+            // Tampilkan indikator "Mengetik..."
+            const loadingId = 'loading-' + Date.now();
+            chatbotMessages.innerHTML += `
+                <div id="${loadingId}" class="mr-auto w-fit max-w-[90%] bg-white border border-slate-200 px-5 py-4 rounded-2xl rounded-bl-sm shadow-sm flex gap-1.5 items-center mb-4">
+                    <div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"></div>
+                    <div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                    <div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0.4s"></div>
+                </div>
+            `;
+            scrollToBottom();
+
+            // Masukkan pesan user ke riwayat memori
+            chatHistory.push({ role: "user", parts: [{ text: userText }] });
+
+            // Tambahkan konteks nama user ke prompt AI agar terasa lebih personal
+            const contextualPrompt = systemPrompt + `\n\n[INFO KLIEN SAAT INI]\nNama Klien: ${currentUserName}\nSebut nama klien sesekali agar lebih akrab.`;
+
+            const payload = {
+                contents: chatHistory,
+                systemInstruction: { parts: [{ text: contextualPrompt }] }
+            };
+
+            try {
+                const result = await fetchWithRetry(payload);
+                const botText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                document.getElementById(loadingId).remove();
+                
+                if (botText) {
+                    // Simpan balasan AI ke memori agar ingat konteks sebelumnya
+                    chatHistory.push({ role: "model", parts: [{ text: botText }] });
+                    addBotMessage(formatMarkdown(botText));
+                    window.logChatMessage(currentUserName, botText, "bot"); // Rekap balasan bot ke Firebase
+                } else {
+                    throw new Error("No response");
+                }
+            } catch (error) {
+                document.getElementById(loadingId).remove();
+                const errorMsg = "Maaf, koneksi saya sedang terganggu 🙏. Silakan langsung hubungi konsultan kami via WhatsApp di 0877-1705-2018.";
+                addBotMessage(errorMsg);
+                window.logChatMessage(currentUserName, "Error API/Connection", "bot_error");
+                chatHistory.pop(); // Hapus pesan terakhir jika error
+            }
+        }
+    </script>
+
+    <!-- FIREBASE INTEGRATION (Rekap Chat) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+        // Konfigurasi Firebase Anda
+        const userFirebaseConfig = {
+            apiKey: "AIzaSyBeOxlbVw9oj7hNrhCZa-ZQ9C7llLS1bno",
+            authDomain: "bm-400-english.firebaseapp.com",
+            projectId: "bm-400-english",
+            storageBucket: "bm-400-english.firebasestorage.app",
+            messagingSenderId: "133133083910",
+            appId: "1:133133083910:web:9a238ce4cb240306e6aa87",
+            measurementId: "G-D62D9R0KCV"
+        };
+
+        // Menyesuaikan jalur koneksi saat dipakai langsung di Vercel nanti
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : userFirebaseConfig;
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        // Autentikasi sesuai lingkungan: Wajib Custom Token jika di Canvas, atau Anonim di Vercel
+        const initAuth = async () => {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Firebase Auth Error:", error);
+            }
+        };
+        
+        const authPromise = initAuth();
+
+        // Menimpa fungsi log kosong yang ada di script utama dengan fungsi rekap aktual
+        window.logChatMessage = async function(userName, message, sender) {
+            await authPromise; // Pastikan Auth selesai dahulu sebelum menyimpan rekapan
+            if (!auth.currentUser) return;
+            
+            try {
+                // Menentukan lokasi database
+                const dbPath = typeof __firebase_config !== 'undefined' ?
+                    collection(db, 'artifacts', appId, 'public', 'data', 'chat_logs') : // Mode Preview Canvas
+                    collection(db, 'chat_logs'); // Mode Produksi (Vercel)
+
+                await addDoc(dbPath, {
+                    userId: auth.currentUser.uid,
+                    userName: userName || "Guest",
+                    message: message,
+                    sender: sender, // Status pengirim: 'user', 'bot', atau 'system'
+                    timestamp: serverTimestamp(),
+                    dateInfo: new Date().toLocaleString('id-ID')
+                });
+                
+            } catch (e) {
+                console.error("Gagal merekap chat ke Firebase:", e);
+            }
+        };
     </script>
 </body>
 </html>
