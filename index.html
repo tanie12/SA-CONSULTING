@@ -29,7 +29,7 @@
 
         @keyframes marquee {
             0% { transform: translateX(0%); }
-            100% { transform: translateX(-50%); } /* Berpindah 50% karena konten akan di-duplicate */
+            100% { transform: translateX(-50%); } 
         }
         .animate-marquee {
             display: flex;
@@ -60,7 +60,7 @@
             border-color: rgba(249, 115, 22, 0.3);
         }
 
-        /* Custom Scrollbar untuk Chatbot & Modal */
+        /* Custom Scrollbar */
         .custom-scrollbar::-webkit-scrollbar {
             width: 6px;
         }
@@ -127,7 +127,7 @@
     <!-- HERO SECTION -->
     <section id="beranda" class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 bg-slate-900 overflow-hidden">
         <!-- Animated Background Orbs -->
-        <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none">
             <div class="absolute -top-[20%] -left-[10%] w-[50%] h-[70%] rounded-full bg-indigo-600/30 blur-[120px] animate-float"></div>
             <div class="absolute top-[20%] -right-[10%] w-[40%] h-[60%] rounded-full bg-orange-500/20 blur-[100px] animate-float-delayed"></div>
             <div class="absolute -bottom-[20%] left-[20%] w-[60%] h-[50%] rounded-full bg-blue-600/20 blur-[120px] animate-float"></div>
@@ -161,10 +161,8 @@
                 
                 <!-- Hero Interactive Cards -->
                 <div class="hidden lg:block relative reveal w-full" style="transition-delay: 0.2s;">
-                    <!-- Glow Background Card -->
                     <div class="absolute inset-0 bg-gradient-to-tr from-indigo-500 to-orange-400 rounded-[2.5rem] transform rotate-3 blur-2xl opacity-25 animate-pulse"></div>
                     
-                    <!-- Main Feature Card -->
                     <div class="glass-card rounded-[2rem] p-7 relative transform -rotate-1 hover:rotate-0 transition-all duration-500 shadow-2xl z-10 border border-white/30">
                         <div class="flex items-center gap-4 mb-6">
                             <div class="w-14 h-14 bg-gradient-to-br from-indigo-100 to-indigo-50 rounded-2xl flex items-center justify-center shadow-inner border border-indigo-100">
@@ -176,9 +174,7 @@
                             </div>
                         </div>
                         
-                        <!-- Grid 2x2 Layout -->
                         <div class="grid grid-cols-2 gap-4">
-                            <!-- Box 1 -->
                             <div class="p-4 rounded-2xl bg-white/50 border border-white/60 hover:bg-white hover:shadow-md transition-all group cursor-default">
                                 <div class="w-10 h-10 rounded-full bg-green-50 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                                     <i data-lucide="book-open" class="w-5 h-5 text-green-600"></i>
@@ -186,7 +182,6 @@
                                 <h4 class="text-slate-800 font-bold text-sm mb-1">Fokus 'Edukasi'</h4>
                                 <p class="text-slate-500 text-[11px] leading-relaxed font-medium">Pemahaman regulasi penuh bagi klien</p>
                             </div>
-                            <!-- Box 2 -->
                             <div class="p-4 rounded-2xl bg-white/50 border border-white/60 hover:bg-white hover:shadow-md transition-all group cursor-default">
                                 <div class="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                                     <i data-lucide="users-round" class="w-5 h-5 text-indigo-600"></i>
@@ -194,7 +189,6 @@
                                 <h4 class="text-slate-800 font-bold text-sm mb-1">Tim Profesional</h4>
                                 <p class="text-slate-500 text-[11px] leading-relaxed font-medium">Penanganan oleh ahli tersertifikasi</p>
                             </div>
-                            <!-- Box 3 -->
                             <div class="p-4 rounded-2xl bg-white/50 border border-white/60 hover:bg-white hover:shadow-md transition-all group cursor-default">
                                 <div class="w-10 h-10 rounded-full bg-orange-50 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                                     <i data-lucide="pie-chart" class="w-5 h-5 text-orange-600"></i>
@@ -202,7 +196,6 @@
                                 <h4 class="text-slate-800 font-bold text-sm mb-1">Efisiensi Biaya</h4>
                                 <p class="text-slate-500 text-[11px] leading-relaxed font-medium">Transparan tanpa ada biaya tersembunyi</p>
                             </div>
-                            <!-- Box 4 -->
                             <div class="p-4 rounded-2xl bg-white/50 border border-white/60 hover:bg-white hover:shadow-md transition-all group cursor-default">
                                 <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                                     <i data-lucide="message-square-text" class="w-5 h-5 text-blue-600"></i>
@@ -213,10 +206,8 @@
                         </div>
                     </div>
 
-                    <!-- Floating Mini Card 1: Trust Rating -->
                     <div class="absolute -bottom-6 -right-6 glass-card p-3 sm:p-4 rounded-2xl shadow-xl border border-white/40 flex items-center gap-3 z-20 animate-float transform rotate-3">
                         <div class="flex -space-x-3">
-                            <!-- Dummy client avatars -->
                             <img class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 border-white object-cover shadow-sm" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=100&q=80" alt="Client 1">
                             <img class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 border-white object-cover shadow-sm" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=100&q=80" alt="Client 2">
                             <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 border-white bg-indigo-100 flex items-center justify-center text-[10px] sm:text-xs font-extrabold text-indigo-600 shadow-sm">50+</div>
@@ -233,7 +224,6 @@
                         </div>
                     </div>
 
-                    <!-- Floating Badge 2: Verified Label -->
                     <div class="absolute -top-5 -left-5 glass-card px-4 py-2 sm:px-5 sm:py-2.5 rounded-full shadow-lg border border-white/40 flex items-center gap-2 z-20 animate-float-delayed transform -rotate-2">
                         <span class="relative flex h-2.5 w-2.5">
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
@@ -245,7 +235,6 @@
             </div>
         </div>
         
-        <!-- Custom Shape Divider -->
         <div class="absolute bottom-0 left-0 w-full overflow-hidden leading-[0] transform rotate-180">
             <svg class="block w-full h-[50px] lg:h-[80px]" viewBox="0 0 1200 120" preserveAspectRatio="none">
                 <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" fill="#ffffff"></path>
@@ -257,8 +246,6 @@
     <section id="profil" class="py-24 bg-white relative overflow-hidden">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid lg:grid-cols-2 gap-16 items-center">
-                
-                <!-- Left Content: Text Profile -->
                 <div class="reveal relative z-10">
                     <span class="text-orange-600 font-bold tracking-wider text-sm uppercase mb-3 block flex items-center gap-2">
                         <span class="w-8 h-0.5 bg-orange-600"></span> Tentang Perusahaan
@@ -270,10 +257,8 @@
                         <strong class="text-indigo-950 font-bold">PT. Sinergi Anugrah Nusantara (S.A. Consulting)</strong> hadir sebagai solusi menyeluruh dalam menghadapi kompleksitas regulasi dan birokrasi di Indonesia.
                     </p>
                     <p class="text-slate-600 leading-relaxed mb-10">
-                        Kami adalah konsultan yang mendedikasikan diri untuk mempermudah langkah para pelaku usaha—mulai dari pendirian awal, perizinan bangunan gedung, aspek pertanahan, hingga dokumen teknis lingkungan hidup. Kami memastikan setiap proses berjalan sesuai kaidah hukum, hemat waktu, dan efisien.
+                        Kami adalah konsultan yang mendedikasikan diri untuk mempermudah langkah para pelaku usaha—mulai dari pendirian awal, perizinan bangunan gedung, aspek pertanahan, hingga dokumen teknis lingkungan hidup.
                     </p>
-
-                    <!-- Stats / Mini Features -->
                     <div class="grid grid-cols-2 gap-6">
                         <div class="border-l-4 border-indigo-600 pl-4">
                             <h4 class="text-3xl font-extrabold text-indigo-950 mb-1">Terpadu</h4>
@@ -286,13 +271,9 @@
                     </div>
                 </div>
 
-                <!-- Right Content: Visual/Images -->
                 <div class="reveal relative" style="transition-delay: 0.2s;">
-                    <!-- Decorative background behind images -->
                     <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-gradient-to-tr from-indigo-50 to-orange-50 rounded-full blur-3xl -z-10"></div>
-                    
                     <div class="grid grid-cols-2 gap-4 relative">
-                        <!-- Image 1 -->
                         <div class="space-y-4 pt-12 transform translate-y-8">
                             <div class="bg-indigo-100 rounded-3xl overflow-hidden shadow-lg h-48 sm:h-64 relative group">
                                 <img src="https://images.unsplash.com/photo-1556761175-4b46a572b786?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Consulting Meeting" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
@@ -304,8 +285,6 @@
                                 <p class="text-xs text-slate-500 mt-1">Sesuai regulasi terbaru</p>
                             </div>
                         </div>
-                        
-                        <!-- Image 2 -->
                         <div class="space-y-4">
                             <div class="bg-slate-100 rounded-3xl p-6 shadow-sm border border-slate-200 relative overflow-hidden">
                                 <div class="absolute -right-4 -top-4 w-16 h-16 bg-orange-100 rounded-full blur-xl"></div>
@@ -319,8 +298,6 @@
                             </div>
                         </div>
                     </div>
-
-                    <!-- Floating Badge -->
                     <div class="absolute top-1/2 -left-8 sm:-left-12 transform -translate-y-1/2 bg-white p-4 rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.1)] border border-slate-100 flex items-center gap-4 animate-float">
                         <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center shrink-0">
                             <i data-lucide="briefcase" class="w-6 h-6 text-green-600"></i>
@@ -331,7 +308,6 @@
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
     </section>
@@ -351,22 +327,19 @@
         </div>
     </section>
 
-    <!-- CLIENTS SECTION (Marquee) -->
+    <!-- CLIENTS SECTION -->
     <section id="klien" class="py-24 bg-white border-y border-slate-100 overflow-hidden">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 text-center reveal">
             <h2 class="text-2xl md:text-3xl font-extrabold text-indigo-950 mb-4 tracking-tight">Telah Dipercaya Oleh</h2>
             <p class="text-slate-500 font-medium">Perusahaan dan institusi ternama yang bermitra dengan kami.</p>
         </div>
-        
-        <!-- Infinite Scroll Container -->
         <div class="relative w-full flex items-center reveal" style="transition-delay: 0.2s;">
-            <!-- Gradien pinggir agar efek menghilang halus -->
             <div class="absolute left-0 top-0 bottom-0 w-20 md:w-40 bg-gradient-to-r from-white to-transparent z-10"></div>
             <div class="absolute right-0 top-0 bottom-0 w-20 md:w-40 bg-gradient-to-l from-white to-transparent z-10"></div>
             
             <div class="overflow-hidden whitespace-nowrap py-4 w-full">
                 <div id="clients-track" class="animate-marquee hover-glow-stop flex gap-4 md:gap-8 items-center px-4">
-                    <!-- Data diisi oleh JavaScript lalu diduplikasi -->
+                    <!-- Data diisi oleh JavaScript -->
                 </div>
             </div>
         </div>
@@ -374,9 +347,7 @@
 
     <!-- CONTACT / FOOTER -->
     <footer id="kontak" class="bg-indigo-950 pt-20 pb-10 relative overflow-hidden">
-        <!-- Footer pattern -->
         <div class="absolute inset-0 opacity-[0.03]" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 30px 30px;"></div>
-
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div class="grid md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 mb-16">
                 
@@ -436,7 +407,6 @@
                         <i data-lucide="message-circle" class="w-5 h-5"></i> Chat WhatsApp
                     </a>
                 </div>
-                
             </div>
             
             <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 reveal">
@@ -444,7 +414,6 @@
                     &copy; 2026 PT. Sinergi Anugrah Nusantara. All rights reserved.
                 </p>
                 <div class="flex gap-4">
-                    <!-- Placeholder social links -->
                     <a href="#" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:bg-orange-500 hover:text-white transition-colors">
                         <i data-lucide="instagram" class="w-4 h-4"></i>
                     </a>
@@ -456,19 +425,16 @@
         </div>
     </footer>
 
-    <!-- FLOATING WA BUTTON -->
+    <!-- FLOATING BUTTONS -->
     <a href="https://wa.me/6287717052018" target="_blank" class="fixed bottom-6 right-4 sm:right-6 z-50 w-14 h-14 bg-green-500 text-white rounded-full flex items-center justify-center shadow-[0_10px_25px_rgba(34,197,94,0.5)] hover:bg-green-600 hover:scale-110 transition-all duration-300 animate-bounce group" style="animation-duration: 2s;">
         <i data-lucide="message-circle" class="w-7 h-7 group-hover:animate-pulse"></i>
     </a>
-
-    <!-- FLOATING CHATBOT BUTTON -->
     <button id="chatbot-toggle" class="fixed bottom-24 right-4 sm:right-6 z-50 w-14 h-14 bg-indigo-950 text-white rounded-full flex items-center justify-center shadow-[0_10px_25px_rgba(30,27,75,0.4)] hover:bg-indigo-800 hover:scale-110 transition-all duration-300 group">
         <i data-lucide="bot" class="w-7 h-7 group-hover:animate-pulse"></i>
     </button>
 
     <!-- CHATBOT WINDOW -->
     <div id="chatbot-window" class="fixed bottom-20 sm:bottom-24 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-100 flex flex-col overflow-hidden transition-all duration-300 origin-bottom-right scale-0 opacity-0 max-h-[75vh] sm:max-h-[80vh]">
-        <!-- Header -->
         <div class="bg-gradient-to-r from-indigo-950 to-indigo-900 p-4 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-full bg-white/10 border border-white/20 flex items-center justify-center shadow-inner">
@@ -483,11 +449,7 @@
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
         </div>
-        <!-- Messages Area -->
-        <div id="chatbot-messages" class="flex-1 p-4 sm:p-5 h-[50vh] sm:h-[26rem] overflow-y-auto bg-slate-50 block scroll-smooth custom-scrollbar overscroll-contain">
-            <!-- Messages injected via JS -->
-        </div>
-        <!-- Input Area -->
+        <div id="chatbot-messages" class="flex-1 p-4 sm:p-5 h-[50vh] sm:h-[26rem] overflow-y-auto bg-slate-50 block scroll-smooth custom-scrollbar overscroll-contain"></div>
         <div class="p-3 bg-white border-t border-slate-100 shrink-0">
             <form id="chatbot-form" class="flex gap-2 relative">
                 <input type="text" id="chatbot-input" placeholder="Ketik pesan Anda..." class="flex-1 bg-slate-100 border border-transparent focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 rounded-2xl text-sm px-4 py-3 outline-none transition-all shadow-inner" autocomplete="off">
@@ -501,10 +463,7 @@
     <!-- MODAL LAYANAN DETAIL -->
     <div id="service-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 hidden opacity-0 transition-opacity duration-300">
         <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-md" onclick="closeModal()"></div>
-        
         <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col transform transition-transform duration-300 scale-95 overflow-hidden border border-slate-100" id="modal-content-box">
-            
-            <!-- Modal Header -->
             <div class="relative px-6 py-5 bg-gradient-to-r from-slate-50 to-white border-b border-slate-100 shrink-0 flex items-center justify-between">
                 <div class="flex items-center gap-4">
                     <div id="modal-icon-container" class="w-12 h-12 rounded-2xl flex items-center justify-center shadow-inner">
@@ -519,13 +478,7 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-
-            <!-- Modal Body (Updated to remove table and use container) -->
-            <div id="modal-body-container" class="p-0 overflow-y-auto flex-1 bg-slate-50/50 relative custom-scrollbar">
-                <!-- Data diisi oleh JS dalam bentuk Grid Card -->
-            </div>
-
-            <!-- Modal Footer -->
+            <div id="modal-body-container" class="p-0 overflow-y-auto flex-1 bg-slate-50/50 relative custom-scrollbar"></div>
             <div class="px-6 py-4 bg-white border-t border-slate-100 shrink-0 flex flex-col sm:flex-row justify-between items-center gap-4">
                 <p class="text-sm font-medium text-slate-500 hidden sm:block">Butuh konsultasi lebih lanjut?</p>
                 <div class="flex gap-3 w-full sm:w-auto">
@@ -542,7 +495,6 @@
 
     <!-- MAIN JAVASCRIPT -->
     <script>
-        // --- DATA LAYANAN (DIPERBARUI DENGAN UI CARD & IKON) ---
         const serviceCategories = [
             {
                 id: 'pendirian', title: 'Pendirian Badan Usaha', icon: 'building-2',
@@ -550,12 +502,9 @@
                 iconColor: 'text-indigo-600', iconBg: 'bg-indigo-50', hoverBorder: 'hover:border-indigo-300',
                 description: 'Pendirian legalitas entitas bisnis skala mikro hingga multinasional.',
                 items: [
-                    { name: "PT (Perseroan Terbatas)", icon: "building" },
-                    { name: "PT Perorangan / Mikro", icon: "user-check" },
-                    { name: "PT PMA (Modal Asing)", icon: "globe" },
-                    { name: "CV & Firma", icon: "users" },
-                    { name: "Yayasan & Perkumpulan", icon: "heart-handshake" },
-                    { name: "Persekutuan Perdata", icon: "briefcase" },
+                    { name: "PT (Perseroan Terbatas)", icon: "building" }, { name: "PT Perorangan / Mikro", icon: "user-check" },
+                    { name: "PT PMA (Modal Asing)", icon: "globe" }, { name: "CV & Firma", icon: "users" },
+                    { name: "Yayasan & Perkumpulan", icon: "heart-handshake" }, { name: "Persekutuan Perdata", icon: "briefcase" },
                     { name: "Koperasi & Organisasi", icon: "network" }
                 ]
             },
@@ -565,12 +514,9 @@
                 iconColor: 'text-blue-600', iconBg: 'bg-blue-50', hoverBorder: 'hover:border-blue-300',
                 description: 'Pengurusan sistem perizinan terintegrasi dan dokumen perpajakan.',
                 items: [
-                    { name: "Pembuatan NIB & Akun OSS", icon: "laptop" },
-                    { name: "Kesesuaian Tata Ruang (PKKPR)", icon: "map-pin" },
-                    { name: "Verifikasi Sertifikat Standar", icon: "file-badge" },
-                    { name: "Tambah / Kurang KBLI", icon: "list-plus" },
-                    { name: "Pengurusan NPWP Perusahaan", icon: "credit-card" },
-                    { name: "Laporan Pajak (Bulanan/Tahunan)", icon: "calculator" }
+                    { name: "Pembuatan NIB & Akun OSS", icon: "laptop" }, { name: "Kesesuaian Tata Ruang (PKKPR)", icon: "map-pin" },
+                    { name: "Verifikasi Sertifikat Standar", icon: "file-badge" }, { name: "Tambah / Kurang KBLI", icon: "list-plus" },
+                    { name: "Pengurusan NPWP Perusahaan", icon: "credit-card" }, { name: "Laporan Pajak (Bulanan/Tahunan)", icon: "calculator" }
                 ]
             },
             {
@@ -579,14 +525,10 @@
                 iconColor: 'text-orange-600', iconBg: 'bg-orange-50', hoverBorder: 'hover:border-orange-300',
                 description: 'Fasilitasi akta autentik, perjanjian, dan pendampingan advokasi.',
                 items: [
-                    { name: "Akta Perjanjian Jual Beli / Sewa", icon: "file-signature" },
-                    { name: "Akta Waris, Wasiat & Hibah", icon: "scroll" },
-                    { name: "RUPS & Perubahan Direksi", icon: "users-round" },
-                    { name: "Warmeking & Legalisasi", icon: "stamp" },
-                    { name: "Pembuatan Perjanjian (Kontrak)", icon: "handshake" },
-                    { name: "Konsultasi & Legal Opinion", icon: "message-square-quote" },
-                    { name: "Somasi & Mediasi Kasus", icon: "gavel" },
-                    { name: "Hukum Ketenagakerjaan & Keluarga", icon: "shield-alert" }
+                    { name: "Akta Perjanjian Jual Beli / Sewa", icon: "file-signature" }, { name: "Akta Waris, Wasiat & Hibah", icon: "scroll" },
+                    { name: "RUPS & Perubahan Direksi", icon: "users-round" }, { name: "Warmeking & Legalisasi", icon: "stamp" },
+                    { name: "Pembuatan Perjanjian (Kontrak)", icon: "handshake" }, { name: "Konsultasi & Legal Opinion", icon: "message-square-quote" },
+                    { name: "Somasi & Mediasi Kasus", icon: "gavel" }, { name: "Hukum Ketenagakerjaan & Keluarga", icon: "shield-alert" }
                 ]
             },
             {
@@ -595,12 +537,9 @@
                 iconColor: 'text-amber-600', iconBg: 'bg-amber-50', hoverBorder: 'hover:border-amber-300',
                 description: 'Perlindungan merek dagang, hak cipta, dan sertifikasi produk.',
                 items: [
-                    { name: "Pendaftaran Hak Merek", icon: "trademark" },
-                    { name: "Pendaftaran Hak Cipta", icon: "copyright" },
-                    { name: "Pendaftaran Hak Paten", icon: "award" },
-                    { name: "Pendaftaran Desain Industri", icon: "pen-tool" },
-                    { name: "Sertifikasi HALAL", icon: "check-circle-2" },
-                    { name: "Izin Edar BPOM & PIRT", icon: "package-check" },
+                    { name: "Pendaftaran Hak Merek", icon: "trademark" }, { name: "Pendaftaran Hak Cipta", icon: "copyright" },
+                    { name: "Pendaftaran Hak Paten", icon: "award" }, { name: "Pendaftaran Desain Industri", icon: "pen-tool" },
+                    { name: "Sertifikasi HALAL", icon: "check-circle-2" }, { name: "Izin Edar BPOM & PIRT", icon: "package-check" },
                     { name: "Sertifikasi SNI & ISO", icon: "shield-check" }
                 ]
             },
@@ -610,12 +549,9 @@
                 iconColor: 'text-teal-600', iconBg: 'bg-teal-50', hoverBorder: 'hover:border-teal-300',
                 description: 'Izin komersial spesifik untuk berbagai bidang industri dan niaga.',
                 items: [
-                    { name: "Izin Restoran / Cafe / BAR", icon: "utensils" },
-                    { name: "Izin Klinik Pratama & Utama", icon: "stethoscope" },
-                    { name: "Izin Hotel & Kost-kostan", icon: "hotel" },
-                    { name: "Izin Reklame & Papan Nama", icon: "megaphone" },
-                    { name: "SBUJK & SBUJPT (Konstruksi)", icon: "hard-hat" },
-                    { name: "PI Besi/Baja & Kehutanan", icon: "factory" },
+                    { name: "Izin Restoran / Cafe / BAR", icon: "utensils" }, { name: "Izin Klinik Pratama & Utama", icon: "stethoscope" },
+                    { name: "Izin Hotel & Kost-kostan", icon: "hotel" }, { name: "Izin Reklame & Papan Nama", icon: "megaphone" },
+                    { name: "SBUJK & SBUJPT (Konstruksi)", icon: "hard-hat" }, { name: "PI Besi/Baja & Kehutanan", icon: "factory" },
                     { name: "Izin Pariwisata (MICE / BPW)", icon: "ticket" }
                 ]
             },
@@ -625,10 +561,8 @@
                 iconColor: 'text-purple-600', iconBg: 'bg-purple-50', hoverBorder: 'hover:border-purple-300',
                 description: 'Pengurusan legalitas lahan, pajak bumi, dan urusan sertifikat.',
                 items: [
-                    { name: "Pembuatan Sertifikat Tanah", icon: "file-text" },
-                    { name: "Pengecekan Legalitas ke BPN", icon: "search-check" },
-                    { name: "Akta Jual Beli (AJB) Properti", icon: "home" },
-                    { name: "Balik Nama & Ahli Waris Lahan", icon: "users-round" },
+                    { name: "Pembuatan Sertifikat Tanah", icon: "file-text" }, { name: "Pengecekan Legalitas ke BPN", icon: "search-check" },
+                    { name: "Akta Jual Beli (AJB) Properti", icon: "home" }, { name: "Balik Nama & Ahli Waris Lahan", icon: "users-round" },
                     { name: "Pemecahan / Penggabungan PBB", icon: "layout-grid" }
                 ]
             },
@@ -638,12 +572,9 @@
                 iconColor: 'text-green-600', iconBg: 'bg-green-50', hoverBorder: 'hover:border-green-300',
                 description: 'Sertifikasi bangunan fisik serta dokumen dampak lingkungan.',
                 items: [
-                    { name: "Persetujuan Bangunan Gedung (PBG)", icon: "building" },
-                    { name: "Sertifikat Laik Fungsi (SLF)", icon: "clipboard-check" },
-                    { name: "Dokumen AMDAL & UKL-UPL", icon: "trees" },
-                    { name: "Izin TPS Limbah B3", icon: "trash-2" },
-                    { name: "Izin Pemanfaatan Air (IPAL/SIPA)", icon: "droplets" },
-                    { name: "Ketetapan Rencana Kota (KRK)", icon: "map" },
+                    { name: "Persetujuan Bangunan Gedung (PBG)", icon: "building" }, { name: "Sertifikat Laik Fungsi (SLF)", icon: "clipboard-check" },
+                    { name: "Dokumen AMDAL & UKL-UPL", icon: "trees" }, { name: "Izin TPS Limbah B3", icon: "trash-2" },
+                    { name: "Izin Pemanfaatan Air (IPAL/SIPA)", icon: "droplets" }, { name: "Ketetapan Rencana Kota (KRK)", icon: "map" },
                     { name: "Izin SKK / Instalasi Kebakaran", icon: "flame" }
                 ]
             },
@@ -653,19 +584,14 @@
                 iconColor: 'text-rose-600', iconBg: 'bg-rose-50', hoverBorder: 'hover:border-rose-300',
                 description: 'Fasilitasi izin tinggal dan kerja bagi Warga Negara Asing (WNA).',
                 items: [
-                    { name: "KITAS Bekerja", icon: "briefcase" },
-                    { name: "KITAS Investor", icon: "gem" },
-                    { name: "KITAS Pernikahan WNA-WNI", icon: "heart-handshake" },
-                    { name: "KITAS Ex WNI", icon: "user-check" },
-                    { name: "KITAS Pelajar", icon: "graduation-cap" },
-                    { name: "KITAP (Izin Tinggal Tetap)", icon: "home" },
-                    { name: "E-Visa", icon: "passport" },
-                    { name: "RPTKA, IMTA, EPO, dll", icon: "file-text" }
+                    { name: "KITAS Bekerja", icon: "briefcase" }, { name: "KITAS Investor", icon: "gem" },
+                    { name: "KITAS Pernikahan WNA-WNI", icon: "heart-handshake" }, { name: "KITAS Ex WNI", icon: "user-check" },
+                    { name: "KITAS Pelajar", icon: "graduation-cap" }, { name: "KITAP (Izin Tinggal Tetap)", icon: "home" },
+                    { name: "E-Visa", icon: "passport" }, { name: "RPTKA, IMTA, EPO, dll", icon: "file-text" }
                 ]
             }
         ];
 
-        // --- DAFTAR KLIEN ---
         const clients = [
             "PT. Horn Ming Indonesia (Puma)", "Crystal Jade", "Sudirman Plaza", "Kemenkes RI",
             "PPM", "Ibis Styles Hotels", "Cosmax", "Bukit Pelangi Golf", 
@@ -673,9 +599,7 @@
             "Pratama Abadi Industri", "Amaris Hotel", "Logam Jaya Abadi", "Cipta Karya Waterindo"
         ];
 
-        // --- RENDER CONTENT INITIALIZATION ---
         document.addEventListener('DOMContentLoaded', () => {
-            // Render Services
             const servicesGrid = document.getElementById('services-grid');
             let delay = 0;
             
@@ -685,7 +609,6 @@
                 card.style.transitionDelay = `${delay}s`;
                 card.onclick = () => openModal(category.id);
                 
-                // decorative gradient bg hover
                 const bgGradient = document.createElement('div');
                 bgGradient.className = `absolute inset-0 bg-gradient-to-br ${category.color} opacity-0 group-hover:opacity-5 transition-opacity duration-300`;
                 
@@ -704,13 +627,10 @@
                 `;
                 card.appendChild(bgGradient);
                 servicesGrid.appendChild(card);
-                delay += 0.15; // staggering effect
+                delay += 0.15; 
             });
 
-            // Render Clients (Marquee)
             const clientsTrack = document.getElementById('clients-track');
-            
-            // Render card function
             const renderClientBadge = (client) => {
                 return `
                 <div class="px-8 py-4 bg-white border border-slate-100 rounded-2xl shadow-sm flex-shrink-0 flex items-center justify-center hover:border-orange-200 hover:shadow-md transition-all cursor-default">
@@ -722,13 +642,10 @@
             let marqueeHTML = '';
             clients.forEach(c => marqueeHTML += renderClientBadge(c));
             marqueeHTML += marqueeHTML + marqueeHTML;
-            
             clientsTrack.innerHTML = marqueeHTML;
 
-            // Initialize Lucide Icons
             lucide.createIcons();
 
-            // Set up Intersection Observer for Scroll Animations
             const revealElements = document.querySelectorAll('.reveal');
             const revealObserver = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
@@ -745,13 +662,11 @@
             revealElements.forEach(el => revealObserver.observe(el));
         });
 
-        // --- MOBILE MENU LOGIC ---
         const mobileMenu = document.getElementById('mobile-menu');
         function toggleMobileMenu() {
             mobileMenu.classList.toggle('hidden');
         }
 
-        // --- MODAL LOGIC (DIPERBARUI DENGAN UI KARTU & SHAPE DINAMIS) ---
         const modal = document.getElementById('service-modal');
         const modalContentBox = document.getElementById('modal-content-box');
         
@@ -759,7 +674,6 @@
             const category = serviceCategories.find(c => c.id === categoryId);
             if(!category) return;
 
-            // Set Header Content & Color
             document.getElementById('modal-title').innerText = category.title;
             const iconContainer = document.getElementById('modal-icon-container');
             iconContainer.className = `w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg bg-gradient-to-br ${category.color}`;
@@ -767,17 +681,11 @@
             const iconEl = document.getElementById('modal-icon');
             iconEl.setAttribute('data-lucide', category.icon);
 
-            // Set Grid Items Content (Rich Card UI + Shapes)
             const modalBodyContainer = document.getElementById('modal-body-container');
             
-            // Background patterns & shapes
             let itemsHTML = `
-                <!-- Polkadot Pattern -->
                 <div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(#000 1.5px, transparent 1.5px); background-size: 20px 20px;"></div>
-                
-                <!-- Glow Shape Dinamis Sesuai Warna Kategori -->
                 <div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br ${category.color} opacity-10 rounded-full blur-3xl pointer-events-none transform translate-x-1/3 -translate-y-1/3"></div>
-                
                 <div class="relative z-10 p-5 sm:p-7">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             `;
@@ -785,18 +693,12 @@
             category.items.forEach((item) => {
                 itemsHTML += `
                     <div class="group flex items-center gap-4 p-3.5 sm:p-4 bg-white border border-slate-100 rounded-2xl ${category.hoverBorder} hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] hover:-translate-y-1 transition-all duration-300 cursor-default">
-                        
-                        <!-- Icon Box -->
                         <div class="flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform ${category.iconBg} border border-white">
                             <i data-lucide="${item.icon}" class="w-6 h-6 ${category.iconColor}"></i>
                         </div>
-                        
-                        <!-- Text -->
                         <div class="flex-1">
                             <h4 class="text-[13px] sm:text-sm font-extrabold text-slate-700 leading-tight group-hover:${category.iconColor} transition-colors">${item.name}</h4>
                         </div>
-                        
-                        <!-- Arrow (Muncul saat di hover) -->
                         <div class="opacity-0 group-hover:opacity-100 transition-opacity transform translate-x-[-10px] group-hover:translate-x-0 duration-300">
                             <i data-lucide="chevron-right" class="w-5 h-5 text-slate-300"></i>
                         </div>
@@ -809,11 +711,8 @@
                 </div>
             `;
             modalBodyContainer.innerHTML = itemsHTML;
-
-            // Re-render icons for the newly added elements
             lucide.createIcons();
 
-            // Animate In
             modal.classList.remove('hidden');
             setTimeout(() => {
                 modal.classList.remove('opacity-0');
@@ -821,11 +720,10 @@
                 modalContentBox.classList.add('scale-100');
             }, 10);
             
-            document.body.style.overflow = 'hidden'; // prevent scroll behind modal
+            document.body.style.overflow = 'hidden'; 
         }
 
         function closeModal() {
-            // Animate Out
             modal.classList.add('opacity-0');
             modalContentBox.classList.remove('scale-100');
             modalContentBox.classList.add('scale-95');
@@ -836,7 +734,7 @@
             }, 300);
         }
 
-        // --- CHATBOT LOGIC (SMART AI INTEGRATION) ---
+        /* --- CHATBOT LOGIC FIX --- */
         const chatbotWindow = document.getElementById('chatbot-window');
         const chatbotToggle = document.getElementById('chatbot-toggle');
         const chatbotClose = document.getElementById('chatbot-close');
@@ -846,15 +744,12 @@
         
         let isChatbotOpen = false;
         let isFirstTimeOpen = true;
-        let chatHistory = []; // Menyimpan riwayat obrolan AI
-        
-        let chatStep = 'ask_name'; // Tambahan untuk minta nama
-        let currentUserName = 'Guest'; // Menyimpan nama klien
+        let chatHistory = []; 
+        let chatStep = 'ask_name'; 
+        let currentUserName = 'Guest'; 
 
-        // Placeholder fungsi Firebase (akan ditimpa oleh module Firebase di bawah)
         window.logChatMessage = async function(userName, message, sender) {};
 
-        // Prompt Sistem (Otak/Knowledge Base AI)
         const systemPrompt = `Anda adalah Asisten Virtual (Customer Service) resmi dari S.A. Consulting (PT. Sinergi Anugrah Nusantara). Tugas Anda adalah menjawab pertanyaan klien berdasarkan data perusahaan berikut.
         
         [DATA PERUSAHAAN]
@@ -887,7 +782,6 @@
                 chatbotWindow.classList.remove('scale-0', 'opacity-0', 'pointer-events-none');
                 chatbotWindow.classList.add('scale-100', 'opacity-100');
                 
-                // Pesan pembuka
                 if (isFirstTimeOpen) {
                     setTimeout(() => {
                         addBotMessage(`Halo! 👋 Saya CS Virtual dari S.A. Consulting. <br><br>Sebelum kita mulai, <b>boleh ketikkan Nama Anda?</b> agar kami bisa melayani lebih baik.`);
@@ -904,7 +798,6 @@
         chatbotToggle.addEventListener('click', toggleChatbot);
         chatbotClose.addEventListener('click', toggleChatbot);
 
-        // Submit form
         chatbotForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const text = chatbotInput.value.trim();
@@ -913,7 +806,6 @@
             addUserMessage(text);
             chatbotInput.value = '';
             
-            // Tahap 1: Menyimpan Nama User
             if (chatStep === 'ask_name') {
                 currentUserName = text;
                 chatStep = 'chatting';
@@ -933,12 +825,10 @@
                 return;
             }
 
-            // Tahap 2: Obrolan Normal AI
             window.logChatMessage(currentUserName, text, "user");
             await processAIResponse(text);
         });
 
-        // Trigger fitur Quick Reply Button
         window.quickReply = function(text) {
             chatbotInput.value = text;
             chatbotForm.dispatchEvent(new Event('submit'));
@@ -967,22 +857,17 @@
             chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
         }
 
-        // FUNGSI KOMUNIKASI DENGAN AI (GEMINI)
+        // FUNGSI KOMUNIKASI DENGAN AI (DIPERBARUI - EXPONENTIAL BACKOFF & CANVAS SAFE)
         async function fetchWithRetry(payload) {
-            const delays = [1000, 2000, 4000]; // Waktu tunggu dikurangi agar lebih cepat responsif
-            
-            // PERHATIAN: Di Vercel, API Key ini WAJIB diisi.
-            const myVercelApiKey = "AIzaSyAYAs_kbVQl_RrGr97uxmQ45Bpd17Piiio"; 
-
-            // LOGIKA DUAL-MODE:
             const isCanvasPreview = typeof __app_id !== 'undefined';
-            const apiKey = isCanvasPreview ? "" : myVercelApiKey;
-            // MENGGANTI MODEL KE gemini-1.5-flash (nama resmi yang didukung v1beta)
+            // Di lingkungan canvas API key diabaikan, namun jika dipakai dihosting lain, bisa taruh API key milikmu di fallback
+            const apiKey = isCanvasPreview ? "" : "AIzaSyAYAs_kbVQl_RrGr97uxmQ45Bpd17Piiio"; 
             const modelName = isCanvasPreview ? "gemini-2.5-flash-preview-09-2025" : "gemini-1.5-flash";
-
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+
+            const delays = [1000, 2000, 4000, 8000, 16000]; // Exponential backoff max 5 retries
             
-            for (let i = 0; i <= delays.length; i++) {
+            for (let i = 0; i < delays.length; i++) {
                 try {
                     const response = await fetch(url, {
                         method: 'POST',
@@ -992,31 +877,36 @@
                     
                     if (!response.ok) {
                         const errData = await response.json().catch(() => ({}));
-                        console.error("Gemini API Error Detail:", errData);
                         const errMsg = errData.error?.message || response.statusText;
-                        throw new Error(`Gemini Error ${response.status}: ${errMsg}`);
+                        
+                        // Error 400, 403, 404 biasanya kesalahan API Key/Format, tidak perlu di-retry terus
+                        if (response.status === 400 || response.status === 403 || response.status === 404) {
+                            throw new Error(`Gemini Error ${response.status}: ${errMsg}`);
+                        }
+                        if (i === delays.length - 1) throw new Error(`Gemini Error ${response.status}: ${errMsg}`);
+                        
+                        // Menunggu sebelum retry
+                        await new Promise(resolve => setTimeout(resolve, delays[i]));
+                        continue;
                     }
                     return await response.json();
                 } catch (error) {
-                    // Segera lempar error spesifik agar tertangkap di catch bawah, jangan disembunyikan
-                    if (i === delays.length || error.message.includes("Gemini Error 400") || error.message.includes("Gemini Error 403") || error.message.includes("Gemini Error 404")) {
+                    if (error.message.includes("Gemini Error 400") || error.message.includes("Gemini Error 403")) {
                         throw error;
                     }
+                    if (i === delays.length - 1) throw error;
                     await new Promise(resolve => setTimeout(resolve, delays[i]));
                 }
             }
         }
 
-        // Format tebal dan baris baru dari AI
         function formatMarkdown(text) {
             return text
                 .replace(/\*\*(.*?)\*\*/g, '<strong class="text-indigo-950">$1</strong>')
-                .replace(/\*(.*?)\*/g, '<em>$1</em>')
                 .replace(/\n/g, '<br>');
         }
 
         async function processAIResponse(userText) {
-            // Tampilkan indikator "Mengetik..."
             const loadingId = 'loading-' + Date.now();
             chatbotMessages.innerHTML += `
                 <div id="${loadingId}" class="mr-auto w-fit max-w-[90%] bg-white border border-slate-200 px-5 py-4 rounded-2xl rounded-bl-sm shadow-sm flex gap-1.5 items-center mb-4">
@@ -1027,10 +917,9 @@
             `;
             scrollToBottom();
 
-            // Masukkan pesan user ke riwayat memori
+            // Aturan Ketat Gemini: Riwayat chat harus bergantian antara user dan model.
             chatHistory.push({ role: "user", parts: [{ text: userText }] });
 
-            // Tambahkan konteks nama user ke prompt AI agar terasa lebih personal
             const contextualPrompt = systemPrompt + `\n\n[INFO KLIEN SAAT INI]\nNama Klien: ${currentUserName}\nSebut nama klien sesekali agar lebih akrab.`;
 
             const payload = {
@@ -1042,41 +931,42 @@
                 const result = await fetchWithRetry(payload);
                 const botText = result.candidates?.[0]?.content?.parts?.[0]?.text;
                 
-                document.getElementById(loadingId).remove();
+                document.getElementById(loadingId)?.remove();
                 
                 if (botText) {
-                    // Simpan balasan AI ke memori agar ingat konteks sebelumnya
                     chatHistory.push({ role: "model", parts: [{ text: botText }] });
                     addBotMessage(formatMarkdown(botText));
-                    window.logChatMessage(currentUserName, botText, "bot"); // Rekap balasan bot ke Firebase
+                    window.logChatMessage(currentUserName, botText, "bot"); 
                 } else {
                     throw new Error("No response from AI");
                 }
             } catch (error) {
                 document.getElementById(loadingId)?.remove();
                 
-                // MENAMPILKAN ERROR ASLI DARI GOOGLE KE LAYAR CHAT UNTUK DEBUGGING MUDAH
-                let errorMsg = `Maaf, koneksi saya sedang terganggu 🙏.<br><br>
-                <span class="inline-block bg-red-50 text-red-600 border border-red-200 rounded-lg p-2 text-[11px] font-mono mt-2 mb-2 leading-relaxed">
-                    <b>Kode Log Teknis:</b><br>${error.message}
+                let errorMsg = `Maaf, koneksi atau limit AI saya sedang terkendala 🙏.<br><br>
+                <span class="inline-block bg-red-50 text-red-600 border border-red-200 rounded-lg p-2 text-[11px] font-mono mt-2 mb-2 leading-relaxed break-all">
+                    <b>Sistem:</b><br>${error.message}
                 </span><br><br>
                 Silakan langsung hubungi konsultan kami via WhatsApp di 0877-1705-2018.`;
                 
                 addBotMessage(errorMsg);
                 window.logChatMessage(currentUserName, `Error: ${error.message}`, "bot_error");
-                chatHistory.pop(); // Hapus pesan terakhir jika error
+                
+                // Menghapus request user terakhir dari antrean agar tidak terjadi urutan (user -> user) di request selanjutnya
+                chatHistory.pop(); 
             }
         }
     </script>
 
-    <!-- FIREBASE INTEGRATION (Rekap Chat) -->
+    <!-- FIREBASE INTEGRATION (DIPERBARUI - CANVAS SAFE) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
-        // Konfigurasi Firebase Anda
-        const userFirebaseConfig = {
+        // Safeguard untuk Firebase Config
+        const isCanvas = typeof __firebase_config !== 'undefined';
+        const firebaseConfig = isCanvas ? JSON.parse(__firebase_config) : {
             apiKey: "AIzaSyBeOxlbVw9oj7hNrhCZa-ZQ9C7llLS1bno",
             authDomain: "bm-400-english.firebaseapp.com",
             projectId: "bm-400-english",
@@ -1086,14 +976,11 @@
             measurementId: "G-D62D9R0KCV"
         };
 
-        // Menyesuaikan jalur koneksi saat dipakai langsung di Vercel nanti
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : userFirebaseConfig;
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
         const auth = getAuth(app);
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
 
-        // Autentikasi sesuai lingkungan: Wajib Custom Token jika di Canvas, atau Anonim di Vercel
         const initAuth = async () => {
             try {
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
@@ -1108,22 +995,20 @@
         
         const authPromise = initAuth();
 
-        // Menimpa fungsi log kosong yang ada di script utama dengan fungsi rekap aktual
         window.logChatMessage = async function(userName, message, sender) {
-            await authPromise; // Pastikan Auth selesai dahulu sebelum menyimpan rekapan
+            await authPromise;
             if (!auth.currentUser) return;
             
             try {
-                // Menentukan lokasi database
-                const dbPath = typeof __firebase_config !== 'undefined' ?
-                    collection(db, 'artifacts', appId, 'public', 'data', 'chat_logs') : // Mode Preview Canvas
-                    collection(db, 'chat_logs'); // Mode Produksi (Vercel)
+                const dbPath = isCanvas ?
+                    collection(db, 'artifacts', appId, 'public', 'data', 'chat_logs') : 
+                    collection(db, 'chat_logs'); 
 
                 await addDoc(dbPath, {
                     userId: auth.currentUser.uid,
                     userName: userName || "Guest",
                     message: message,
-                    sender: sender, // Status pengirim: 'user', 'bot', atau 'system'
+                    sender: sender, 
                     timestamp: serverTimestamp(),
                     dateInfo: new Date().toLocaleString('id-ID')
                 });
