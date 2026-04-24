@@ -971,16 +971,14 @@
         async function fetchWithRetry(payload) {
             const delays = [1000, 2000, 4000]; // Waktu tunggu dikurangi agar lebih cepat responsif
             
-            // PERHATIAN: Di Vercel, API Key ini WAJIB diisi. Dapatkan gratis di aistudio.google.com
-            // Masukkan di dalam tanda kutip di bawah ini:
+            // PERHATIAN: Di Vercel, API Key ini WAJIB diisi.
             const myVercelApiKey = "AIzaSyAYAs_kbVQl_RrGr97uxmQ45Bpd17Piiio"; 
 
             // LOGIKA DUAL-MODE:
-            // Karena lingkungan Pratinjau Canvas mewajibkan API Key kosong & Model Khusus (gemini-2.5-flash-preview)
-            // Sedangkan Vercel/Github mewajibkan API Key Publik Anda & Model Publik (gemini-1.5-flash)
             const isCanvasPreview = typeof __app_id !== 'undefined';
             const apiKey = isCanvasPreview ? "" : myVercelApiKey;
-            const modelName = isCanvasPreview ? "gemini-2.5-flash-preview-09-2025" : "gemini-1.5-flash";
+            // MENGGANTI MODEL KE gemini-1.5-flash-latest atau gemini-pro AGAR TIDAK ERROR 404
+            const modelName = isCanvasPreview ? "gemini-2.5-flash-preview-09-2025" : "gemini-1.5-flash-latest";
 
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
             
@@ -1001,7 +999,7 @@
                     return await response.json();
                 } catch (error) {
                     // Segera lempar error spesifik agar tertangkap di catch bawah, jangan disembunyikan
-                    if (i === delays.length || error.message.includes("Gemini Error: 400") || error.message.includes("Gemini Error: 403")) {
+                    if (i === delays.length || error.message.includes("Gemini Error 400") || error.message.includes("Gemini Error 403") || error.message.includes("Gemini Error 404")) {
                         throw error;
                     }
                     await new Promise(resolve => setTimeout(resolve, delays[i]));
