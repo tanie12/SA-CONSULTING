@@ -977,8 +977,8 @@
             // LOGIKA DUAL-MODE:
             const isCanvasPreview = typeof __app_id !== 'undefined';
             const apiKey = isCanvasPreview ? "" : myVercelApiKey;
-            // MENGGANTI MODEL KE gemini-1.5-flash-latest atau gemini-pro AGAR TIDAK ERROR 404
-            const modelName = isCanvasPreview ? "gemini-2.5-flash-preview-09-2025" : "gemini-1.5-flash-latest";
+            // MENGGANTI MODEL KE gemini-1.5-flash (nama resmi yang didukung v1beta)
+            const modelName = isCanvasPreview ? "gemini-2.5-flash-preview-09-2025" : "gemini-1.5-flash";
 
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
             
