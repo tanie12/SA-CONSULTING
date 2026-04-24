@@ -975,8 +975,8 @@
             // Masukkan di dalam tanda kutip kosong di bawah ini:
             const apiKey = "AIzaSyAYAs_kbVQl_RrGr97uxmQ45Bpd17Piiio"; 
 
-            // URL Endpoint Gemini
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            // URL Endpoint Gemini (Diubah ke gemini-1.5-flash untuk kompabilitas API Key publik)
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
             
             for (let i = 0; i <= delays.length; i++) {
                 try {
