@@ -159,7 +159,7 @@
                     </div>
                 </div>
                 
-                <!-- Hero Interactive Cards (DIPERBARUI) -->
+                <!-- Hero Interactive Cards -->
                 <div class="hidden lg:block relative reveal w-full" style="transition-delay: 0.2s;">
                     <!-- Glow Background Card -->
                     <div class="absolute inset-0 bg-gradient-to-tr from-indigo-500 to-orange-400 rounded-[2.5rem] transform rotate-3 blur-2xl opacity-25 animate-pulse"></div>
@@ -970,7 +970,12 @@
         // FUNGSI KOMUNIKASI DENGAN AI (GEMINI)
         async function fetchWithRetry(payload) {
             const delays = [1000, 2000, 4000, 8000, 16000];
-            const apiKey = ""; // Diisi otomatis oleh sistem pada runtime
+            
+            // PERHATIAN: Di Vercel, API Key ini WAJIB diisi. Dapatkan gratis di aistudio.google.com
+            // Masukkan di dalam tanda kutip kosong di bawah ini:
+            const apiKey = "AIzaSyAYAs_kbVQl_RrGr97uxmQ45Bpd17Piiio"; 
+
+            // URL Endpoint Gemini
             const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
             
             for (let i = 0; i <= delays.length; i++) {
@@ -1036,7 +1041,7 @@
                 }
             } catch (error) {
                 document.getElementById(loadingId).remove();
-                const errorMsg = "Maaf, koneksi saya sedang terganggu 🙏. Silakan langsung hubungi konsultan kami via WhatsApp di 0877-1705-2018.";
+                const errorMsg = "Maaf, koneksi saya sedang terganggu 🙏. Pastikan API Key telah diatur dengan benar atau silakan langsung hubungi konsultan kami via WhatsApp di 0877-1705-2018.";
                 addBotMessage(errorMsg);
                 window.logChatMessage(currentUserName, "Error API/Connection", "bot_error");
                 chatHistory.pop(); // Hapus pesan terakhir jika error
