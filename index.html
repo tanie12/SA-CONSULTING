@@ -862,7 +862,9 @@
             const isCanvasPreview = typeof __app_id !== 'undefined';
             // Di lingkungan canvas API key diabaikan, namun jika dipakai dihosting lain, bisa taruh API key milikmu di fallback
             const apiKey = isCanvasPreview ? "" : "AIzaSyAYAs_kbVQl_RrGr97uxmQ45Bpd17Piiio"; 
-            const modelName = isCanvasPreview ? "gemini-2.5-flash-preview-09-2025" : "gemini-1.5-flash";
+            
+            // PERUBAHAN: Gunakan gemini-2.5-flash untuk lingkungan di luar canvas (Vercel)
+            const modelName = isCanvasPreview ? "gemini-2.5-flash-preview-09-2025" : "gemini-2.5-flash";
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
 
             const delays = [1000, 2000, 4000, 8000, 16000]; // Exponential backoff max 5 retries
@@ -891,7 +893,7 @@
                     }
                     return await response.json();
                 } catch (error) {
-                    if (error.message.includes("Gemini Error 400") || error.message.includes("Gemini Error 403")) {
+                    if (error.message.includes("Gemini Error 400") || error.message.includes("Gemini Error 403") || error.message.includes("Gemini Error 404")) {
                         throw error;
                     }
                     if (i === delays.length - 1) throw error;
