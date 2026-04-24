@@ -993,19 +993,17 @@
                     });
                     
                     if (!response.ok) {
-                        const errData = await response.json();
+                        const errData = await response.json().catch(() => ({}));
                         console.error("Gemini API Error Detail:", errData);
-                        
-                        // Jika masalahnya adalah API Key (400) atau akses ditolak (403), batalkan pencarian agar tidak loading lama
-                        if (response.status === 400 || response.status === 403) {
-                            throw new Error("API_KEY_ERROR");
-                        }
-                        throw new Error('API Error Terjadi');
+                        const errMsg = errData.error?.message || response.statusText;
+                        throw new Error(`Gemini Error ${response.status}: ${errMsg}`);
                     }
                     return await response.json();
                 } catch (error) {
-                    // Segera lempar error jika terdeteksi masalah API Key, jangan tunggu delay
-                    if (error.message === "API_KEY_ERROR" || i === delays.length) throw error;
+                    // Segera lempar error spesifik agar tertangkap di catch bawah, jangan disembunyikan
+                    if (i === delays.length || error.message.includes("Gemini Error: 400") || error.message.includes("Gemini Error: 403")) {
+                        throw error;
+                    }
                     await new Promise(resolve => setTimeout(resolve, delays[i]));
                 }
             }
@@ -1054,20 +1052,20 @@
                     addBotMessage(formatMarkdown(botText));
                     window.logChatMessage(currentUserName, botText, "bot"); // Rekap balasan bot ke Firebase
                 } else {
-                    throw new Error("No response");
+                    throw new Error("No response from AI");
                 }
             } catch (error) {
-                document.getElementById(loadingId).remove();
+                document.getElementById(loadingId)?.remove();
                 
-                let errorMsg = "Maaf, koneksi saya sedang terganggu 🙏. Silakan langsung hubungi konsultan kami via WhatsApp di 0877-1705-2018.";
-                
-                // Menampilkan pesan error spesifik di layar jika masalahnya ada di API Key Vercel
-                if (error.message === "API_KEY_ERROR") {
-                    errorMsg = "⚠️ **Error Konfigurasi API (Khusus Vercel)**<br>Sistem mendeteksi API Key Gemini Anda tidak valid (salah ketik) atau belum diaktifkan penagihannya di Google AI Studio. Harap cek kembali kode sumber Anda.";
-                }
+                // MENAMPILKAN ERROR ASLI DARI GOOGLE KE LAYAR CHAT UNTUK DEBUGGING MUDAH
+                let errorMsg = `Maaf, koneksi saya sedang terganggu 🙏.<br><br>
+                <span class="inline-block bg-red-50 text-red-600 border border-red-200 rounded-lg p-2 text-[11px] font-mono mt-2 mb-2 leading-relaxed">
+                    <b>Kode Log Teknis:</b><br>${error.message}
+                </span><br><br>
+                Silakan langsung hubungi konsultan kami via WhatsApp di 0877-1705-2018.`;
                 
                 addBotMessage(errorMsg);
-                window.logChatMessage(currentUserName, "Error API/Connection", "bot_error");
+                window.logChatMessage(currentUserName, `Error: ${error.message}`, "bot_error");
                 chatHistory.pop(); // Hapus pesan terakhir jika error
             }
         }
