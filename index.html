@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="version" content="1.4-admin-dashboard">
     <title>S.A. Consulting - PT. Sinergi Anugrah Nusantara</title>
     
     <!-- Favicon -->
@@ -123,6 +124,47 @@
             </div>
         </div>
     </nav>
+
+    <!-- FLOATING ADMIN BUTTON (Hidden by default) -->
+    <button id="admin-btn" onclick="openAdmin()" class="hidden fixed top-24 right-6 z-40 bg-indigo-950 text-white px-5 py-2.5 rounded-full shadow-2xl hover:bg-indigo-800 transition-all font-bold text-sm flex items-center gap-2 border-2 border-orange-500 animate-bounce">
+        <i data-lucide="lock-keyhole" class="w-4 h-4"></i> Panel Admin
+    </button>
+
+    <!-- ADMIN DASHBOARD MODAL -->
+    <div id="admin-modal" class="fixed inset-0 z-[110] flex items-center justify-center p-4 sm:p-6 hidden opacity-0 transition-opacity duration-300">
+        <div class="absolute inset-0 bg-slate-900/80 backdrop-blur-sm" onclick="closeAdmin()"></div>
+        <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col transform transition-transform duration-300 scale-95 overflow-hidden">
+            <div class="px-6 py-5 bg-gradient-to-r from-indigo-950 to-indigo-900 flex items-center justify-between shrink-0">
+                <h3 class="text-xl font-extrabold text-white flex items-center gap-3">
+                    <i data-lucide="database" class="w-6 h-6 text-orange-500"></i> Rekapan Leads & Obrolan Klien
+                </h3>
+                <button onclick="closeAdmin()" class="text-white/70 hover:text-white hover:bg-white/10 p-2 rounded-full transition-colors"><i data-lucide="x" class="w-6 h-6"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1 bg-slate-50 custom-scrollbar">
+                <div id="admin-loading" class="text-center py-10 hidden">
+                    <div class="inline-block w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mb-3"></div>
+                    <p class="text-slate-500 font-medium">Menyinkronkan data dari Firebase...</p>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-slate-200 text-sm text-left">
+                            <thead class="bg-slate-100/80">
+                                <tr>
+                                    <th class="px-6 py-4 font-extrabold text-slate-600 uppercase tracking-wider text-xs">Tanggal</th>
+                                    <th class="px-6 py-4 font-extrabold text-slate-600 uppercase tracking-wider text-xs">Nama Klien</th>
+                                    <th class="px-6 py-4 font-extrabold text-slate-600 uppercase tracking-wider text-xs text-center">Interaksi</th>
+                                    <th class="px-6 py-4 font-extrabold text-slate-600 uppercase tracking-wider text-xs text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-table-body" class="divide-y divide-slate-100">
+                                <!-- Data leads akan masuk ke sini -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- HERO SECTION -->
     <section id="beranda" class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 bg-slate-900 overflow-hidden">
@@ -960,10 +1002,10 @@
         }
     </script>
 
-    <!-- FIREBASE INTEGRATION (DIPERBARUI - CANVAS SAFE) -->
+    <!-- FIREBASE INTEGRATION & ADMIN DASHBOARD -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, serverTimestamp, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
         // Safeguard untuk Firebase Config
@@ -1019,6 +1061,110 @@
                 console.error("Gagal merekap chat ke Firebase:", e);
             }
         };
+
+        // --- ADMIN DASHBOARD LOGIC ---
+        // Mendeteksi URL parameter ?admin=sac
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('admin') === 'sac') {
+            document.getElementById('admin-btn').classList.remove('hidden');
+        }
+
+        window.openAdmin = async function() {
+            const adminModal = document.getElementById('admin-modal');
+            adminModal.classList.remove('hidden');
+            setTimeout(() => {
+                adminModal.classList.remove('opacity-0');
+                adminModal.children[1].classList.remove('scale-95');
+            }, 10);
+
+            document.getElementById('admin-loading').classList.remove('hidden');
+            document.getElementById('admin-table-body').innerHTML = '';
+
+            await authPromise;
+            if (!auth.currentUser) {
+                document.getElementById('admin-loading').classList.add('hidden');
+                document.getElementById('admin-table-body').innerHTML = '<tr><td colspan="4" class="text-center py-8 text-red-500">Akses ditolak (Otentikasi gagal)</td></tr>';
+                return;
+            }
+
+            try {
+                const dbPath = isCanvas ?
+                    collection(db, 'artifacts', appId, 'public', 'data', 'chat_logs') : 
+                    collection(db, 'chat_logs'); 
+                    
+                const querySnapshot = await getDocs(dbPath);
+                const logs = [];
+                querySnapshot.forEach((doc) => logs.push(doc.data()));
+                
+                // Urutkan berdasarkan waktu (terbaru di atas)
+                logs.sort((a, b) => {
+                    const timeA = a.timestamp ? a.timestamp.toMillis() : 0;
+                    const timeB = b.timestamp ? b.timestamp.toMillis() : 0;
+                    return timeB - timeA;
+                });
+
+                // Kelompokkan log berdasarkan ID pengunjung / Nama
+                const leads = {};
+                logs.forEach(log => {
+                    const uid = log.userId || log.userName;
+                    if(!leads[uid]) {
+                        leads[uid] = { name: log.userName, date: log.dateInfo, count: 0, history: [] };
+                    }
+                    if(log.sender === 'user') leads[uid].count++;
+                    
+                    // Rekam percakapan bolak-balik
+                    if(log.sender === 'user' || log.sender === 'bot') {
+                        leads[uid].history.push(log);
+                    }
+                });
+
+                let tableHTML = '';
+                Object.values(leads).forEach((lead, idx) => {
+                    // Balik urutan chat history agar yang terlama di atas saat dibaca
+                    const chatHistoryStr = lead.history.reverse().map(h => 
+                        `<div class="mb-3"><span class="font-extrabold text-[11px] uppercase tracking-wider text-${h.sender==='user'?'orange':'indigo'}-600 bg-${h.sender==='user'?'orange':'indigo'}-50 px-2 py-0.5 rounded-md">${h.sender === 'user' ? lead.name : 'AI Bot'}:</span> <span class="text-sm block mt-1">${h.message}</span></div>`
+                    ).join('');
+
+                    tableHTML += `
+                        <tr class="hover:bg-slate-50 transition-colors group">
+                            <td class="px-6 py-4 whitespace-nowrap text-slate-500 text-xs">${lead.date || '-'}</td>
+                            <td class="px-6 py-4 whitespace-nowrap font-bold text-slate-800 text-base flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-xs uppercase shrink-0">${lead.name.substring(0,2)}</div> 
+                                <span class="truncate max-w-[150px] inline-block">${lead.name}</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-center"><span class="bg-indigo-100 text-indigo-700 font-bold px-3 py-1.5 rounded-full text-xs">${lead.count} Pertanyaan</span></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-center">
+                                <button onclick="document.getElementById('history-${idx}').classList.toggle('hidden')" class="text-xs bg-white border-2 border-slate-200 hover:border-orange-500 hover:text-orange-600 px-4 py-2 rounded-xl font-bold transition-all shadow-sm">Buka Chat</button>
+                            </td>
+                        </tr>
+                        <tr id="history-${idx}" class="hidden bg-slate-50 border-b border-slate-200 shadow-inner">
+                            <td colspan="4" class="px-6 py-5">
+                                <div class="bg-white border border-slate-200 p-5 rounded-2xl max-h-64 overflow-y-auto custom-scrollbar text-slate-600">
+                                    ${chatHistoryStr || '<p class="text-xs text-slate-400 italic text-center">Belum ada obrolan pertanyaan.</p>'}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                document.getElementById('admin-loading').classList.add('hidden');
+                document.getElementById('admin-table-body').innerHTML = tableHTML || '<tr><td colspan="4" class="text-center py-10 text-slate-400 font-medium">Belum ada data leads klien yang masuk.</td></tr>';
+
+            } catch (e) {
+                console.error("Error fetching leads:", e);
+                document.getElementById('admin-loading').classList.add('hidden');
+                document.getElementById('admin-table-body').innerHTML = `<tr><td colspan="4" class="text-center py-10 text-red-500 font-bold">Gagal mengambil data dari server: ${e.message}</td></tr>`;
+            }
+        }
+
+        window.closeAdmin = function() {
+            const adminModal = document.getElementById('admin-modal');
+            adminModal.classList.add('opacity-0');
+            adminModal.children[1].classList.add('scale-95');
+            setTimeout(() => {
+                adminModal.classList.add('hidden');
+            }, 300);
+        }
     </script>
 </body>
 </html>
