@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="version" content="1.4-admin-dashboard">
+    <meta name="version" content="1.5-admin-dashboard-daily-sort">
     <title>S.A. Consulting - PT. Sinergi Anugrah Nusantara</title>
     
     <!-- Favicon -->
@@ -136,7 +136,7 @@
         <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col transform transition-transform duration-300 scale-95 overflow-hidden">
             <div class="px-6 py-5 bg-gradient-to-r from-indigo-950 to-indigo-900 flex items-center justify-between shrink-0">
                 <h3 class="text-xl font-extrabold text-white flex items-center gap-3">
-                    <i data-lucide="database" class="w-6 h-6 text-orange-500"></i> Rekapan Leads & Obrolan Klien
+                    <i data-lucide="database" class="w-6 h-6 text-orange-500"></i> Rekapan Leads Harian
                 </h3>
                 <button onclick="closeAdmin()" class="text-white/70 hover:text-white hover:bg-white/10 p-2 rounded-full transition-colors"><i data-lucide="x" class="w-6 h-6"></i></button>
             </div>
@@ -150,7 +150,7 @@
                         <table class="min-w-full divide-y divide-slate-200 text-sm text-left">
                             <thead class="bg-slate-100/80">
                                 <tr>
-                                    <th class="px-6 py-4 font-extrabold text-slate-600 uppercase tracking-wider text-xs">Tanggal</th>
+                                    <th class="px-6 py-4 font-extrabold text-slate-600 uppercase tracking-wider text-xs">Aktivitas Terakhir</th>
                                     <th class="px-6 py-4 font-extrabold text-slate-600 uppercase tracking-wider text-xs">Nama Klien</th>
                                     <th class="px-6 py-4 font-extrabold text-slate-600 uppercase tracking-wider text-xs text-center">Interaksi</th>
                                     <th class="px-6 py-4 font-extrabold text-slate-600 uppercase tracking-wider text-xs text-center">Aksi</th>
@@ -1062,8 +1062,7 @@
             }
         };
 
-        // --- ADMIN DASHBOARD LOGIC ---
-        // Mendeteksi URL parameter ?admin=sac
+        // --- ADMIN DASHBOARD LOGIC FIX (PENGELOMPOKAN PER HARI) ---
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('admin') === 'sac') {
             document.getElementById('admin-btn').classList.remove('hidden');
@@ -1103,36 +1102,50 @@
                     return timeB - timeA;
                 });
 
-                // Kelompokkan log berdasarkan ID pengunjung / Nama
-                const leads = {};
+                // Kelompokkan log berdasarkan Tanggal HARI INI dan ID Unik Klien
+                const dailySessions = {};
                 logs.forEach(log => {
-                    const uid = log.userId || log.userName;
-                    if(!leads[uid]) {
-                        leads[uid] = { name: log.userName, date: log.dateInfo, count: 0, history: [] };
+                    let dayDate = "-";
+                    if (log.dateInfo) {
+                        // Memisahkan format tanggal (misal "15/5/2026, 14:00" -> ambil "15/5/2026")
+                        dayDate = log.dateInfo.split(',')[0].split(' ')[0]; 
                     }
-                    if(log.sender === 'user') leads[uid].count++;
+
+                    const uid = log.userId || log.userName;
+                    const sessionKey = `${dayDate}_${uid}`; // Menghindari tercampur meski namanya sama di hari yang beda
+
+                    if(!dailySessions[sessionKey]) {
+                        dailySessions[sessionKey] = { 
+                            name: log.userName || "Guest", 
+                            date: dayDate, 
+                            fullDate: log.dateInfo,
+                            count: 0, 
+                            history: [] 
+                        };
+                    }
+                    if(log.sender === 'user') dailySessions[sessionKey].count++;
                     
                     // Rekam percakapan bolak-balik
                     if(log.sender === 'user' || log.sender === 'bot') {
-                        leads[uid].history.push(log);
+                        dailySessions[sessionKey].history.push(log);
                     }
                 });
 
                 let tableHTML = '';
-                Object.values(leads).forEach((lead, idx) => {
+                Object.values(dailySessions).forEach((session, idx) => {
                     // Balik urutan chat history agar yang terlama di atas saat dibaca
-                    const chatHistoryStr = lead.history.reverse().map(h => 
-                        `<div class="mb-3"><span class="font-extrabold text-[11px] uppercase tracking-wider text-${h.sender==='user'?'orange':'indigo'}-600 bg-${h.sender==='user'?'orange':'indigo'}-50 px-2 py-0.5 rounded-md">${h.sender === 'user' ? lead.name : 'AI Bot'}:</span> <span class="text-sm block mt-1">${h.message}</span></div>`
+                    const chatHistoryStr = session.history.reverse().map(h => 
+                        `<div class="mb-3"><span class="font-extrabold text-[11px] uppercase tracking-wider text-${h.sender==='user'?'orange':'indigo'}-600 bg-${h.sender==='user'?'orange':'indigo'}-50 px-2 py-0.5 rounded-md">${h.sender === 'user' ? session.name : 'AI Bot'}:</span> <span class="text-sm block mt-1">${h.message}</span></div>`
                     ).join('');
 
                     tableHTML += `
                         <tr class="hover:bg-slate-50 transition-colors group">
-                            <td class="px-6 py-4 whitespace-nowrap text-slate-500 text-xs">${lead.date || '-'}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-slate-500 text-xs font-semibold">${session.fullDate || session.date}</td>
                             <td class="px-6 py-4 whitespace-nowrap font-bold text-slate-800 text-base flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-xs uppercase shrink-0">${lead.name.substring(0,2)}</div> 
-                                <span class="truncate max-w-[150px] inline-block">${lead.name}</span>
+                                <div class="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-xs uppercase shrink-0">${session.name.substring(0,2)}</div> 
+                                <span class="truncate max-w-[150px] inline-block">${session.name}</span>
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-center"><span class="bg-indigo-100 text-indigo-700 font-bold px-3 py-1.5 rounded-full text-xs">${lead.count} Pertanyaan</span></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-center"><span class="bg-indigo-100 text-indigo-700 font-bold px-3 py-1.5 rounded-full text-xs">${session.count} Pertanyaan</span></td>
                             <td class="px-6 py-4 whitespace-nowrap text-center">
                                 <button onclick="document.getElementById('history-${idx}').classList.toggle('hidden')" class="text-xs bg-white border-2 border-slate-200 hover:border-orange-500 hover:text-orange-600 px-4 py-2 rounded-xl font-bold transition-all shadow-sm">Buka Chat</button>
                             </td>
@@ -1148,7 +1161,7 @@
                 });
 
                 document.getElementById('admin-loading').classList.add('hidden');
-                document.getElementById('admin-table-body').innerHTML = tableHTML || '<tr><td colspan="4" class="text-center py-10 text-slate-400 font-medium">Belum ada data leads klien yang masuk.</td></tr>';
+                document.getElementById('admin-table-body').innerHTML = tableHTML || '<tr><td colspan="4" class="text-center py-10 text-slate-400 font-medium">Belum ada data leads klien yang masuk hari ini.</td></tr>';
 
             } catch (e) {
                 console.error("Error fetching leads:", e);
