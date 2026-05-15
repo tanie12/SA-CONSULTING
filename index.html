@@ -4,7 +4,7 @@
     <meta name="google-site-verification" content="lV3L7elJc91KEEXIg2QyTDat3zhyz6pWU0vRfdLgmMQ" />
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="version" content="1.6-seo-optimized">
+    <meta name="version" content="1.8-seo-optimized-catalog-updated">
     
     <!-- PRIMARY SEO META TAGS -->
     <title>S.A. Consulting | Jasa Pengurusan Legalitas Usaha, Izin & KITAS</title>
@@ -20,7 +20,7 @@
     <meta property="og:url" content="https://www.jasalegalitasindonesia.com/"> 
     <meta property="og:title" content="S.A. Consulting | Jasa Legalitas & Perizinan Bisnis">
     <meta property="og:description" content="Urus pendirian PT, CV, izin usaha OSS, HAKI, hingga KITAS dengan cepat dan transparan. Konsultasi GRATIS bersama tim ahli kami!">
-    <meta property="og:image" content="./logo.png"> <!-- Sebaiknya ganti dengan link gambar banner lanskap asli nanti -->
+    <meta property="og:image" content="./logo.png">
 
     <!-- TWITTER -->
     <meta property="twitter:card" content="summary_large_image">
@@ -29,7 +29,7 @@
     <meta property="twitter:description" content="Urus pendirian PT, CV, izin usaha OSS, HAKI, hingga KITAS dengan cepat dan transparan. Konsultasi GRATIS bersama tim ahli kami!">
     <meta property="twitter:image" content="./logo.png">
 
-    <!-- SCHEMA.ORG STRUCTURED DATA (Memudahkan Google Membaca Bisnis Anda) -->
+    <!-- SCHEMA.ORG STRUCTURED DATA -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -373,7 +373,7 @@
                     <div class="grid grid-cols-2 gap-6">
                         <div class="border-l-4 border-indigo-600 pl-4">
                             <h4 class="text-3xl font-extrabold text-indigo-950 mb-1">Terpadu</h4>
-                            <p class="text-sm text-slate-500 font-medium">Layanan Hulu ke Hilir</p>
+                            <p class="text-sm text-slate-500 font-medium">178 Layanan Hulu ke Hilir</p>
                         </div>
                         <div class="border-l-4 border-orange-500 pl-4">
                             <h4 class="text-3xl font-extrabold text-indigo-950 mb-1">Edukasi</h4>
@@ -429,7 +429,7 @@
             <div class="text-center max-w-3xl mx-auto mb-16 reveal">
                 <span class="text-orange-600 font-bold tracking-wider text-sm uppercase mb-2 block">Spesialisasi Kami</span>
                 <h2 class="text-3xl md:text-5xl font-extrabold text-indigo-950 mb-6 tracking-tight">Katalog Layanan Resmi</h2>
-                <p class="text-lg text-slate-600 leading-relaxed">Pilih kategori layanan di bawah ini untuk melihat rincian perizinan yang kami kerjakan. Klik pada kartu untuk melihat daftar spesifiknya.</p>
+                <p class="text-lg text-slate-600 leading-relaxed">Lebih dari 178 layanan perizinan, pendirian, dan dokumen legalitas, serta 25 Paket Layanan Terpadu. Pilih kategori layanan di bawah ini.</p>
             </div>
 
             <div id="services-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 relative z-10">
@@ -608,150 +608,221 @@
     <script>
         const serviceCategories = [
             {
-                id: 'pendirian', title: 'Pendirian Badan Usaha', icon: 'building-2',
-                color: 'from-blue-500 to-indigo-600', textGlow: 'group-hover:text-indigo-600',
-                iconColor: 'text-indigo-600', iconBg: 'bg-indigo-50', hoverBorder: 'hover:border-indigo-300',
-                description: 'Pendirian legalitas entitas bisnis skala mikro hingga multinasional.',
+                id: 'paket_layanan', title: 'Paket Layanan Terpadu', icon: 'package-open',
+                color: 'from-amber-400 to-orange-500', textGlow: 'group-hover:text-orange-600',
+                iconColor: 'text-orange-600', iconBg: 'bg-orange-50', hoverBorder: 'hover:border-orange-300',
+                description: 'Daftar 25 Paket Lengkap (All-in-One) untuk efisiensi biaya dan waktu perizinan bisnis Anda.',
                 items: [
-                    { name: "Formulir Pendirian Perseroan Terbatas (PT)", icon: "file-text" },
-                    { name: "PT Perseorangan", icon: "user-check" },
-                    { name: "Pendirian PT Mikro (Modal Dasar < 1 M)", icon: "building" },
-                    { name: "Pendirian PT Kecil (Modal Dasar 1 - 5 M)", icon: "building" },
-                    { name: "Pendirian PT Menengah (Modal Dasar 5 - 10 M)", icon: "building" },
-                    { name: "Pendirian PT Besar (Modal Dasar > 10 M)", icon: "building" },
-                    { name: "Pendirian Commanditaire Vennootschap (CV)", icon: "users" },
-                    { name: "Pendirian Yayasan", icon: "heart-handshake" },
-                    { name: "Pendirian Perkumpulan", icon: "users-round" },
-                    { name: "Pendirian Firma", icon: "briefcase" },
-                    { name: "Pendirian Persekutuan Perdata", icon: "handshake" },
-                    { name: "Pendirian Koperasi", icon: "network" },
-                    { name: "Pendirian Organisasi", icon: "library" }
+                    { name: "Paket Pendirian PT Mikro Lengkap (Akta, SK, NIB, NPWP)", icon: "building-2" },
+                    { name: "Paket Pendirian PT Kecil Lengkap (Akta, SK, NIB, NPWP)", icon: "building-2" },
+                    { name: "Paket Pendirian PT Menengah Lengkap (Akta, SK, NIB, NPWP)", icon: "building-2" },
+                    { name: "Paket Pendirian PT Besar Lengkap (Akta, SK, NIB, NPWP)", icon: "building-2" },
+                    { name: "Paket Pendirian CV Lengkap (Akta, SK, NIB, NPWP)", icon: "users" },
+                    { name: "Paket Pendirian Yayasan & Izin Operasional", icon: "heart-handshake" },
+                    { name: "Paket Pendirian Koperasi & NIB", icon: "network" },
+                    { name: "Paket PT PMA All-In (Pendirian + Izin Usaha + KITAS)", icon: "globe" },
+                    { name: "Paket Legalitas Restoran / Cafe (PT + NIB + SLHS + Halal)", icon: "utensils" },
+                    { name: "Paket Legalitas Klinik Dasar (PT + NIB + Izin Klinik + SPPL)", icon: "stethoscope" },
+                    { name: "Paket Legalitas Klinik Utama (PT + NIB + Izin Utama + UKL-UPL)", icon: "hospital" },
+                    { name: "Paket Legalitas Apotek (PT/CV + NIB + Izin Apotek + SIPA)", icon: "cross" },
+                    { name: "Paket Konstruksi Terpadu (PT + NIB + SBUJK + Sertifikat Ahli)", icon: "hard-hat" },
+                    { name: "Paket Kosmetik & Skincare (PT + NIB + BPOM + Merek)", icon: "sparkles" },
+                    { name: "Paket Sertifikasi Produk Pangan (NIB + PIRT + Halal + Merek)", icon: "package-check" },
+                    { name: "Paket Perubahan Dokumen (RUPS + Perubahan NIB + OSS)", icon: "file-signature" },
+                    { name: "Paket Izin Usaha Tambang & Galian (NIB + IUP + Lingkungan)", icon: "pickaxe" },
+                    { name: "Paket Legalitas Ekspor-Impor (PT + NIB Kepabeanan + PI)", icon: "ship" },
+                    { name: "Paket Pengurusan KITAS & RPTKA (Tenaga Kerja Asing)", icon: "plane" },
+                    { name: "Paket Izin Pariwisata & Travel (PT + NIB + TDUP)", icon: "ticket" },
+                    { name: "Paket Izin Transportasi & Logistik (PT + NIB + Izin Angkutan)", icon: "truck" },
+                    { name: "Paket Bangunan Komersial (PBG + SLF + Andalalin + Lingkungan)", icon: "building" },
+                    { name: "Paket Izin Pemanfaatan Air (SIPA + IPAL + Pertek Limbah)", icon: "waves" },
+                    { name: "Paket HAKI Lengkap (Merek + Hak Cipta + Desain Industri)", icon: "lightbulb" },
+                    { name: "Paket Sertifikasi ISO (ISO 9001 Mutu + ISO 14001 Lingkungan)", icon: "shield-check" }
                 ]
             },
             {
-                id: 'perubahan_badan', title: 'Perubahan Badan', icon: 'file-signature',
-                color: 'from-slate-500 to-slate-700', textGlow: 'group-hover:text-slate-600',
-                iconColor: 'text-slate-600', iconBg: 'bg-slate-50', hoverBorder: 'hover:border-slate-300',
-                description: 'Perubahan akta, struktur direktur, hingga Rapat Umum Pemegang Saham.',
+                id: 'pendirian', title: 'Legalitas Usaha (Pendirian & Perubahan)', icon: 'building',
+                color: 'from-blue-500 to-indigo-600', textGlow: 'group-hover:text-indigo-600',
+                iconColor: 'text-indigo-600', iconBg: 'bg-indigo-50', hoverBorder: 'hover:border-indigo-300',
+                description: 'Pendirian dan perubahan akta entitas bisnis skala mikro hingga multinasional.',
                 items: [
+                    { name: "Akta & SK PT Mikro (Modal Dasar < 1 M)", icon: "file-text" },
+                    { name: "Akta & SK PT Kecil (Modal Dasar 1 - 5 M)", icon: "file-text" },
+                    { name: "Akta & SK PT Menengah (Modal Dasar 5 - 10 M)", icon: "file-text" },
+                    { name: "Akta & SK PT Besar (Modal Dasar > 10 M)", icon: "file-text" },
+                    { name: "Akta & SK PT Penanaman Modal Asing (PT PMA)", icon: "building" },
+                    { name: "Akta & SK Perseroan Perorangan (PT Perorangan)", icon: "user" },
+                    { name: "Akta & SK Commanditaire Vennootschap (CV)", icon: "users" },
+                    { name: "Akta & SK Firma", icon: "briefcase" },
+                    { name: "Akta & SK Yayasan", icon: "heart-handshake" },
+                    { name: "Akta & SK Perkumpulan", icon: "users-round" },
+                    { name: "Akta & SK Koperasi", icon: "network" },
+                    { name: "Akta & SK Organisasi", icon: "library" },
+                    { name: "Rapat Umum Pemegang Saham (RUPS)", icon: "gavel" },
                     { name: "Perubahan Direktur dan Komisaris", icon: "user-cog" },
-                    { name: "Rapat Umum Pemegang Saham (RUPS)", icon: "users" },
-                    { name: "Akta Jual Beli Saham", icon: "file-check" }
+                    { name: "Perubahan Struktur Kepemilikan Saham", icon: "pie-chart" },
+                    { name: "Perubahan Alamat Domisili Perusahaan", icon: "map-pin" },
+                    { name: "Perubahan Nama Perusahaan", icon: "type" },
+                    { name: "Perubahan Maksud & Tujuan (Penyesuaian KBLI)", icon: "list-tree" },
+                    { name: "Peleburan / Penggabungan Perusahaan (Merger)", icon: "git-merge" },
+                    { name: "Likuidasi / Penutupan Perusahaan", icon: "power-off" }
+                ]
+            },
+            {
+                id: 'kesehatan', title: 'Izin Kesehatan & Kosmetik', icon: 'stethoscope',
+                color: 'from-rose-400 to-pink-600', textGlow: 'group-hover:text-rose-600',
+                iconColor: 'text-rose-600', iconBg: 'bg-rose-50', hoverBorder: 'hover:border-rose-300',
+                description: 'Pengurusan legalitas sarana kesehatan, alat kesehatan, kosmetik, dan klinik.',
+                items: [
+                    { name: "Izin Operasional Klinik Pratama & Utama", icon: "hospital" },
+                    { name: "Izin Operasional Apotek", icon: "cross" },
+                    { name: "Izin Toko Obat Dasar", icon: "pill" },
+                    { name: "Cara Pembuatan Alat Kesehatan yang Baik (CPAKB)", icon: "check-circle" },
+                    { name: "Izin Alat Kesehatan AKD & AKL (Dalam & Luar Negeri)", icon: "stethoscope" },
+                    { name: "Sertifikasi Izin Distribusi Alat Kesehatan (IDAK)", icon: "truck" },
+                    { name: "Izin Perbekalan Kesehatan Rumah Tangga (PKRT)", icon: "home" },
+                    { name: "Sertifikat Standar Perdagangan Besar Kosmetik (PBK)", icon: "sparkles" },
+                    { name: "Sertifikat Nomor Kontrol Veteriner (NKV)", icon: "paw-print" },
+                    { name: "Izin PBF (Pedagang Besar Farmasi)", icon: "box" }
+                ]
+            },
+            {
+                id: 'pangan', title: 'Perizinan Pangan & Dapur MBG', icon: 'utensils',
+                color: 'from-yellow-400 to-amber-600', textGlow: 'group-hover:text-amber-600',
+                iconColor: 'text-amber-600', iconBg: 'bg-amber-50', hoverBorder: 'hover:border-amber-300',
+                description: 'Legalitas untuk restoran, katering, industri makanan, dan uji laboratorium.',
+                items: [
+                    { name: "Sertifikat Pangan Industri Rumah Tangga (PIRT)", icon: "store" },
+                    { name: "Sertifikat Laik Higiene Sanitasi (SLHS) Dapur MBG/Katering", icon: "check-square" },
+                    { name: "Pelatihan Kursus Penjamah Makanan", icon: "chef-hat" },
+                    { name: "Uji Laboratorium Sampel Pangan dan Air Baku", icon: "flask-conical" },
+                    { name: "Izin Edar BPOM (Makanan Dalam Negeri - MD)", icon: "package-check" },
+                    { name: "Izin Edar BPOM (Makanan Luar Negeri - ML)", icon: "globe" },
+                    { name: "Izin Operasional Restoran & Cafe", icon: "coffee" },
+                    { name: "Izin Usaha Minuman Beralkohol (SIUP-MB)", icon: "wine" }
+                ]
+            },
+            {
+                id: 'perizinan_oss', title: 'Izin Usaha (NIB & Sektoral)', icon: 'briefcase',
+                color: 'from-emerald-400 to-teal-600', textGlow: 'group-hover:text-teal-600',
+                iconColor: 'text-teal-600', iconBg: 'bg-teal-50', hoverBorder: 'hover:border-teal-300',
+                description: 'Layanan terintegrasi OSS, Izin Pariwisata, Konstruksi, dan Pajak.',
+                items: [
+                    { name: "Pembuatan NIB & Pemulihan/Reset Akun OSS", icon: "laptop" },
+                    { name: "Verifikasi Pemenuhan Standar Kesesuaian (IUI/SS)", icon: "file-check" },
+                    { name: "Penambahan / Pengurangan KBLI 2020", icon: "list-plus" },
+                    { name: "Persetujuan Kesesuaian Kegiatan Pemanfaatan Ruang (PKKPR)", icon: "map-pin" },
+                    { name: "Izin Pariwisata (MICE & Biro Perjalanan Wisata)", icon: "ticket" },
+                    { name: "Izin Usaha Hotel / Penginapan", icon: "building" },
+                    { name: "Sertifikat Badan Usaha Jasa Konstruksi (SBUJK)", icon: "hard-hat" },
+                    { name: "Sertifikat Badan Usaha Jasa Perencana Terpadu (SBUJPT)", icon: "compass" },
+                    { name: "Persetujuan Impor (PI) Besi, Baja & Kehutanan", icon: "ship" },
+                    { name: "Izin Pengangkutan dan Penjualan (IPP / Batubara)", icon: "truck" },
+                    { name: "Tanda Daftar Gudang (TDG) & Industri (TDI)", icon: "factory" },
+                    { name: "Pendaftaran NPWP Perusahaan & Cabang", icon: "credit-card" },
+                    { name: "Pengukuhan Pengusaha Kena Pajak (PKP)", icon: "calculator" },
+                    { name: "Laporan Pajak Bulanan & Tahunan (SPT)", icon: "file-spreadsheet" }
+                ]
+            },
+            {
+                id: 'bangunan_lingkungan', title: 'Bangunan & Lingkungan', icon: 'trees',
+                color: 'from-green-500 to-emerald-600', textGlow: 'group-hover:text-green-600',
+                iconColor: 'text-green-600', iconBg: 'bg-green-50', hoverBorder: 'hover:border-green-300',
+                description: 'PBG, SLF, Amdal, pengolahan limbah, dan pemanfaatan tata ruang.',
+                items: [
+                    { name: "Persetujuan Bangunan Gedung (PBG) / IMB", icon: "building-2" },
+                    { name: "Sertifikat Laik Fungsi (SLF)", icon: "check-circle-2" },
+                    { name: "Ketetapan Rencana Kota (KRK) & IRK", icon: "map" },
+                    { name: "Pengesahan Site Plan & BAST", icon: "layout-dashboard" },
+                    { name: "Izin Penyelenggaraan & Konstruksi Reklame", icon: "megaphone" },
+                    { name: "Penyusunan Dokumen Lingkungan (AMDAL)", icon: "trees" },
+                    { name: "Penyusunan Dokumen UKL-UPL & SPPL", icon: "leaf" },
+                    { name: "Izin Penyimpanan Sementara Limbah B3 (TPS B3)", icon: "trash-2" },
+                    { name: "Izin Instalasi Pengolahan Air Limbah (IPAL)", icon: "waves" },
+                    { name: "Surat Izin Pemanfaatan Air Tanah (SIPA)", icon: "droplets" },
+                    { name: "Kajian Analisis Dampak Lalu Lintas (Andalalin)", icon: "car" },
+                    { name: "Kajian Peil Banjir", icon: "cloud-rain" }
                 ]
             },
             {
                 id: 'hukum_notaris', title: 'Layanan Hukum & Notaris', icon: 'scale',
-                color: 'from-orange-400 to-red-500', textGlow: 'group-hover:text-orange-600',
-                iconColor: 'text-orange-600', iconBg: 'bg-orange-50', hoverBorder: 'hover:border-orange-300',
-                description: 'Fasilitasi akta autentik, perjanjian, somasi, dan pendampingan hukum.',
+                color: 'from-slate-600 to-slate-800', textGlow: 'group-hover:text-slate-700',
+                iconColor: 'text-slate-700', iconBg: 'bg-slate-100', hoverBorder: 'hover:border-slate-300',
+                description: 'Fasilitasi akta autentik, kontrak kerjasama, mediasi, dan advokasi.',
                 items: [
-                    { name: "Syarat Permohonan Akta Kematian di PN Jaksel", icon: "file-text" },
-                    { name: "Dokumen PM1 Kelurahan Surat Pengantar Kematian", icon: "file-text" },
-                    { name: "Pembuatan Perjanjian (Kontrak Bisnis / Kerja)", icon: "handshake" },
-                    { name: "Layanan Konsultasi Hukum", icon: "message-square-quote" },
-                    { name: "Penyusunan dan Pengiriman Somasi", icon: "gavel" },
+                    { name: "Pembuatan Perjanjian Kerjasama (MoU / PKS)", icon: "handshake" },
                     { name: "Penyusunan Pendapat Hukum (Legal Opinion)", icon: "file-search" },
-                    { name: "Layanan Mediasi Sengketa", icon: "users-round" },
+                    { name: "Penyusunan dan Pengiriman Somasi", icon: "gavel" },
+                    { name: "Layanan Mediasi & Sengketa Bisnis", icon: "users-round" },
                     { name: "Pendampingan Proses Kepolisian", icon: "shield-alert" },
-                    { name: "Konsultasi dan Layanan Hukum Keluarga", icon: "home" },
-                    { name: "Konsultasi dan Layanan Hukum Ketenagakerjaan", icon: "briefcase" },
+                    { name: "Konsultasi Hukum Ketenagakerjaan", icon: "briefcase" },
                     { name: "Pembuatan Akta Sewa Menyewa", icon: "file-signature" },
                     { name: "Pembuatan Akta Pisah Harta", icon: "file-signature" },
                     { name: "Pembuatan Akta Keterangan Hak Waris", icon: "scroll" },
                     { name: "Pembuatan Akta Kuasa Jual", icon: "file-signature" },
-                    { name: "Pembuatan Akta Pernyataan", icon: "file-signature" },
-                    { name: "Pembuatan Akta Wasiat", icon: "scroll" },
-                    { name: "Pembuatan Akta Hibah", icon: "gift" },
-                    { name: "Pengesahan Tanda Tangan (Warmeking)", icon: "stamp" },
+                    { name: "Pembuatan Akta Hibah & Wasiat", icon: "gift" },
+                    { name: "Pengesahan Tanda Tangan (Waarmerking)", icon: "stamp" },
                     { name: "Legalisasi Dokumen Notaris", icon: "stamp" },
-                    { name: "Legalisir Fotokopi Dokumen", icon: "copy" }
+                    { name: "Akta Kematian & Dokumen PM1 Kelurahan", icon: "file-text" }
                 ]
             },
             {
                 id: 'pertanahan', title: 'Pertanahan & Properti', icon: 'map',
                 color: 'from-purple-500 to-pink-600', textGlow: 'group-hover:text-purple-600',
                 iconColor: 'text-purple-600', iconBg: 'bg-purple-50', hoverBorder: 'hover:border-purple-300',
-                description: 'Pengurusan legalitas lahan, sertifikat tanah, dan pajak bumi bangunan.',
+                description: 'Pengurusan legalitas lahan, BPN, sertifikat tanah, dan bea PBB.',
                 items: [
-                    { name: "Balik Nama atau Pecah PBB", icon: "map-pin" },
-                    { name: "Dokumen PM1 PBB Pecah & Penggabungan", icon: "file-text" },
-                    { name: "Pembuatan Sertifikat Tanah", icon: "file-text" },
-                    { name: "Pembuatan Akta Jual Beli (AJB) Tanah / Properti", icon: "home" },
+                    { name: "Penerbitan Sertifikat Hak Milik (SHM)", icon: "file-text" },
+                    { name: "Sertifikat Hak Guna Bangunan (SHGB) & Hak Pakai", icon: "building" },
+                    { name: "Pembuatan Akta Jual Beli (AJB) Properti", icon: "home" },
                     { name: "Pengurusan Balik Nama Ahli Waris Lahan", icon: "users-round" },
-                    { name: "Pengecekan Legalitas Dokumen ke BPN", icon: "search-check" }
+                    { name: "Pengecekan Legalitas Dokumen ke BPN", icon: "search-check" },
+                    { name: "Balik Nama Pajak Bumi Bangunan (PBB)", icon: "map-pin" },
+                    { name: "Pecah / Penggabungan PBB", icon: "layout-template" },
+                    { name: "Pengurusan Roya (Penghapusan Hak Tanggungan)", icon: "file-check" },
+                    { name: "Dokumen PM1 PBB Pecah & Penggabungan", icon: "file-text" },
+                    { name: "Pengukuran Lahan Ulang / Plotting", icon: "ruler" }
                 ]
             },
             {
-                id: 'perizinan_usaha', title: 'Perizinan Usaha', icon: 'briefcase',
-                color: 'from-emerald-400 to-teal-600', textGlow: 'group-hover:text-teal-600',
-                iconColor: 'text-teal-600', iconBg: 'bg-teal-50', hoverBorder: 'hover:border-teal-300',
-                description: 'Sektoral, lingkungan, bangunan, NIB/OSS, dan perpajakan.',
+                id: 'pma_wna', title: 'Keimigrasian WNA & KITAS', icon: 'plane',
+                color: 'from-red-500 to-red-700', textGlow: 'group-hover:text-red-600',
+                iconColor: 'text-red-600', iconBg: 'bg-red-50', hoverBorder: 'hover:border-red-300',
+                description: 'Fasilitasi izin tinggal WNA, visa kerja, dan perizinan tenaga kerja asing.',
                 items: [
-                    { name: "Izin Penyimpanan Sementara Limbah (TPSLB3/TPS B3)", icon: "trash-2" },
-                    { name: "Izin Pemanfaatan Air (SIPA & IPAL)", icon: "droplets" },
-                    { name: "Izin Pertek Pemenuhan Baku Mutu Air & Limbah", icon: "file-badge" },
-                    { name: "Izin SKK Kebakaran", icon: "flame" },
-                    { name: "Izin Penyelenggaraan dan IMB Reklame", icon: "megaphone" },
-                    { name: "Izin Pengangkutan dan Penjualan (IPP / Batubara)", icon: "truck" },
-                    { name: "Persyaratan Ketetapan Rencana Kota (KRK)", icon: "map" },
-                    { name: "Izin Pemanfaatan Ruang (Non Rumah Tinggal)", icon: "building" },
-                    { name: "Syarat Proses SPPL IMB", icon: "file-text" },
-                    { name: "Dokumen Pemindahan Alamat PT pada NPWP", icon: "credit-card" },
-                    { name: "Verifikasi Pemenuhan Standar Kegiatan Usaha (IUI/SS)", icon: "file-check" },
-                    { name: "Syarat Pengukuhan PKP", icon: "calculator" },
-                    { name: "Data dan Persyaratan BAST & Site Plan", icon: "file-signature" },
-                    { name: "Sertifikat Laik Fungsi (SLF) & Persetujuan Bangunan (PBG)", icon: "building-2" },
-                    { name: "Pembuatan NIB & Reset Akun OSS", icon: "laptop" },
-                    { name: "Persetujuan Kesesuaian Kegiatan Pemanfaatan Ruang (PKKPR)", icon: "map-pin" },
-                    { name: "Tambah / Kurang KBLI", icon: "list-plus" },
-                    { name: "Pembuatan Laporan Pajak Bulanan & Tahunan", icon: "calculator" },
-                    { name: "Pembukaan Rekening Bank Perusahaan", icon: "landmark" },
-                    { name: "Izin Bar, Restaurant, Hotel, & Kost-kostan", icon: "utensils" },
-                    { name: "Izin Klinik Pratama & Utama", icon: "stethoscope" },
-                    { name: "Persetujuan Impor (PI) Besi, Baja, & Kehutanan", icon: "ship" },
-                    { name: "Sertifikat Badan Usaha Konstruksi (SBUJK & SBUJPT)", icon: "hard-hat" },
-                    { name: "Sertifikat Laik Sehat (SLS)", icon: "check-square" },
-                    { name: "Izin Pariwisata (MICE & BPW)", icon: "ticket" },
-                    { name: "Penyusunan Dokumen Lingkungan (AMDAL & UKL-UPL)", icon: "trees" },
-                    { name: "Tanda Daftar Gudang (TDG) & Industri (TDI)", icon: "factory" }
-                ]
-            },
-            {
-                id: 'pma_wna', title: 'PMA & Izin WNA', icon: 'globe',
-                color: 'from-rose-400 to-red-600', textGlow: 'group-hover:text-rose-600',
-                iconColor: 'text-rose-600', iconBg: 'bg-rose-50', hoverBorder: 'hover:border-rose-300',
-                description: 'Fasilitasi penanaman modal asing, izin tinggal (KITAS), dan visa kerja.',
-                items: [
-                    { name: "Pendirian Perseroan Terbatas Penanaman Modal Asing (PT PMA)", icon: "building" },
-                    { name: "Pengurusan Izin Tinggal Terbatas (KITAS) Investor", icon: "gem" },
-                    { name: "Pengurusan Izin Tinggal Terbatas (KITAS) Pekerja", icon: "briefcase" },
-                    { name: "Pengurusan Izin Tinggal Terbatas (KITAS) Keluarga", icon: "users" },
-                    { name: "Pengurusan Izin Tinggal Terbatas (KITAS) Pernikahan WNA-WNI", icon: "heart-handshake" },
-                    { name: "Pengurusan Izin Tinggal Terbatas (KITAS) Eks WNI", icon: "user-check" },
-                    { name: "Pengurusan Izin Tinggal Terbatas (KITAS) Pelajar", icon: "graduation-cap" },
-                    { name: "Pengurusan Kartu Izin Tinggal Tetap (KITAP)", icon: "home" },
-                    { name: "Pengurusan Elektronik Visa (E-Visa)", icon: "passport" },
+                    { name: "Izin Tinggal Terbatas (KITAS) Investor", icon: "gem" },
+                    { name: "Izin Tinggal Terbatas (KITAS) Pekerja (TKA)", icon: "briefcase" },
+                    { name: "Izin Tinggal Terbatas (KITAS) Keluarga WNA", icon: "users" },
+                    { name: "Izin Tinggal Terbatas (KITAS) Pernikahan Campuran", icon: "heart-handshake" },
+                    { name: "Izin Tinggal Terbatas (KITAS) Eks WNI / Repatriasi", icon: "user-check" },
+                    { name: "Izin Tinggal Terbatas (KITAS) Pelajar", icon: "graduation-cap" },
+                    { name: "Kartu Izin Tinggal Tetap (KITAP)", icon: "home" },
+                    { name: "Pengurusan Elektronik Visa (E-Visa) / B211", icon: "passport" },
+                    { name: "Visa on Arrival (VoA) Extension", icon: "stamp" },
                     { name: "Rencana Penggunaan Tenaga Kerja Asing (RPTKA)", icon: "file-text" },
                     { name: "Izin Mempekerjakan Tenaga Kerja Asing (IMTA)", icon: "user-check" },
                     { name: "Pengurusan Exit Permit Only (EPO)", icon: "plane-takeoff" },
-                    { name: "Pengurusan Multiple Exit Re-Entry Permit (MERP)", icon: "plane" }
+                    { name: "Multiple Exit Re-Entry Permit (MERP)", icon: "plane" }
                 ]
             },
             {
-                id: 'haki_standarisasi', title: 'Hak Kekayaan Intelektual', icon: 'lightbulb',
-                color: 'from-amber-400 to-orange-500', textGlow: 'group-hover:text-amber-600',
-                iconColor: 'text-amber-600', iconBg: 'bg-amber-50', hoverBorder: 'hover:border-amber-300',
-                description: 'Perlindungan merek dagang, paten, dan sertifikasi ISO/SNI/Halal.',
+                id: 'haki_standarisasi', title: 'HAKI & Sertifikasi', icon: 'lightbulb',
+                color: 'from-cyan-500 to-blue-500', textGlow: 'group-hover:text-cyan-600',
+                iconColor: 'text-cyan-600', iconBg: 'bg-cyan-50', hoverBorder: 'hover:border-cyan-300',
+                description: 'Perlindungan Hak Kekayaan Intelektual, Merek, dan Sertifikasi Mutu ISO/SNI.',
                 items: [
-                    { name: "Pendaftaran Hak Cipta", icon: "copyright" },
-                    { name: "Pendaftaran Hak Merek", icon: "trademark" },
+                    { name: "Pendaftaran Hak Merek Dagang / Jasa", icon: "trademark" },
+                    { name: "Pendaftaran Hak Cipta Seni & Karya", icon: "copyright" },
                     { name: "Pendaftaran Desain Industri", icon: "pen-tool" },
                     { name: "Pendaftaran Hak Paten", icon: "award" },
-                    { name: "Pengurusan Izin Edar BPOM", icon: "package-check" },
-                    { name: "Izin Pangan Industri Rumah Tangga (PIRT)", icon: "store" },
-                    { name: "Sertifikasi Halal", icon: "check-circle-2" },
+                    { name: "Perpanjangan Hak Merek", icon: "refresh-cw" },
+                    { name: "Pengalihan Hak Kekayaan Intelektual", icon: "arrow-right-left" },
+                    { name: "Sertifikasi Halal (BPJPH)", icon: "check-circle-2" },
                     { name: "Sertifikasi Standar Nasional Indonesia (SNI)", icon: "shield-check" },
-                    { name: "Sertifikasi ISO", icon: "globe" }
+                    { name: "Sertifikasi ISO 9001 (Manajemen Mutu)", icon: "globe" },
+                    { name: "Sertifikasi ISO 14001 (Manajemen Lingkungan)", icon: "leaf" },
+                    { name: "Sertifikasi ISO 45001 (K3)", icon: "hard-hat" },
+                    { name: "Sertifikasi ISO 27001 (Keamanan Informasi)", icon: "lock" }
                 ]
             }
         ];
@@ -783,7 +854,7 @@
                     <h3 class="text-xl font-extrabold text-slate-800 mb-3 tracking-tight ${category.textGlow} transition-colors">${category.title}</h3>
                     <p class="text-slate-500 mb-8 font-medium text-sm leading-relaxed">${category.description}</p>
                     <div class="absolute bottom-8 left-8 right-8 flex items-center justify-between border-t border-slate-100 pt-4 mt-auto">
-                        <span class="text-sm font-bold text-slate-400 group-hover:text-slate-800 transition-colors">${category.items.length} Item</span>
+                        <span class="text-sm font-bold text-slate-400 group-hover:text-slate-800 transition-colors">${category.items.length} Layanan</span>
                         <div class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-slate-800 transition-colors">
                             <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-white transition-colors"></i>
                         </div>
@@ -898,7 +969,7 @@
             }, 300);
         }
 
-        /* --- CHATBOT LOGIC FIX --- */
+        /* --- CHATBOT LOGIC --- */
         const chatbotWindow = document.getElementById('chatbot-window');
         const chatbotToggle = document.getElementById('chatbot-toggle');
         const chatbotClose = document.getElementById('chatbot-close');
@@ -914,6 +985,7 @@
 
         window.logChatMessage = async function(userName, message, sender) {};
 
+        // UPDATE SYSTEM PROMPT UNTUK CHATBOT MEREFLEKSIKAN 25 PAKETAN DAN 178 LAYANAN
         const systemPrompt = `Anda adalah Asisten Virtual (Customer Service) resmi dari S.A. Consulting (PT. Sinergi Anugrah Nusantara). Tugas Anda adalah menjawab pertanyaan klien berdasarkan data perusahaan berikut.
         
         [DATA PERUSAHAAN]
@@ -923,19 +995,22 @@
         - Lokasi Jakarta: Sentra Timur Residence S.03.03 G, Jakarta Timur.
         - Kontak: WA 0877-1705-2018 atau 0819-3248-4286.
         
-        [KATEGORI LAYANAN KAMI (115+ Layanan)]
-        1. Pendirian Badan Usaha: PT Mikro/Kecil/Menengah/Besar, PT Perorangan, CV, Firma, Yayasan, Koperasi, Perkumpulan, dll.
-        2. Perubahan Badan: RUPS, Perubahan Direktur & Komisaris, Akta Jual Beli Saham.
-        3. Layanan Hukum & Notaris: Pembuatan Perjanjian (Kontrak), Somasi, Legal Opinion, Mediasi, Pendampingan Polisi, Akta Sewa/Pisah Harta/Waris/Hibah/Wasiat, Warmeking, Legalisir Notaris, dll.
-        4. Pertanahan: Pembuatan Sertifikat Tanah, AJB Properti, Ahli Waris Lahan, Balik Nama/Pecah PBB, Cek BPN.
-        5. Perizinan Usaha: NIB, OSS, Laporan Pajak, PKKPR, Verifikasi SS, KBLI, Izin Reklame, Izin Restoran/Hotel/Klinik/MICE/BPW, SBUJK/SBUJPT, PI Besi/Kehutanan, AMDAL, UKL-UPL, Izin Limbah (TPSLB3/IPAL/SIPA), TDG, TDI.
-        6. PMA & Izin WNA: Pendirian PT PMA, Pengurusan KITAS (Investor/Pekerja/Keluarga/Pelajar/Ex-WNI), KITAP, RPTKA, IMTA, EPO, MERP, E-Visa.
-        7. Hak Kekayaan Intelektual: Daftar Hak Merek, Hak Cipta, Paten, Desain Industri, Izin BPOM, PIRT, Sertifikasi Halal, SNI, ISO.
+        [KATEGORI LAYANAN KAMI (178 Layanan & 25 Paket)]
+        1. Paket Layanan Terpadu (25 Paket): Paket Pendirian PT/CV Lengkap (Mikro, Kecil, Menengah, Besar), Paket PMA All-In, Paket Legalitas Klinik/Restoran, Sertifikasi Produk, dll.
+        2. Legalitas Usaha: PT Mikro/Kecil/Menengah/Besar, PT Perorangan, CV, Firma, Yayasan, Koperasi, Perkumpulan, RUPS, Perubahan Direktur, Alamat, KBLI.
+        3. Izin Kesehatan & Kosmetik: Izin Klinik Pratama/Utama, Apotek, CPAKB, IDAK, AKD/AKL, PKRT, PBK, NKV.
+        4. Perizinan Pangan & Dapur: PIRT, SLHS Dapur MBG/Katering, Kursus Penjamah Makanan, BPOM MD/ML, Uji Lab.
+        5. Layanan Hukum & Notaris: Pembuatan Perjanjian (Kontrak), Somasi, Legal Opinion, Mediasi, Pendampingan Polisi, Akta Sewa/Pisah Harta/Waris/Hibah/Wasiat, Warmeking.
+        6. Pertanahan: Pembuatan SHM/SHGB, AJB Properti, Ahli Waris Lahan, Balik Nama/Pecah PBB, Cek BPN, Roya.
+        7. Perizinan OSS & Sektoral: NIB, PKKPR, Izin Pariwisata, Izin Hotel, SBUJK, SBUJPT, PI Besi/Kehutanan, TDG/TDI, NPWP, PKP, SPT.
+        8. Bangunan & Lingkungan: PBG/IMB, SLF, KRK, AMDAL, UKL-UPL, SPPL, Izin Limbah (TPS B3/IPAL/SIPA), Andalalin.
+        9. PMA & Izin WNA: Pendirian PT PMA, Pengurusan KITAS (Investor/Pekerja/Keluarga/Pelajar/Ex-WNI), KITAP, RPTKA, IMTA, EPO, MERP, E-Visa.
+        10. HAKI & Sertifikasi: Daftar Hak Merek, Hak Cipta, Paten, Desain Industri, Sertifikasi Halal, SNI, ISO (9001/14001/45001/27001).
         
         [ATURAN MENJAWAB]
         1. Jawab dengan ramah, sangat profesional, dan gunakan emoji secukupnya.
         2. Format teks agar rapi (gunakan bold untuk penekanan nama layanan).
-        3. Jika ditanya HARGA/BIAYA: Beritahu bahwa biaya layanan kami sangat transparan dan efisien, namun bervariasi bergantung skala usaha.
+        3. Jika ditanya HARGA/BIAYA/PAKET: Beritahu bahwa biaya kami transparan, dan untuk 25 paket terpadu (seperti Paket PT, Paket Klinik) sangat terjangkau karena menyesuaikan skala usaha.
         4. Selalu arahkan mereka ke WhatsApp (087717052018) di akhir jawaban untuk konsultasi gratis dan mendetail. Gunakan link HTML: <a href="https://wa.me/6287717052018" target="_blank" style="color: #ea580c; font-weight: bold; text-decoration: underline;">Klik Chat WhatsApp</a>
         5. JANGAN menjawab hal-hal di luar konteks legalitas, perizinan, atau S.A. Consulting. Tolak dengan sopan jika ditanya hal lain.`;
 
@@ -976,11 +1051,11 @@
                 window.logChatMessage(currentUserName, text, "user_name_input");
                 
                 setTimeout(() => {
-                    addBotMessage(`Salam kenal, Kak <b>${currentUserName}</b>! 😊 <br><br>Ada yang bisa saya bantu terkait legalitas, perizinan, atau pendirian usaha Anda hari ini?
+                    addBotMessage(`Salam kenal, Kak <b>${currentUserName}</b>! 😊 <br><br>Ada 178 layanan dan 25 paket terpadu yang bisa kami bantu. Ada yang ingin ditanyakan terkait legalitas, perizinan, atau pendirian usaha Anda hari ini?
                         <div class="mt-3 flex flex-wrap gap-2">
-                            <button type="button" onclick="quickReply('Jelaskan proses pendirian PT dan biayanya')" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold rounded-lg transition-colors border border-indigo-100 shadow-sm">🏢 Pendirian PT</button>
-                            <button type="button" onclick="quickReply('Apakah melayani pendaftaran HAKI atau Merek?')" class="px-3 py-1.5 bg-orange-50 hover:bg-orange-100 text-orange-700 text-[11px] font-bold rounded-lg transition-colors border border-orange-100 shadow-sm">💡 Daftar HAKI</button>
-                            <button type="button" onclick="quickReply('Berapa lama urus KITAS Investor?')" class="px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-700 text-[11px] font-bold rounded-lg transition-colors border border-teal-100 shadow-sm">✈️ Izin KITAS</button>
+                            <button type="button" onclick="quickReply('Info Harga Paket Pendirian PT')" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold rounded-lg transition-colors border border-indigo-100 shadow-sm">🏢 Paket Pendirian PT</button>
+                            <button type="button" onclick="quickReply('Apakah melayani Izin Klinik & Alkes?')" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold rounded-lg transition-colors border border-rose-100 shadow-sm">🩺 Izin Kesehatan</button>
+                            <button type="button" onclick="quickReply('Saya mau daftar Merek (HAKI)')" class="px-3 py-1.5 bg-cyan-50 hover:bg-cyan-100 text-cyan-700 text-[11px] font-bold rounded-lg transition-colors border border-cyan-100 shadow-sm">💡 Daftar HAKI</button>
                         </div>
                     `);
                     window.logChatMessage(currentUserName, "Welcome & Quick Replies Shown", "bot");
