@@ -4,7 +4,7 @@
     <meta name="google-site-verification" content="lV3L7elJc91KEEXIg2QyTDat3zhyz6pWU0vRfdLgmMQ" />
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="version" content="1.9-seo-optimized-desktop-fullwidth">
+    <meta name="version" content="1.11-seo-optimized-with-cms-articles">
     
     <!-- PRIMARY SEO META TAGS -->
     <title>S.A. Consulting | Jasa Pengurusan Legalitas Usaha, Izin & KITAS</title>
@@ -21,13 +21,6 @@
     <meta property="og:title" content="S.A. Consulting | Jasa Legalitas & Perizinan Bisnis">
     <meta property="og:description" content="Urus pendirian PT, CV, izin usaha OSS, HAKI, hingga KITAS dengan cepat dan transparan. Konsultasi GRATIS bersama tim ahli kami!">
     <meta property="og:image" content="./logo.png">
-
-    <!-- TWITTER -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="https://www.jasalegalitasindonesia.com/">
-    <meta property="twitter:title" content="S.A. Consulting | Jasa Legalitas & Perizinan Bisnis">
-    <meta property="twitter:description" content="Urus pendirian PT, CV, izin usaha OSS, HAKI, hingga KITAS dengan cepat dan transparan. Konsultasi GRATIS bersama tim ahli kami!">
-    <meta property="twitter:image" content="./logo.png">
 
     <!-- SCHEMA.ORG STRUCTURED DATA -->
     <script type="application/ld+json">
@@ -68,16 +61,12 @@
         ],
         "opens": "00:00",
         "closes": "23:59"
-      },
-      "sameAs": [
-        "https://www.instagram.com/jasalegalitasindonesia.id/"
-      ]
+      }
     }
     </script>
     
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="./logo.png">
-    <link rel="apple-touch-icon" href="./logo.png">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -88,7 +77,6 @@
     <style>
         body { font-family: 'Inter', sans-serif; }
         
-        /* Custom Animations */
         @keyframes float {
             0% { transform: translateY(0px) scale(1); }
             50% { transform: translateY(-20px) scale(1.05); }
@@ -101,49 +89,24 @@
             0% { transform: translateX(0%); }
             100% { transform: translateX(-50%); } 
         }
-        .animate-marquee {
-            display: flex;
-            width: max-content;
-            animation: marquee 35s linear infinite;
-        }
+        .animate-marquee { display: flex; width: max-content; animation: marquee 35s linear infinite; }
         .animate-marquee:hover { animation-play-state: paused; }
 
-        /* Scroll Reveal Effect */
-        .reveal {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
-        }
-        .reveal.active {
-            opacity: 1;
-            transform: translateY(0);
-        }
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.5, 0, 0, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
 
-        /* Glass & Glow Effects */
-        .glass-card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-        .hover-glow:hover {
-            box-shadow: 0 0 25px rgba(249, 115, 22, 0.15);
-            border-color: rgba(249, 115, 22, 0.3);
-        }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); }
+        .hover-glow:hover { box-shadow: 0 0 25px rgba(249, 115, 22, 0.15); border-color: rgba(249, 115, 22, 0.3); }
 
-        /* Custom Scrollbar */
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 6px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 10px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .prose-custom p { margin-bottom: 1em; }
+        .prose-custom ul { list-style-type: disc; padding-left: 1.5em; margin-bottom: 1em; }
+        .prose-custom strong { color: #1e1b4b; font-weight: 700; }
+        .prose-custom h3 { font-size: 1.25rem; font-weight: 700; margin-top: 1.5em; margin-bottom: 0.5em; color: #1e1b4b; }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden selection:bg-orange-500 selection:text-white">
@@ -152,7 +115,6 @@
     <nav id="navbar" class="fixed top-0 w-full z-50 transition-all duration-300 bg-white/80 backdrop-blur-lg border-b border-slate-200/50">
         <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-12">
             <div class="flex justify-between items-center h-20">
-                <!-- Logo Area -->
                 <a href="#beranda" class="flex items-center gap-3 group">
                     <img src="./logo.png" alt="Logo S.A. Consulting" class="w-12 h-12 sm:w-14 sm:h-14 object-contain shrink-0 group-hover:scale-105 transition-transform duration-300 relative z-10" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjU5ZTBiIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDIyczgtNC04LTEwVjVsOC0zIDggM3Y3YzAgNi04IDEwLTggMTB6Ii8+PHBhdGggZD0ibTkgMTIgMiAyIDQtNCIvPjwvc3ZnPg=='">
                     <div>
@@ -161,20 +123,19 @@
                     </div>
                 </a>
 
-                <!-- Desktop Menu -->
-                <div class="hidden md:flex items-center space-x-8">
+                <div class="hidden md:flex items-center space-x-7 lg:space-x-8">
                     <a href="#beranda" class="text-sm font-semibold text-slate-600 hover:text-orange-600 transition-colors">Beranda</a>
                     <a href="#profil" class="text-sm font-semibold text-slate-600 hover:text-orange-600 transition-colors">Profil</a>
                     <a href="#layanan" class="text-sm font-semibold text-slate-600 hover:text-orange-600 transition-colors">Layanan</a>
                     <a href="#klien" class="text-sm font-semibold text-slate-600 hover:text-orange-600 transition-colors">Klien</a>
+                    <a href="#artikel" class="text-sm font-semibold text-slate-600 hover:text-orange-600 transition-colors">Artikel</a>
                     <a href="#faq" class="text-sm font-semibold text-slate-600 hover:text-orange-600 transition-colors">FAQ</a>
-                    <a href="#kontak" class="group relative px-6 py-2.5 rounded-full bg-indigo-950 text-white font-semibold text-sm transition-all hover:bg-orange-600 hover:shadow-[0_0_20px_rgba(234,88,12,0.4)] overflow-hidden">
+                    <a href="#kontak" class="group relative px-6 py-2.5 rounded-full bg-indigo-950 text-white font-semibold text-sm transition-all hover:bg-orange-600 hover:shadow-[0_0_20px_rgba(234,88,12,0.4)] overflow-hidden shrink-0">
                         <span class="relative z-10">Konsultasi Gratis</span>
                         <div class="absolute inset-0 h-full w-full bg-gradient-to-r from-orange-400 to-orange-600 transform scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300 ease-out"></div>
                     </a>
                 </div>
 
-                <!-- Mobile Menu Button -->
                 <div class="md:hidden flex items-center">
                     <button onclick="toggleMobileMenu()" class="text-slate-600 p-2 focus:outline-none hover:text-orange-500 transition-colors">
                         <i data-lucide="menu" class="w-7 h-7"></i>
@@ -183,54 +144,120 @@
             </div>
         </div>
 
-        <!-- Mobile Dropdown -->
         <div id="mobile-menu" class="hidden md:hidden absolute top-20 left-0 w-full bg-white border-b border-slate-100 shadow-2xl origin-top animate-in slide-in-from-top-2 duration-200">
             <div class="px-4 py-4 space-y-2">
                 <a href="#beranda" onclick="toggleMobileMenu()" class="block px-4 py-3 text-base font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors">Beranda</a>
                 <a href="#profil" onclick="toggleMobileMenu()" class="block px-4 py-3 text-base font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors">Profil Perusahaan</a>
                 <a href="#layanan" onclick="toggleMobileMenu()" class="block px-4 py-3 text-base font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors">Layanan Kami</a>
                 <a href="#klien" onclick="toggleMobileMenu()" class="block px-4 py-3 text-base font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors">Klien</a>
+                <a href="#artikel" onclick="toggleMobileMenu()" class="block px-4 py-3 text-base font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors">Artikel & Info</a>
                 <a href="#faq" onclick="toggleMobileMenu()" class="block px-4 py-3 text-base font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors">FAQ</a>
                 <a href="#kontak" onclick="toggleMobileMenu()" class="block px-4 py-3 text-base font-bold text-orange-600 bg-orange-50 rounded-xl transition-colors text-center mt-4">Konsultasi Gratis</a>
             </div>
         </div>
     </nav>
 
-    <!-- FLOATING ADMIN BUTTON (Hidden by default) -->
+    <!-- FLOATING ADMIN BUTTON -->
     <button id="admin-btn" onclick="openAdmin()" class="hidden fixed top-24 right-6 z-40 bg-indigo-950 text-white px-5 py-2.5 rounded-full shadow-2xl hover:bg-indigo-800 transition-all font-bold text-sm flex items-center gap-2 border-2 border-orange-500 animate-bounce">
         <i data-lucide="lock-keyhole" class="w-4 h-4"></i> Panel Admin
     </button>
 
-    <!-- ADMIN DASHBOARD MODAL -->
+    <!-- ADMIN DASHBOARD MODAL (MULTI-TAB) -->
     <div id="admin-modal" class="fixed inset-0 z-[110] flex items-center justify-center p-4 sm:p-6 hidden opacity-0 transition-opacity duration-300">
         <div class="absolute inset-0 bg-slate-900/80 backdrop-blur-sm" onclick="closeAdmin()"></div>
         <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col transform transition-transform duration-300 scale-95 overflow-hidden">
             <div class="px-6 py-5 bg-gradient-to-r from-indigo-950 to-indigo-900 flex items-center justify-between shrink-0">
                 <h3 class="text-xl font-extrabold text-white flex items-center gap-3">
-                    <i data-lucide="database" class="w-6 h-6 text-orange-500"></i> Rekapan Leads Harian
+                    <i data-lucide="layout-dashboard" class="w-6 h-6 text-orange-500"></i> SAC Dashboard
                 </h3>
                 <button onclick="closeAdmin()" class="text-white/70 hover:text-white hover:bg-white/10 p-2 rounded-full transition-colors"><i data-lucide="x" class="w-6 h-6"></i></button>
             </div>
-            <div class="p-6 overflow-y-auto flex-1 bg-slate-50 custom-scrollbar">
-                <div id="admin-loading" class="text-center py-10 hidden">
+            
+            <!-- Tabs Navigation -->
+            <div class="flex border-b border-slate-200 bg-slate-50 shrink-0">
+                <button onclick="switchAdminTab('leads')" id="tab-btn-leads" class="px-6 py-4 text-sm font-bold text-indigo-700 border-b-2 border-indigo-600 transition-colors flex items-center gap-2">
+                    <i data-lucide="users" class="w-4 h-4"></i> Data Leads Chat
+                </button>
+                <button onclick="switchAdminTab('articles')" id="tab-btn-articles" class="px-6 py-4 text-sm font-bold text-slate-500 border-b-2 border-transparent hover:text-indigo-600 transition-colors flex items-center gap-2">
+                    <i data-lucide="newspaper" class="w-4 h-4"></i> Kelola Artikel
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto flex-1 bg-slate-50 custom-scrollbar relative">
+                <div id="admin-loading" class="absolute inset-0 bg-slate-50/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center hidden">
                     <div class="inline-block w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mb-3"></div>
-                    <p class="text-slate-500 font-medium">Menyinkronkan data dari Firebase...</p>
+                    <p class="text-slate-600 font-bold">Memproses data...</p>
                 </div>
-                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-slate-200 text-sm text-left">
-                            <thead class="bg-slate-100/80">
-                                <tr>
-                                    <th class="px-6 py-4 font-extrabold text-slate-600 uppercase tracking-wider text-xs">Aktivitas Terakhir</th>
-                                    <th class="px-6 py-4 font-extrabold text-slate-600 uppercase tracking-wider text-xs">Nama Klien</th>
-                                    <th class="px-6 py-4 font-extrabold text-slate-600 uppercase tracking-wider text-xs text-center">Interaksi</th>
-                                    <th class="px-6 py-4 font-extrabold text-slate-600 uppercase tracking-wider text-xs text-center">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="admin-table-body" class="divide-y divide-slate-100">
-                                <!-- Data leads akan masuk ke sini -->
-                            </tbody>
-                        </table>
+
+                <!-- TAB: LEADS -->
+                <div id="tab-content-leads" class="block">
+                    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-slate-200 text-sm text-left">
+                                <thead class="bg-slate-100/80">
+                                    <tr>
+                                        <th class="px-6 py-4 font-extrabold text-slate-600 uppercase tracking-wider text-xs">Aktivitas Terakhir</th>
+                                        <th class="px-6 py-4 font-extrabold text-slate-600 uppercase tracking-wider text-xs">Nama Klien</th>
+                                        <th class="px-6 py-4 font-extrabold text-slate-600 uppercase tracking-wider text-xs text-center">Interaksi</th>
+                                        <th class="px-6 py-4 font-extrabold text-slate-600 uppercase tracking-wider text-xs text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-table-body" class="divide-y divide-slate-100">
+                                    <!-- Data leads masuk ke sini -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: ARTICLES -->
+                <div id="tab-content-articles" class="hidden space-y-6">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-lg font-bold text-slate-800">Daftar Artikel Aktif</h4>
+                        <button onclick="showAddArticleForm()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition-colors shadow-md">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tulis Artikel Baru
+                        </button>
+                    </div>
+                    
+                    <div id="admin-articles-list" class="grid sm:grid-cols-2 gap-4">
+                        <!-- List artikel untuk dihapus/dilihat -->
+                    </div>
+
+                    <!-- Form Tambah Artikel (Hidden by default) -->
+                    <div id="admin-article-form" class="hidden bg-white border border-slate-200 rounded-2xl p-6 shadow-lg">
+                        <h4 class="text-lg font-bold text-slate-800 mb-4 border-b pb-3 border-slate-100 flex items-center justify-between">
+                            Form Artikel Baru
+                            <button onclick="hideAddArticleForm()" class="text-slate-400 hover:text-red-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+                        </h4>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1">Judul Artikel</label>
+                                <input type="text" id="art-title" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="Contoh: Aturan NIB Terbaru 2026">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-1">Kategori</label>
+                                    <input type="text" id="art-category" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Contoh: Regulasi / Info">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-1">Link URL Gambar (Opsional)</label>
+                                    <input type="text" id="art-image" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="https://link-gambar.com/foto.jpg">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1">Kutipan Singkat (Excerpt)</label>
+                                <textarea id="art-excerpt" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none resize-none" placeholder="Kalimat singkat yang muncul di halaman depan..."></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1">Konten Artikel (Bisa gunakan HTML seperti &lt;b&gt; &lt;p&gt; dll)</label>
+                                <textarea id="art-content" rows="6" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none custom-scrollbar" placeholder="<p>Tulis artikel lengkap di sini...</p>"></textarea>
+                            </div>
+                            <div class="flex justify-end pt-2">
+                                <button onclick="saveNewArticle()" class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition-all shadow-md hover:shadow-orange-500/30">
+                                    <i data-lucide="save" class="w-4 h-4"></i> Publikasikan Artikel
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -239,7 +266,6 @@
 
     <!-- HERO SECTION -->
     <section id="beranda" class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 bg-slate-900 overflow-hidden">
-        <!-- Animated Background Orbs -->
         <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none">
             <div class="absolute -top-[20%] -left-[10%] w-[50%] h-[70%] rounded-full bg-indigo-600/30 blur-[120px] animate-float"></div>
             <div class="absolute top-[20%] -right-[10%] w-[40%] h-[60%] rounded-full bg-orange-500/20 blur-[100px] animate-float-delayed"></div>
@@ -272,7 +298,6 @@
                     </div>
                 </div>
                 
-                <!-- Hero Interactive Cards -->
                 <div class="hidden lg:block relative reveal w-full" style="transition-delay: 0.2s;">
                     <div class="absolute inset-0 bg-gradient-to-tr from-indigo-500 to-orange-400 rounded-[2.5rem] transform rotate-3 blur-2xl opacity-25 animate-pulse"></div>
                     
@@ -458,8 +483,30 @@
         </div>
     </section>
 
+    <!-- ARTIKEL / BERITA SECTION (DYNAMIC CMS) -->
+    <section id="artikel" class="py-24 bg-slate-50 relative overflow-hidden border-b border-slate-200/50">
+        <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-12 relative z-10">
+            <div class="text-center mb-16 reveal">
+                <span class="text-orange-600 font-bold tracking-wider text-sm uppercase mb-2 block flex items-center justify-center gap-2">
+                    <i data-lucide="newspaper" class="w-5 h-5"></i> Info & Publikasi
+                </span>
+                <h2 class="text-3xl md:text-5xl font-extrabold text-indigo-950 tracking-tight">Artikel Terbaru</h2>
+                <p class="text-slate-500 mt-4 max-w-2xl mx-auto">Update kegiatan S.A. Consulting, informasi regulasi terbaru, dan tips seputar legalitas bisnis.</p>
+            </div>
+            
+            <div id="articles-loading" class="text-center py-10">
+                <div class="inline-block w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mb-3"></div>
+                <p class="text-slate-500 font-medium">Memuat artikel terbaru...</p>
+            </div>
+
+            <div id="articles-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 relative z-10 hidden">
+                <!-- Artikel diisi secara dinamis melalui Firebase / JavaScript -->
+            </div>
+        </div>
+    </section>
+
     <!-- FAQ SECTION -->
-    <section id="faq" class="py-24 bg-slate-50 relative overflow-hidden border-b border-slate-200/50">
+    <section id="faq" class="py-24 bg-white relative overflow-hidden border-b border-slate-200/50">
         <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-600/5 rounded-full blur-[100px] pointer-events-none"></div>
         <div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-orange-500/5 rounded-full blur-[80px] pointer-events-none"></div>
         
@@ -473,7 +520,6 @@
             </div>
             
             <div class="space-y-4 reveal" style="transition-delay: 0.2s;">
-                <!-- FAQ Item 1 -->
                 <div class="border border-slate-200 rounded-2xl overflow-hidden transition-colors duration-300 bg-white">
                     <button onclick="toggleFaq(this)" class="w-full px-6 py-5 text-left flex justify-between items-center focus:outline-none font-bold text-slate-800 transition-colors hover:text-orange-600">
                         Berapa lama estimasi waktu pembuatan PT atau CV?
@@ -484,7 +530,6 @@
                     </div>
                 </div>
 
-                <!-- FAQ Item 2 -->
                 <div class="border border-slate-200 rounded-2xl overflow-hidden transition-colors duration-300 bg-white">
                     <button onclick="toggleFaq(this)" class="w-full px-6 py-5 text-left flex justify-between items-center focus:outline-none font-bold text-slate-800 transition-colors hover:text-orange-600">
                         Apakah S.A. Consulting melayani klien di luar daerah Jabodetabek?
@@ -495,7 +540,6 @@
                     </div>
                 </div>
 
-                <!-- FAQ Item 3 -->
                 <div class="border border-slate-200 rounded-2xl overflow-hidden transition-colors duration-300 bg-white">
                     <button onclick="toggleFaq(this)" class="w-full px-6 py-5 text-left flex justify-between items-center focus:outline-none font-bold text-slate-800 transition-colors hover:text-orange-600">
                         Apa saja yang didapatkan dari "Paket Pendirian Lengkap"?
@@ -506,7 +550,6 @@
                     </div>
                 </div>
 
-                <!-- FAQ Item 4 -->
                 <div class="border border-slate-200 rounded-2xl overflow-hidden transition-colors duration-300 bg-white">
                     <button onclick="toggleFaq(this)" class="w-full px-6 py-5 text-left flex justify-between items-center focus:outline-none font-bold text-slate-800 transition-colors hover:text-orange-600">
                         Bagaimana sistem pembayaran jasanya? Apakah ada biaya tersembunyi?
@@ -517,7 +560,6 @@
                     </div>
                 </div>
 
-                <!-- FAQ Item 5 -->
                 <div class="border border-slate-200 rounded-2xl overflow-hidden transition-colors duration-300 bg-white">
                     <button onclick="toggleFaq(this)" class="w-full px-6 py-5 text-left flex justify-between items-center focus:outline-none font-bold text-slate-800 transition-colors hover:text-orange-600">
                         Saya WNA/Investor Asing, apakah bisa mendirikan PT di Indonesia?
@@ -646,7 +688,7 @@
         </div>
     </div>
 
-        <!-- MODAL LAYANAN DETAIL -->
+    <!-- MODAL LAYANAN DETAIL -->
     <div id="service-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 hidden opacity-0 transition-opacity duration-300">
         <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-md" onclick="closeModal()"></div>
         <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-[1100px] max-h-[85vh] flex flex-col transform transition-transform duration-300 scale-95 overflow-hidden border border-slate-100" id="modal-content-box">
@@ -679,7 +721,44 @@
         </div>
     </div>
 
-    <!-- MAIN JAVASCRIPT -->
+    <!-- MODAL BACA ARTIKEL -->
+    <div id="article-modal" class="fixed inset-0 z-[105] flex items-center justify-center p-4 sm:p-6 hidden opacity-0 transition-opacity duration-300">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeArticleModal()"></div>
+        <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-[800px] max-h-[90vh] flex flex-col transform transition-transform duration-300 scale-95 overflow-hidden" id="article-modal-box">
+            <div class="overflow-y-auto custom-scrollbar flex-1 pb-10">
+                <div id="article-modal-img" class="w-full h-64 sm:h-80 bg-slate-200 bg-cover bg-center relative">
+                    <button onclick="closeArticleModal()" class="absolute top-4 right-4 bg-black/40 text-white hover:bg-red-500 p-2.5 rounded-full transition-colors backdrop-blur-md">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div class="px-6 sm:px-10 pt-8">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span id="article-modal-category" class="bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded-lg text-xs font-extrabold uppercase tracking-wider">Kategori</span>
+                        <span id="article-modal-date" class="text-slate-400 text-sm font-medium flex items-center gap-1.5"><i data-lucide="calendar" class="w-4 h-4"></i> Tanggal</span>
+                    </div>
+                    <h2 id="article-modal-title" class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-indigo-950 mb-8 leading-tight">Judul Artikel</h2>
+                    
+                    <div id="article-modal-content" class="prose-custom text-slate-600 text-base leading-relaxed">
+                        <!-- Diisi oleh JS -->
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 sm:px-10 py-5 bg-slate-50 border-t border-slate-100 shrink-0 flex justify-between items-center">
+                <p class="text-sm font-bold text-slate-500">Bagikan artikel ini:</p>
+                <div class="flex gap-3">
+                    <button onclick="shareArticle('whatsapp')" class="w-10 h-10 rounded-full bg-green-500 text-white flex items-center justify-center hover:bg-green-600 transition-colors shadow-md hover:shadow-green-500/30" title="Bagikan ke WhatsApp">
+                        <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="shareArticle('copy')" class="w-10 h-10 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center hover:bg-slate-300 transition-colors shadow-sm relative group" title="Salin Tautan">
+                        <i data-lucide="link" class="w-5 h-5"></i>
+                        <span class="absolute -top-10 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white text-xs py-1 px-2 rounded hidden group-focus:block">Tersalin!</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN JAVASCRIPT STATIC DATA -->
     <script>
         const serviceCategories = [
             {
@@ -902,14 +981,59 @@
             }
         ];
 
-        const clients = [
+        const clientsData = [
             "PT. Horn Ming Indonesia (Puma)", "Crystal Jade", "Sudirman Plaza", "Kemenkes RI",
             "PPM", "Ibis Styles Hotels", "Cosmax", "Bukit Pelangi Golf", 
             "Central Mega Kencana", "Hanson International", "Shangri-La Hotel", "Diamond Group",
             "Pratama Abadi Industri", "Amaris Hotel", "Logam Jaya Abadi", "Cipta Karya Waterindo"
         ];
 
+        // Artikel Default jika Firebase masih kosong / loading
+        const defaultArticles = [
+            {
+                id: "default-1",
+                title: "Wajib Tahu: Perubahan Aturan NIB Berbasis Risiko 2026",
+                category: "Regulasi",
+                date: "22 Mei 2026",
+                image: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=800&q=80",
+                excerpt: "Pemerintah baru saja merilis pembaruan terkait sistem OSS-RBA. Kenali dampaknya terhadap KBLI perusahaan Anda.",
+                content: `
+                    <p>Mulai pertengahan tahun ini, pemerintah secara resmi menetapkan standarisasi baru terkait klasifikasi tingkat risiko perizinan (OSS-RBA). Aturan ini mengubah beberapa jenis Klasifikasi Baku Lapangan Usaha (KBLI) dari risiko rendah menjadi risiko menengah tinggi.</p>
+                    <p><strong>Apa yang harus dilakukan pelaku usaha?</strong></p>
+                    <ul>
+                        <li>Segera masuk ke akun OSS Anda dan periksa notifikasi pembaruan KBLI.</li>
+                        <li>Bagi perusahaan di bidang konstruksi dan pariwisata, terdapat kewajiban pemenuhan Sertifikat Standar (SS) terbaru.</li>
+                        <li>Pastikan Laporan Kegiatan Penanaman Modal (LKPM) Anda tidak ada yang tertunggak.</li>
+                    </ul>
+                    <p>Tim S.A. Consulting siap membantu Anda melakukan migrasi maupun <em>update</em> NIB agar operasional bisnis tidak terganggu.</p>
+                `
+            },
+            {
+                id: "default-2",
+                title: "Keuntungan Mendirikan PT Perorangan untuk UMKM",
+                category: "Legalitas Usaha",
+                date: "10 Mei 2026",
+                image: "https://images.unsplash.com/photo-1664575602276-acd073f104c1?auto=format&fit=crop&w=800&q=80",
+                excerpt: "Kini UMKM bisa memiliki badan hukum mandiri tanpa perlu partner kerja. Simak syarat dan biayanya yang sangat terjangkau.",
+                content: `
+                    <p>PT Perorangan adalah entitas legalitas badan usaha yang diperkenalkan melalui UU Cipta Kerja. Entitas ini didesain khusus agar UMK (Usaha Mikro & Kecil) bisa membuat perseroan terbatas (PT) dengan 1 orang direktur yang sekaligus berperan sebagai satu-satunya pemegang saham.</p>
+                    <p><strong>Keunggulan utama PT Perorangan:</strong></p>
+                    <ul>
+                        <li>Pemisahan kekayaan pribadi dengan kekayaan perusahaan (aset lebih aman).</li>
+                        <li>Tidak memerlukan Akta Notaris dalam pembuatannya (hanya Pernyataan Pendirian).</li>
+                        <li>Kemudahan mengakses pinjaman bank / KUR untuk modal usaha.</li>
+                        <li>Biaya pengurusan sangat terjangkau, cocok untuk pemula.</li>
+                    </ul>
+                    <p>Jika nantinya usaha Anda semakin besar, PT Perorangan ini bisa diubah/di-upgrade menjadi PT biasa (PT Persekutuan Modal).</p>
+                `
+            }
+        ];
+
+        // Global Variables for Articles Data
+        window.activeArticlesData = [...defaultArticles];
+
         document.addEventListener('DOMContentLoaded', () => {
+            // Render Layanan
             const servicesGrid = document.getElementById('services-grid');
             let delay = 0;
             
@@ -940,17 +1064,15 @@
                 delay += 0.15; 
             });
 
+            // Render Klien Marquee
             const clientsTrack = document.getElementById('clients-track');
-            const renderClientBadge = (client) => {
-                return `
+            let marqueeHTML = '';
+            clientsData.forEach(client => {
+                marqueeHTML += `
                 <div class="px-8 py-4 bg-white border border-slate-100 rounded-2xl shadow-sm flex-shrink-0 flex items-center justify-center hover:border-orange-200 hover:shadow-md transition-all cursor-default">
                     <span class="text-slate-700 font-bold text-sm uppercase tracking-wider">${client}</span>
-                </div>
-                `;
-            };
-
-            let marqueeHTML = '';
-            clients.forEach(c => marqueeHTML += renderClientBadge(c));
+                </div>`;
+            });
             marqueeHTML += marqueeHTML + marqueeHTML;
             clientsTrack.innerHTML = marqueeHTML;
 
@@ -964,19 +1086,59 @@
                         revealObserver.unobserve(entry.target);
                     }
                 });
-            }, {
-                threshold: 0.1,
-                rootMargin: "0px 0px -50px 0px"
-            });
-
+            }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
             revealElements.forEach(el => revealObserver.observe(el));
         });
 
-        const mobileMenu = document.getElementById('mobile-menu');
-        function toggleMobileMenu() {
-            mobileMenu.classList.toggle('hidden');
-        }
+        // Function untuk render UI Artikel di Halaman Publik
+        window.renderPublicArticles = function(articles) {
+            const articlesGrid = document.getElementById('articles-grid');
+            const loading = document.getElementById('articles-loading');
+            
+            articlesGrid.innerHTML = '';
+            let articleDelay = 0;
 
+            if(articles.length === 0) {
+                articlesGrid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-500 font-medium">Belum ada artikel yang dipublikasikan.</div>`;
+            } else {
+                articles.forEach(article => {
+                    const articleCard = document.createElement('div');
+                    articleCard.className = `reveal active bg-white rounded-3xl border border-slate-200 overflow-hidden hover:shadow-xl transition-all duration-300 group cursor-pointer flex flex-col`;
+                    articleCard.style.transitionDelay = `${articleDelay}s`;
+                    articleCard.onclick = () => openArticleModal(article.id);
+
+                    const defaultImg = "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=800&q=80";
+
+                    articleCard.innerHTML = `
+                        <div class="h-56 bg-slate-200 relative overflow-hidden shrink-0">
+                            <img src="${article.image || defaultImg}" alt="${article.title}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                            <div class="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-lg text-[10px] font-extrabold text-indigo-700 uppercase tracking-wider shadow-sm">
+                                ${article.category || 'Info'}
+                            </div>
+                        </div>
+                        <div class="p-6 sm:p-8 flex flex-col flex-1">
+                            <span class="text-slate-400 text-xs font-semibold mb-3 flex items-center gap-1.5"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${article.date}</span>
+                            <h3 class="text-xl font-bold text-slate-800 mb-3 group-hover:text-orange-600 transition-colors leading-snug">${article.title}</h3>
+                            <p class="text-slate-500 text-sm leading-relaxed mb-6 flex-1">${article.excerpt || ''}</p>
+                            <div class="mt-auto flex items-center text-indigo-600 font-bold text-sm group-hover:text-orange-500 transition-colors">
+                                Baca Selengkapnya <i data-lucide="arrow-right" class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"></i>
+                            </div>
+                        </div>
+                    `;
+                    articlesGrid.appendChild(articleCard);
+                    articleDelay += 0.2;
+                });
+            }
+
+            loading.classList.add('hidden');
+            articlesGrid.classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        const mobileMenu = document.getElementById('mobile-menu');
+        function toggleMobileMenu() { mobileMenu.classList.toggle('hidden'); }
+
+        // MODAL LAYANAN LOGIC
         const modal = document.getElementById('service-modal');
         const modalContentBox = document.getElementById('modal-content-box');
         
@@ -1021,10 +1183,7 @@
                 `;
             });
             
-            itemsHTML += `
-                    </div>
-                </div>
-            `;
+            itemsHTML += `</div></div>`;
             modalBodyContainer.innerHTML = itemsHTML;
             lucide.createIcons();
 
@@ -1042,11 +1201,7 @@
             modal.classList.add('opacity-0');
             modalContentBox.classList.remove('scale-100');
             modalContentBox.classList.add('scale-95');
-            
-            setTimeout(() => {
-                modal.classList.add('hidden');
-                document.body.style.overflow = 'auto';
-            }, 300);
+            setTimeout(() => { modal.classList.add('hidden'); document.body.style.overflow = 'auto'; }, 300);
         }
 
         window.toggleServiceDetail = function(el) {
@@ -1058,14 +1213,8 @@
             const allChevrons = document.querySelectorAll('.chevron-icon');
             
             if (content.classList.contains('hidden')) {
-                // Sembunyikan item lain yang sedang terbuka
                 allContents.forEach(c => c.classList.add('hidden'));
-                allChevrons.forEach(c => {
-                    const cIcon = c.querySelector('svg') || c.querySelector('i');
-                    if (cIcon) cIcon.style.transform = 'rotate(0deg)';
-                });
-                
-                // Tampilkan yang diklik
+                allChevrons.forEach(c => { const cIcon = c.querySelector('svg') || c.querySelector('i'); if (cIcon) cIcon.style.transform = 'rotate(0deg)'; });
                 content.classList.remove('hidden');
                 if (icon) icon.style.transform = 'rotate(180deg)';
             } else {
@@ -1074,6 +1223,57 @@
             }
         };
 
+        // MODAL ARTIKEL LOGIC
+        const articleModal = document.getElementById('article-modal');
+        const articleModalBox = document.getElementById('article-modal-box');
+        
+        window.openArticleModal = function(id) {
+            const article = window.activeArticlesData.find(a => a.id === id);
+            if (!article) return;
+
+            document.getElementById('article-modal-title').innerText = article.title;
+            document.getElementById('article-modal-category').innerText = article.category || 'Info';
+            document.getElementById('article-modal-date').innerHTML = `<i data-lucide="calendar" class="w-4 h-4"></i> ${article.date}`;
+            
+            const defaultImg = "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=800&q=80";
+            document.getElementById('article-modal-img').style.backgroundImage = `url('${article.image || defaultImg}')`;
+            document.getElementById('article-modal-content').innerHTML = article.content;
+
+            lucide.createIcons();
+            articleModal.classList.remove('hidden');
+            setTimeout(() => {
+                articleModal.classList.remove('opacity-0');
+                articleModalBox.classList.remove('scale-95');
+                articleModalBox.classList.add('scale-100');
+            }, 10);
+            document.body.style.overflow = 'hidden';
+        };
+
+        window.closeArticleModal = function() {
+            articleModal.classList.add('opacity-0');
+            articleModalBox.classList.remove('scale-100');
+            articleModalBox.classList.add('scale-95');
+            setTimeout(() => { articleModal.classList.add('hidden'); document.body.style.overflow = 'auto'; }, 300);
+        };
+
+        window.shareArticle = function(platform) {
+            const title = document.getElementById('article-modal-title').innerText;
+            const url = window.location.href.split('#')[0] + "#artikel"; 
+
+            if (platform === 'whatsapp') {
+                const text = `Baca artikel ini: *${title}*\n${url}`;
+                window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+            } else if (platform === 'copy') {
+                const tempInput = document.createElement('input');
+                document.body.appendChild(tempInput);
+                tempInput.value = url;
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+            }
+        };
+
+        // FAQ LOGIC
         window.toggleFaq = function(el) {
             const content = el.nextElementSibling;
             const icon = el.querySelector('svg') || el.querySelector('i');
@@ -1092,7 +1292,7 @@
             }
         };
 
-        /* --- CHATBOT LOGIC --- */
+        // CHATBOT LOGIC
         const chatbotWindow = document.getElementById('chatbot-window');
         const chatbotToggle = document.getElementById('chatbot-toggle');
         const chatbotClose = document.getElementById('chatbot-close');
@@ -1106,47 +1306,31 @@
         let chatStep = 'ask_name'; 
         let currentUserName = 'Guest'; 
 
-        window.logChatMessage = async function(userName, message, sender) {};
-
         const systemPrompt = `Anda adalah Asisten Virtual (Customer Service) resmi dari S.A. Consulting (PT. Sinergi Anugrah Nusantara). Tugas Anda adalah menjawab pertanyaan klien berdasarkan data perusahaan berikut.
-        
         [DATA PERUSAHAAN]
         - Nama: PT. Sinergi Anugrah Nusantara (S.A. Consulting)
         - Tagline: Mitra Strategis Legalitas Bisnis Anda.
         - Lokasi Bogor: Jl. Cempaka I no.8 Cileungsi.
         - Lokasi Jakarta: Sentra Timur Residence S.03.03 G, Jakarta Timur.
         - Kontak: WA 0877-1705-2018 atau 0819-3248-4286.
-        
         [KATEGORI LAYANAN KAMI (178 Layanan & 25 Paket)]
-        1. Paket Layanan Terpadu (25 Paket): Paket Pendirian PT/CV Lengkap (Mikro, Kecil, Menengah, Besar), Paket PMA All-In, Paket Legalitas Klinik/Restoran, Sertifikasi Produk, dll.
-        2. Legalitas Usaha: PT Mikro/Kecil/Menengah/Besar, PT Perorangan, CV, Firma, Yayasan, Koperasi, Perkumpulan, RUPS, Perubahan Direktur, Alamat, KBLI.
-        3. Izin Kesehatan & Kosmetik: Izin Klinik Pratama/Utama, Apotek, CPAKB, IDAK, AKD/AKL, PKRT, PBK, NKV.
-        4. Perizinan Pangan & Dapur: PIRT, SLHS Dapur MBG/Katering, Kursus Penjamah Makanan, BPOM MD/ML, Uji Lab.
-        5. Layanan Hukum & Notaris: Pembuatan Perjanjian (Kontrak), Somasi, Legal Opinion, Mediasi, Pendampingan Polisi, Akta Sewa/Pisah Harta/Waris/Hibah/Wasiat, Warmeking.
-        6. Pertanahan: Pembuatan SHM/SHGB, AJB Properti, Ahli Waris Lahan, Balik Nama/Pecah PBB, Cek BPN, Roya.
-        7. Perizinan OSS & Sektoral: NIB, PKKPR, Izin Pariwisata, Izin Hotel, SBUJK, SBUJPT, PI Besi/Kehutanan, TDG/TDI, NPWP, PKP, SPT.
-        8. Bangunan & Lingkungan: PBG/IMB, SLF, KRK, AMDAL, UKL-UPL, SPPL, Izin Limbah (TPS B3/IPAL/SIPA), Andalalin.
-        9. PMA & Izin WNA: Pendirian PT PMA, Pengurusan KITAS (Investor/Pekerja/Keluarga/Pelajar/Ex-WNI), KITAP, RPTKA, IMTA, EPO, MERP, E-Visa.
-        10. HAKI & Sertifikasi: Daftar Hak Merek, Hak Cipta, Paten, Desain Industri, Sertifikasi Halal, SNI, ISO (9001/14001/45001/27001).
-        
+        Paket Layanan Terpadu, Legalitas Usaha, Izin Kesehatan & Kosmetik, Perizinan Pangan & Dapur, Layanan Hukum & Notaris, Pertanahan, Perizinan OSS, Bangunan & Lingkungan, PMA & Izin WNA, HAKI & Sertifikasi.
         [ATURAN MENJAWAB]
         1. Jawab dengan ramah, sangat profesional, dan gunakan emoji secukupnya.
         2. Format teks agar rapi (gunakan bold untuk penekanan nama layanan).
-        3. Jika ditanya HARGA/BIAYA/PAKET: Beritahu bahwa biaya kami transparan, dan untuk 25 paket terpadu (seperti Paket PT, Paket Klinik) sangat terjangkau karena menyesuaikan skala usaha.
-        4. Selalu arahkan mereka ke WhatsApp (087717052018) di akhir jawaban untuk konsultasi gratis dan mendetail. Gunakan link HTML: <a href="https://wa.me/6287717052018" target="_blank" style="color: #ea580c; font-weight: bold; text-decoration: underline;">Klik Chat WhatsApp</a>
-        5. JANGAN menjawab hal-hal di luar konteks legalitas, perizinan, atau S.A. Consulting. Tolak dengan sopan jika ditanya hal lain.`;
+        3. Selalu arahkan mereka ke WhatsApp (087717052018) di akhir jawaban untuk konsultasi gratis dan mendetail. Gunakan link HTML: <a href="https://wa.me/6287717052018" target="_blank" style="color: #ea580c; font-weight: bold; text-decoration: underline;">Klik Chat WhatsApp</a>
+        4. JANGAN menjawab hal-hal di luar konteks legalitas, perizinan, atau S.A. Consulting. Tolak dengan sopan jika ditanya hal lain.`;
 
         function toggleChatbot() {
             isChatbotOpen = !isChatbotOpen;
             if (isChatbotOpen) {
                 chatbotWindow.classList.remove('scale-0', 'opacity-0', 'pointer-events-none');
                 chatbotWindow.classList.add('scale-100', 'opacity-100');
-                
                 if (isFirstTimeOpen) {
                     setTimeout(() => {
                         addBotMessage(`Halo! 👋 Saya CS Virtual dari S.A. Consulting. <br><br>Sebelum kita mulai, <b>boleh ketikkan Nama Anda?</b> agar kami bisa melayani lebih baik.`);
                         isFirstTimeOpen = false;
-                        window.logChatMessage("System", "Chatbot Opened", "system");
+                        if(typeof window.logChatMessage === 'function') window.logChatMessage("System", "Chatbot Opened", "system");
                     }, 400);
                 }
             } else {
@@ -1169,23 +1353,21 @@
             if (chatStep === 'ask_name') {
                 currentUserName = text;
                 chatStep = 'chatting';
-                
-                window.logChatMessage(currentUserName, text, "user_name_input");
+                if(typeof window.logChatMessage === 'function') window.logChatMessage(currentUserName, text, "user_name_input");
                 
                 setTimeout(() => {
                     addBotMessage(`Salam kenal, Kak <b>${currentUserName}</b>! 😊 <br><br>Ada 178 layanan dan 25 paket terpadu yang bisa kami bantu. Ada yang ingin ditanyakan terkait legalitas, perizinan, atau pendirian usaha Anda hari ini?
                         <div class="mt-3 flex flex-wrap gap-2">
                             <button type="button" onclick="quickReply('Info Harga Paket Pendirian PT')" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold rounded-lg transition-colors border border-indigo-100 shadow-sm">🏢 Paket Pendirian PT</button>
                             <button type="button" onclick="quickReply('Apakah melayani Izin Klinik & Alkes?')" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold rounded-lg transition-colors border border-rose-100 shadow-sm">🩺 Izin Kesehatan</button>
-                            <button type="button" onclick="quickReply('Saya mau daftar Merek (HAKI)')" class="px-3 py-1.5 bg-cyan-50 hover:bg-cyan-100 text-cyan-700 text-[11px] font-bold rounded-lg transition-colors border border-cyan-100 shadow-sm">💡 Daftar HAKI</button>
                         </div>
                     `);
-                    window.logChatMessage(currentUserName, "Welcome & Quick Replies Shown", "bot");
+                    if(typeof window.logChatMessage === 'function') window.logChatMessage(currentUserName, "Welcome & Quick Replies Shown", "bot");
                 }, 600);
                 return;
             }
 
-            window.logChatMessage(currentUserName, text, "user");
+            if(typeof window.logChatMessage === 'function') window.logChatMessage(currentUserName, text, "user");
             await processAIResponse(text);
         });
 
@@ -1195,146 +1377,88 @@
         };
 
         function addUserMessage(text) {
-            chatbotMessages.innerHTML += `
-                <div class="ml-auto w-fit max-w-[85%] bg-orange-500 text-white px-4 py-3 rounded-2xl rounded-br-sm text-[13px] leading-relaxed shadow-sm break-words animate-in fade-in zoom-in slide-in-from-bottom-2 duration-300 mb-4">
-                    ${text}
-                </div>
-            `;
+            chatbotMessages.innerHTML += `<div class="ml-auto w-fit max-w-[85%] bg-orange-500 text-white px-4 py-3 rounded-2xl rounded-br-sm text-[13px] leading-relaxed shadow-sm break-words animate-in fade-in zoom-in slide-in-from-bottom-2 duration-300 mb-4">${text}</div>`;
             scrollToBottom();
         }
 
         function addBotMessage(text) {
-            chatbotMessages.innerHTML += `
-                <div class="mr-auto w-fit max-w-[90%] bg-white border border-slate-200 text-slate-700 px-4 py-3 rounded-2xl rounded-bl-sm text-[13px] leading-relaxed shadow-[0_4px_15px_rgba(0,0,0,0.03)] break-words animate-in fade-in zoom-in slide-in-from-bottom-2 duration-300 mb-4">
-                    ${text}
-                </div>
-            `;
+            chatbotMessages.innerHTML += `<div class="mr-auto w-fit max-w-[90%] bg-white border border-slate-200 text-slate-700 px-4 py-3 rounded-2xl rounded-bl-sm text-[13px] leading-relaxed shadow-[0_4px_15px_rgba(0,0,0,0.03)] break-words animate-in fade-in zoom-in slide-in-from-bottom-2 duration-300 mb-4">${text}</div>`;
             scrollToBottom();
             lucide.createIcons();
         }
 
-        function scrollToBottom() {
-            chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
-        }
+        function scrollToBottom() { chatbotMessages.scrollTop = chatbotMessages.scrollHeight; }
 
-        // FUNGSI KOMUNIKASI DENGAN AI
         async function fetchWithRetry(payload) {
-            const isCanvasPreview = typeof __app_id !== 'undefined';
-            const apiKey = isCanvasPreview ? "" : "AIzaSyAYAs_kbVQl_RrGr97uxmQ45Bpd17Piiio"; 
-            
-            const modelName = isCanvasPreview ? "gemini-2.5-flash-preview-09-2025" : "gemini-2.5-flash";
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
-
+            const apiKey = ""; // Disembunyikan di Canvas
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
             const delays = [1000, 2000, 4000, 8000, 16000]; 
-            
             for (let i = 0; i < delays.length; i++) {
                 try {
-                    const response = await fetch(url, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    
+                    const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
                     if (!response.ok) {
-                        const errData = await response.json().catch(() => ({}));
-                        const errMsg = errData.error?.message || response.statusText;
-                        
-                        if (response.status === 400 || response.status === 403 || response.status === 404) {
-                            throw new Error(`Gemini Error ${response.status}: ${errMsg}`);
-                        }
-                        if (i === delays.length - 1) throw new Error(`Gemini Error ${response.status}: ${errMsg}`);
-                        
+                        if (i === delays.length - 1) throw new Error(`Gemini Error ${response.status}`);
                         await new Promise(resolve => setTimeout(resolve, delays[i]));
                         continue;
                     }
                     return await response.json();
                 } catch (error) {
-                    if (error.message.includes("Gemini Error 400") || error.message.includes("Gemini Error 403") || error.message.includes("Gemini Error 404")) {
-                        throw error;
-                    }
                     if (i === delays.length - 1) throw error;
                     await new Promise(resolve => setTimeout(resolve, delays[i]));
                 }
             }
         }
 
-        function formatMarkdown(text) {
-            return text
-                .replace(/\*\*(.*?)\*\*/g, '<strong class="text-indigo-950">$1</strong>')
-                .replace(/\n/g, '<br>');
-        }
+        function formatMarkdown(text) { return text.replace(/\*\*(.*?)\*\*/g, '<strong class="text-indigo-950">$1</strong>').replace(/\n/g, '<br>'); }
 
         async function processAIResponse(userText) {
             const loadingId = 'loading-' + Date.now();
             chatbotMessages.innerHTML += `
                 <div id="${loadingId}" class="mr-auto w-fit max-w-[90%] bg-white border border-slate-200 px-5 py-4 rounded-2xl rounded-bl-sm shadow-sm flex gap-1.5 items-center mb-4">
-                    <div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"></div>
-                    <div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
-                    <div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0.4s"></div>
-                </div>
-            `;
+                    <div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"></div><div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div><div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0.4s"></div>
+                </div>`;
             scrollToBottom();
-
             chatHistory.push({ role: "user", parts: [{ text: userText }] });
 
-            const contextualPrompt = systemPrompt + `\n\n[INFO KLIEN SAAT INI]\nNama Klien: ${currentUserName}\nSebut nama klien sesekali agar lebih akrab.`;
-
-            const payload = {
-                contents: chatHistory,
-                systemInstruction: { parts: [{ text: contextualPrompt }] }
-            };
+            const payload = { contents: chatHistory, systemInstruction: { parts: [{ text: systemPrompt + `\nNama Klien: ${currentUserName}` }] } };
 
             try {
                 const result = await fetchWithRetry(payload);
                 const botText = result.candidates?.[0]?.content?.parts?.[0]?.text;
-                
                 document.getElementById(loadingId)?.remove();
-                
                 if (botText) {
                     chatHistory.push({ role: "model", parts: [{ text: botText }] });
                     addBotMessage(formatMarkdown(botText));
-                    window.logChatMessage(currentUserName, botText, "bot"); 
-                } else {
-                    throw new Error("No response from AI");
-                }
+                    if(typeof window.logChatMessage === 'function') window.logChatMessage(currentUserName, botText, "bot"); 
+                } else throw new Error("No response");
             } catch (error) {
                 document.getElementById(loadingId)?.remove();
-                
-                let errorMsg = `Maaf, koneksi atau limit AI saya sedang terkendala 🙏.<br><br>
-                <span class="inline-block bg-red-50 text-red-600 border border-red-200 rounded-lg p-2 text-[11px] font-mono mt-2 mb-2 leading-relaxed break-all">
-                    <b>Sistem:</b><br>${error.message}
-                </span><br><br>
-                Silakan langsung hubungi konsultan kami via WhatsApp di 0877-1705-2018.`;
-                
+                let errorMsg = `Maaf, AI terkendala. Silakan langsung WA 0877-1705-2018.`;
                 addBotMessage(errorMsg);
-                window.logChatMessage(currentUserName, `Error: ${error.message}`, "bot_error");
-                
+                if(typeof window.logChatMessage === 'function') window.logChatMessage(currentUserName, `Error: ${error.message}`, "bot_error");
                 chatHistory.pop(); 
             }
         }
     </script>
 
-    <!-- FIREBASE INTEGRATION & ADMIN DASHBOARD -->
+    <!-- FIREBASE INTEGRATION & CMS ADMIN DASHBOARD -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getFirestore, collection, addDoc, serverTimestamp, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, serverTimestamp, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
         const isCanvas = typeof __firebase_config !== 'undefined';
         const firebaseConfig = isCanvas ? JSON.parse(__firebase_config) : {
-            apiKey: "AIzaSyBeOxlbVw9oj7hNrhCZa-ZQ9C7llLS1bno",
-            authDomain: "bm-400-english.firebaseapp.com",
-            projectId: "bm-400-english",
-            storageBucket: "bm-400-english.firebasestorage.app",
-            messagingSenderId: "133133083910",
-            appId: "1:133133083910:web:9a238ce4cb240306e6aa87",
-            measurementId: "G-D62D9R0KCV"
+            apiKey: "AIzaSyBeOxlbVw9oj7hNrhCZa-ZQ9C7llLS1bno", authDomain: "bm-400-english.firebaseapp.com", projectId: "bm-400-english",
+            storageBucket: "bm-400-english.firebasestorage.app", messagingSenderId: "133133083910", appId: "1:133133083910:web:9a238ce4cb240306e6aa87"
         };
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
         const auth = getAuth(app);
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        let fbUser = null;
 
         const initAuth = async () => {
             try {
@@ -1350,33 +1474,86 @@
         
         const authPromise = initAuth();
 
+        onAuthStateChanged(auth, async (user) => {
+            fbUser = user;
+            if (user) {
+                // Begitu user berhasil login background, kita fetch artikel asli dari database
+                fetchArticlesFromDB();
+            } else {
+                // Jika belum auth, render default
+                window.renderPublicArticles(window.activeArticlesData);
+            }
+        });
+
+        // 1. FUNGSI FETCH ARTIKEL DARI FIREBASE
+        async function fetchArticlesFromDB() {
+            if (!fbUser) return;
+            try {
+                const dbPath = collection(db, 'artifacts', appId, 'public', 'data', 'articles');
+                const snapshot = await getDocs(dbPath);
+                
+                if (!snapshot.empty) {
+                    let dbArticles = [];
+                    snapshot.forEach(doc => {
+                        dbArticles.push({ id: doc.id, ...doc.data() });
+                    });
+                    
+                    // Sort dari yang terbaru
+                    dbArticles.sort((a, b) => b.createdAt - a.createdAt);
+                    window.activeArticlesData = dbArticles;
+                } else {
+                    // Jika DB kosong, pakai default
+                    window.activeArticlesData = [...defaultArticles];
+                }
+                
+                // Panggil render di HTML
+                window.renderPublicArticles(window.activeArticlesData);
+
+            } catch(e) {
+                console.error("Gagal Fetch Artikel", e);
+                window.renderPublicArticles(window.activeArticlesData); // Fallback
+            }
+        }
+
+        // 2. LOG CHATBOT (Eksisting)
         window.logChatMessage = async function(userName, message, sender) {
             await authPromise;
-            if (!auth.currentUser) return;
-            
+            if (!fbUser) return;
             try {
-                const dbPath = isCanvas ?
-                    collection(db, 'artifacts', appId, 'public', 'data', 'chat_logs') : 
-                    collection(db, 'chat_logs'); 
-
+                const dbPath = collection(db, 'artifacts', appId, 'public', 'data', 'chat_logs'); 
                 await addDoc(dbPath, {
-                    userId: auth.currentUser.uid,
-                    userName: userName || "Guest",
-                    message: message,
-                    sender: sender, 
-                    timestamp: serverTimestamp(),
-                    dateInfo: new Date().toLocaleString('id-ID')
+                    userId: fbUser.uid, userName: userName || "Guest", message: message, sender: sender, 
+                    timestamp: serverTimestamp(), dateInfo: new Date().toLocaleString('id-ID')
                 });
-                
-            } catch (e) {
-                console.error("Gagal merekap chat ke Firebase:", e);
-            }
+            } catch (e) {}
         };
 
+        // UI ADMIN: Memunculkan Tombol
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('admin') === 'sac') {
             document.getElementById('admin-btn').classList.remove('hidden');
         }
+
+        // TAB SWITCH LOGIC
+        window.switchAdminTab = function(tabName) {
+            const tabLeads = document.getElementById('tab-content-leads');
+            const tabArticles = document.getElementById('tab-content-articles');
+            const btnLeads = document.getElementById('tab-btn-leads');
+            const btnArticles = document.getElementById('tab-btn-articles');
+
+            if(tabName === 'leads') {
+                tabLeads.classList.remove('hidden');
+                tabArticles.classList.add('hidden');
+                btnLeads.className = "px-6 py-4 text-sm font-bold text-indigo-700 border-b-2 border-indigo-600 transition-colors flex items-center gap-2";
+                btnArticles.className = "px-6 py-4 text-sm font-bold text-slate-500 border-b-2 border-transparent hover:text-indigo-600 transition-colors flex items-center gap-2";
+            } else {
+                tabLeads.classList.add('hidden');
+                tabArticles.classList.remove('hidden');
+                btnArticles.className = "px-6 py-4 text-sm font-bold text-indigo-700 border-b-2 border-indigo-600 transition-colors flex items-center gap-2";
+                btnLeads.className = "px-6 py-4 text-sm font-bold text-slate-500 border-b-2 border-transparent hover:text-indigo-600 transition-colors flex items-center gap-2";
+                renderAdminArticlesList();
+            }
+        };
 
         window.openAdmin = async function() {
             const adminModal = document.getElementById('admin-modal');
@@ -1390,17 +1567,15 @@
             document.getElementById('admin-table-body').innerHTML = '';
 
             await authPromise;
-            if (!auth.currentUser) {
+            if (!fbUser) {
                 document.getElementById('admin-loading').classList.add('hidden');
                 document.getElementById('admin-table-body').innerHTML = '<tr><td colspan="4" class="text-center py-8 text-red-500">Akses ditolak (Otentikasi gagal)</td></tr>';
                 return;
             }
 
+            // Load Leads
             try {
-                const dbPath = isCanvas ?
-                    collection(db, 'artifacts', appId, 'public', 'data', 'chat_logs') : 
-                    collection(db, 'chat_logs'); 
-                    
+                const dbPath = collection(db, 'artifacts', appId, 'public', 'data', 'chat_logs'); 
                 const querySnapshot = await getDocs(dbPath);
                 const logs = [];
                 querySnapshot.forEach((doc) => logs.push(doc.data()));
@@ -1414,27 +1589,15 @@
                 const dailySessions = {};
                 logs.forEach(log => {
                     let dayDate = "-";
-                    if (log.dateInfo) {
-                        dayDate = log.dateInfo.split(',')[0].split(' ')[0]; 
-                    }
-
+                    if (log.dateInfo) dayDate = log.dateInfo.split(',')[0].split(' ')[0]; 
                     const uid = log.userId || log.userName;
                     const sessionKey = `${dayDate}_${uid}`;
 
                     if(!dailySessions[sessionKey]) {
-                        dailySessions[sessionKey] = { 
-                            name: log.userName || "Guest", 
-                            date: dayDate, 
-                            fullDate: log.dateInfo,
-                            count: 0, 
-                            history: [] 
-                        };
+                        dailySessions[sessionKey] = { name: log.userName || "Guest", date: dayDate, fullDate: log.dateInfo, count: 0, history: [] };
                     }
                     if(log.sender === 'user') dailySessions[sessionKey].count++;
-                    
-                    if(log.sender === 'user' || log.sender === 'bot') {
-                        dailySessions[sessionKey].history.push(log);
-                    }
+                    if(log.sender === 'user' || log.sender === 'bot') dailySessions[sessionKey].history.push(log);
                 });
 
                 let tableHTML = '';
@@ -1457,21 +1620,17 @@
                         </tr>
                         <tr id="history-${idx}" class="hidden bg-slate-50 border-b border-slate-200 shadow-inner">
                             <td colspan="4" class="px-6 py-5">
-                                <div class="bg-white border border-slate-200 p-5 rounded-2xl max-h-64 overflow-y-auto custom-scrollbar text-slate-600">
-                                    ${chatHistoryStr || '<p class="text-xs text-slate-400 italic text-center">Belum ada obrolan pertanyaan.</p>'}
-                                </div>
+                                <div class="bg-white border border-slate-200 p-5 rounded-2xl max-h-64 overflow-y-auto custom-scrollbar text-slate-600">${chatHistoryStr}</div>
                             </td>
                         </tr>
                     `;
                 });
 
                 document.getElementById('admin-loading').classList.add('hidden');
-                document.getElementById('admin-table-body').innerHTML = tableHTML || '<tr><td colspan="4" class="text-center py-10 text-slate-400 font-medium">Belum ada data leads klien yang masuk hari ini.</td></tr>';
-
+                document.getElementById('admin-table-body').innerHTML = tableHTML || '<tr><td colspan="4" class="text-center py-10 text-slate-400 font-medium">Belum ada data leads klien yang masuk.</td></tr>';
             } catch (e) {
-                console.error("Error fetching leads:", e);
                 document.getElementById('admin-loading').classList.add('hidden');
-                document.getElementById('admin-table-body').innerHTML = `<tr><td colspan="4" class="text-center py-10 text-red-500 font-bold">Gagal mengambil data dari server: ${e.message}</td></tr>`;
+                document.getElementById('admin-table-body').innerHTML = `<tr><td colspan="4" class="text-center py-10 text-red-500 font-bold">Error: ${e.message}</td></tr>`;
             }
         }
 
@@ -1479,10 +1638,119 @@
             const adminModal = document.getElementById('admin-modal');
             adminModal.classList.add('opacity-0');
             adminModal.children[1].classList.add('scale-95');
-            setTimeout(() => {
-                adminModal.classList.add('hidden');
-            }, 300);
+            setTimeout(() => { adminModal.classList.add('hidden'); }, 300);
         }
+
+        // ============================================
+        // CMS ARTIKEL LOGIC (SAVE, RENDER ADMIN, DELETE)
+        // ============================================
+
+        window.showAddArticleForm = function() {
+            document.getElementById('admin-articles-list').classList.add('hidden');
+            document.getElementById('admin-article-form').classList.remove('hidden');
+        };
+
+        window.hideAddArticleForm = function() {
+            document.getElementById('admin-article-form').classList.add('hidden');
+            document.getElementById('admin-articles-list').classList.remove('hidden');
+        };
+
+        window.renderAdminArticlesList = function() {
+            const listContainer = document.getElementById('admin-articles-list');
+            listContainer.innerHTML = '';
+            
+            if(window.activeArticlesData.length === 0) {
+                listContainer.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400 text-sm">Belum ada artikel. Klik tombol Tulis Artikel.</div>`;
+                return;
+            }
+
+            window.activeArticlesData.forEach(art => {
+                // Mencegah hapus artikel default (opsional, tapi lebih baik karena tidak ada id di firebase)
+                const isDefault = art.id.toString().includes('default');
+                
+                listContainer.innerHTML += `
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 flex gap-4 items-center">
+                        <div class="w-16 h-16 rounded-xl bg-slate-100 overflow-hidden shrink-0 bg-cover bg-center" style="background-image: url('${art.image}')"></div>
+                        <div class="flex-1 overflow-hidden">
+                            <h5 class="font-bold text-sm text-slate-800 truncate">${art.title}</h5>
+                            <p class="text-[11px] text-slate-400 mt-1">${art.date} • ${art.category}</p>
+                        </div>
+                        ${isDefault ? `<span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-bold">Template</span>` : 
+                        `<button onclick="deleteArticle('${art.id}')" class="w-8 h-8 rounded-full bg-red-50 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition-colors shrink-0" title="Hapus Artikel">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>`}
+                    </div>
+                `;
+            });
+            lucide.createIcons();
+        };
+
+        window.saveNewArticle = async function() {
+            const title = document.getElementById('art-title').value.trim();
+            const category = document.getElementById('art-category').value.trim();
+            const image = document.getElementById('art-image').value.trim() || 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=800&q=80';
+            const excerpt = document.getElementById('art-excerpt').value.trim();
+            const content = document.getElementById('art-content').value.trim();
+
+            if(!title || !content) {
+                alert('Judul dan Konten wajib diisi secara lengkap dalam format HTML.');
+                return;
+            }
+            if(!fbUser) return;
+
+            document.getElementById('admin-loading').classList.remove('hidden');
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+            try {
+                const dbPath = collection(db, 'artifacts', appId, 'public', 'data', 'articles');
+                const newArt = {
+                    title: title, category: category, image: image, excerpt: excerpt, content: content,
+                    date: dateStr, createdAt: Date.now()
+                };
+
+                await addDoc(dbPath, newArt);
+                
+                // Clear Form
+                document.getElementById('art-title').value = '';
+                document.getElementById('art-category').value = '';
+                document.getElementById('art-image').value = '';
+                document.getElementById('art-excerpt').value = '';
+                document.getElementById('art-content').value = '';
+
+                await fetchArticlesFromDB(); // Sync ulang
+                hideAddArticleForm();
+                renderAdminArticlesList();
+                
+            } catch(e) {
+                console.error("Gagal simpan artikel:", e);
+                alert("Gagal mempublikasikan artikel: " + e.message);
+            } finally {
+                document.getElementById('admin-loading').classList.add('hidden');
+            }
+        };
+
+        window.deleteArticle = async function(docId) {
+            if(!fbUser) return;
+            // Gunakan custom modal custom konfirmasi agar tidak menggunakan alert bawaan browser
+            const confirmDelete = confirm("Apakah Anda yakin ingin menghapus artikel ini?");
+            if(!confirmDelete) return;
+
+            document.getElementById('admin-loading').classList.remove('hidden');
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'articles', docId);
+                await deleteDoc(docRef);
+                
+                await fetchArticlesFromDB(); // Sync
+                renderAdminArticlesList();
+            } catch(e) {
+                console.error("Gagal hapus artikel", e);
+            } finally {
+                document.getElementById('admin-loading').classList.add('hidden');
+            }
+        };
+
     </script>
 </body>
 </html>
