@@ -4,7 +4,7 @@
     <meta name="google-site-verification" content="lV3L7elJc91KEEXIg2QyTDat3zhyz6pWU0vRfdLgmMQ" />
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="version" content="1.11-seo-optimized-with-cms-articles">
+    <meta name="version" content="1.12-seo-optimized-with-cms-articles-richtext">
     
     <!-- PRIMARY SEO META TAGS -->
     <title>S.A. Consulting | Jasa Pengurusan Legalitas Usaha, Izin & KITAS</title>
@@ -74,6 +74,11 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Quill.js Rich Text Editor CSS & JS -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+
     <style>
         body { font-family: 'Inter', sans-serif; }
         
@@ -103,10 +108,18 @@
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-        .prose-custom p { margin-bottom: 1em; }
-        .prose-custom ul { list-style-type: disc; padding-left: 1.5em; margin-bottom: 1em; }
+        /* Article Prose Styling */
+        .prose-custom p { margin-bottom: 1.2em; line-height: 1.8; }
+        .prose-custom ul { list-style-type: disc; padding-left: 1.5em; margin-bottom: 1.2em; }
+        .prose-custom ol { list-style-type: decimal; padding-left: 1.5em; margin-bottom: 1.2em; }
         .prose-custom strong { color: #1e1b4b; font-weight: 700; }
-        .prose-custom h3 { font-size: 1.25rem; font-weight: 700; margin-top: 1.5em; margin-bottom: 0.5em; color: #1e1b4b; }
+        .prose-custom h2, .prose-custom h3 { font-size: 1.5rem; font-weight: 800; margin-top: 1.5em; margin-bottom: 0.75em; color: #1e1b4b; }
+        .prose-custom img { border-radius: 0.75rem; margin: 1.5em 0; max-width: 100%; height: auto; }
+        .prose-custom a { color: #ea580c; text-decoration: underline; }
+
+        /* Quill Custom Style for Admin */
+        .ql-toolbar.ql-snow { border-radius: 0.75rem 0.75rem 0 0; border-color: #e2e8f0; background: #f8fafc; font-family: 'Inter', sans-serif; }
+        .ql-container.ql-snow { border-radius: 0 0 0.75rem 0.75rem; border-color: #e2e8f0; background: #f8fafc; font-family: 'Inter', sans-serif; font-size: 15px; min-height: 250px; }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden selection:bg-orange-500 selection:text-white">
@@ -234,23 +247,30 @@
                                 <label class="block text-sm font-bold text-slate-700 mb-1">Judul Artikel</label>
                                 <input type="text" id="art-title" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="Contoh: Aturan NIB Terbaru 2026">
                             </div>
-                            <div class="grid grid-cols-2 gap-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <label class="block text-sm font-bold text-slate-700 mb-1">Kategori</label>
                                     <input type="text" id="art-category" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Contoh: Regulasi / Info">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-slate-700 mb-1">Link URL Gambar (Opsional)</label>
-                                    <input type="text" id="art-image" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="https://link-gambar.com/foto.jpg">
+                                    <label class="block text-sm font-bold text-slate-700 mb-1">Gambar Utama (Pilih File atau Paste URL)</label>
+                                    <div class="flex gap-2">
+                                        <input type="text" id="art-image" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="https://link.com/foto.jpg atau upload">
+                                        <input type="file" id="art-image-file" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                                        <button type="button" onclick="document.getElementById('art-image-file').click()" class="bg-indigo-100 text-indigo-700 px-4 py-2 rounded-xl font-bold hover:bg-indigo-200 transition-colors whitespace-nowrap flex items-center gap-1">
+                                            <i data-lucide="upload" class="w-4 h-4"></i> Upload
+                                        </button>
+                                    </div>
+                                    <img id="art-image-preview" class="mt-2 h-20 w-32 object-cover rounded-lg hidden shadow-sm border border-slate-200">
                                 </div>
                             </div>
                             <div>
-                                <label class="block text-sm font-bold text-slate-700 mb-1">Kutipan Singkat (Excerpt)</label>
+                                <label class="block text-sm font-bold text-slate-700 mb-1">Kutipan Singkat (Excerpt - Tampil di Home)</label>
                                 <textarea id="art-excerpt" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none resize-none" placeholder="Kalimat singkat yang muncul di halaman depan..."></textarea>
                             </div>
                             <div>
-                                <label class="block text-sm font-bold text-slate-700 mb-1">Konten Artikel (Bisa gunakan HTML seperti &lt;b&gt; &lt;p&gt; dll)</label>
-                                <textarea id="art-content" rows="6" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none custom-scrollbar" placeholder="<p>Tulis artikel lengkap di sini...</p>"></textarea>
+                                <label class="block text-sm font-bold text-slate-700 mb-1">Konten Artikel (Editor Teks Kaya)</label>
+                                <div id="editor-container"></div>
                             </div>
                             <div class="flex justify-end pt-2">
                                 <button onclick="saveNewArticle()" class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition-all shadow-md hover:shadow-orange-500/30">
@@ -399,8 +419,8 @@
                     </p>
                     <div class="grid grid-cols-2 gap-6">
                         <div class="border-l-4 border-indigo-600 pl-4">
-                            <h4 class="text-3xl font-extrabold text-indigo-950 mb-1">Terpadu</h4>
-                            <p class="text-sm text-slate-500 font-medium">178 Layanan Hulu ke Hilir</p>
+                            <h4 class="text-3xl font-extrabold text-indigo-950 mb-1">178+</h4>
+                            <p class="text-sm text-slate-500 font-medium">Layanan Hulu ke Hilir</p>
                         </div>
                         <div class="border-l-4 border-orange-500 pl-4">
                             <h4 class="text-3xl font-extrabold text-indigo-950 mb-1">Edukasi</h4>
@@ -694,7 +714,7 @@
         <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-[1100px] max-h-[85vh] flex flex-col transform transition-transform duration-300 scale-95 overflow-hidden border border-slate-100" id="modal-content-box">
             <div class="relative px-6 py-5 bg-gradient-to-r from-slate-50 to-white border-b border-slate-100 shrink-0 flex items-center justify-between">
                 <div class="flex items-center gap-4">
-                    <div id="modal-icon-container" class="w-12 h-12 rounded-2xl flex items-center justify-center shadow-inner">
+                    <div id="modal-icon-container" class="w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg">
                         <i id="modal-icon" class="w-6 h-6 text-white"></i>
                     </div>
                     <div>
@@ -1029,10 +1049,27 @@
             }
         ];
 
-        // Global Variables for Articles Data
+        // Global Variables
         window.activeArticlesData = [...defaultArticles];
+        window.currentArticleId = null; // Menyimpan ID Artikel yang sedang dibuka
+        let quillEditor;
 
         document.addEventListener('DOMContentLoaded', () => {
+            // Inisialisasi Quill Editor untuk Panel Admin
+            quillEditor = new Quill('#editor-container', {
+                theme: 'snow',
+                placeholder: 'Ketik artikel selengkapnya di sini... Anda bisa copy-paste, masukkan gambar, tabel, dll.',
+                modules: {
+                    toolbar: [
+                        [{ 'header': [2, 3, false] }],
+                        ['bold', 'italic', 'underline', 'strike'],
+                        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                        ['link', 'image'],
+                        ['clean']
+                    ]
+                }
+            });
+
             // Render Layanan
             const servicesGrid = document.getElementById('services-grid');
             let delay = 0;
@@ -1090,6 +1127,40 @@
             revealElements.forEach(el => revealObserver.observe(el));
         });
 
+        // HANDLE IMAGE UPLOAD to Base64 (Thumbnail)
+        window.handleImageUpload = function(event) {
+            const file = event.target.files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Kompresi sederhana menggunakan Canvas agar ukuran base64 aman di Firebase
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 800; // maksimal resolusi horizontal
+                    let width = img.width;
+                    let height = img.height;
+                    
+                    if (width > MAX_WIDTH) {
+                        height *= MAX_WIDTH / width;
+                        width = MAX_WIDTH;
+                    }
+                    
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.6); // Kualitas kompresi 60%
+                    document.getElementById('art-image').value = dataUrl;
+                    document.getElementById('art-image-preview').src = dataUrl;
+                    document.getElementById('art-image-preview').classList.remove('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
         // Function untuk render UI Artikel di Halaman Publik
         window.renderPublicArticles = function(articles) {
             const articlesGrid = document.getElementById('articles-grid');
@@ -1133,6 +1204,8 @@
             loading.classList.add('hidden');
             articlesGrid.classList.remove('hidden');
             lucide.createIcons();
+
+            checkDeepLink(); // Cek URL param apabila di-share oleh seseorang
         };
 
         const mobileMenu = document.getElementById('mobile-menu');
@@ -1223,13 +1296,23 @@
             }
         };
 
-        // MODAL ARTIKEL LOGIC
+        // MODAL ARTIKEL & DEEP LINKING LOGIC
         const articleModal = document.getElementById('article-modal');
         const articleModalBox = document.getElementById('article-modal-box');
         
         window.openArticleModal = function(id) {
             const article = window.activeArticlesData.find(a => a.id === id);
             if (!article) return;
+
+            window.currentArticleId = id; // Update Global ID state
+
+            // Modify URL with pushState so users can easily share it
+            // Wrapped in try-catch to prevent SecurityError in sandboxed iframe environments
+            try {
+                window.history.pushState({article: id}, '', '?article=' + id);
+            } catch (e) {
+                console.warn("history.pushState is restricted in this environment.", e);
+            }
 
             document.getElementById('article-modal-title').innerText = article.title;
             document.getElementById('article-modal-category').innerText = article.category || 'Info';
@@ -1250,15 +1333,35 @@
         };
 
         window.closeArticleModal = function() {
+            window.currentArticleId = null;
+
+            // Kembalikan URL bersih ketika modal di tutup
+            try {
+                const cleanUrl = window.location.href.split('?')[0];
+                window.history.pushState({}, '', cleanUrl);
+            } catch (e) {
+                console.warn("history.pushState is restricted in this environment.", e);
+            }
+
             articleModal.classList.add('opacity-0');
             articleModalBox.classList.remove('scale-100');
             articleModalBox.classList.add('scale-95');
             setTimeout(() => { articleModal.classList.add('hidden'); document.body.style.overflow = 'auto'; }, 300);
         };
 
+        // Mengecek apakah URL mengandung parameter artikel tertentu ketika web direfresh
+        function checkDeepLink() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const targetArticle = urlParams.get('article');
+            if(targetArticle) {
+                setTimeout(() => openArticleModal(targetArticle), 400); // delay untuk membiarkan UI selesai load
+            }
+        }
+
         window.shareArticle = function(platform) {
             const title = document.getElementById('article-modal-title').innerText;
-            const url = window.location.href.split('#')[0] + "#artikel"; 
+            // Gunakan currentArticleId untuk membuat Direct Link ke Artikel ini
+            const url = window.location.href.split('?')[0] + "?article=" + window.currentArticleId; 
 
             if (platform === 'whatsapp') {
                 const text = `Baca artikel ini: *${title}*\n${url}`;
@@ -1477,10 +1580,8 @@
         onAuthStateChanged(auth, async (user) => {
             fbUser = user;
             if (user) {
-                // Begitu user berhasil login background, kita fetch artikel asli dari database
                 fetchArticlesFromDB();
             } else {
-                // Jika belum auth, render default
                 window.renderPublicArticles(window.activeArticlesData);
             }
         });
@@ -1498,20 +1599,17 @@
                         dbArticles.push({ id: doc.id, ...doc.data() });
                     });
                     
-                    // Sort dari yang terbaru
                     dbArticles.sort((a, b) => b.createdAt - a.createdAt);
                     window.activeArticlesData = dbArticles;
                 } else {
-                    // Jika DB kosong, pakai default
                     window.activeArticlesData = [...defaultArticles];
                 }
                 
-                // Panggil render di HTML
                 window.renderPublicArticles(window.activeArticlesData);
 
             } catch(e) {
                 console.error("Gagal Fetch Artikel", e);
-                window.renderPublicArticles(window.activeArticlesData); // Fallback
+                window.renderPublicArticles(window.activeArticlesData);
             }
         }
 
@@ -1642,7 +1740,7 @@
         }
 
         // ============================================
-        // CMS ARTIKEL LOGIC (SAVE, RENDER ADMIN, DELETE)
+        // CMS ARTIKEL LOGIC (SAVE WITH QUILL EDITOR)
         // ============================================
 
         window.showAddArticleForm = function() {
@@ -1665,7 +1763,6 @@
             }
 
             window.activeArticlesData.forEach(art => {
-                // Mencegah hapus artikel default (opsional, tapi lebih baik karena tidak ada id di firebase)
                 const isDefault = art.id.toString().includes('default');
                 
                 listContainer.innerHTML += `
@@ -1690,10 +1787,13 @@
             const category = document.getElementById('art-category').value.trim();
             const image = document.getElementById('art-image').value.trim() || 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=800&q=80';
             const excerpt = document.getElementById('art-excerpt').value.trim();
-            const content = document.getElementById('art-content').value.trim();
+            
+            // Ambil konten HTML murni dari Quill Editor
+            const content = quillEditor.root.innerHTML.trim();
 
-            if(!title || !content) {
-                alert('Judul dan Konten wajib diisi secara lengkap dalam format HTML.');
+            // Minimal pengecekan Quill Kosong ('<p><br></p>' adalah default dari Quill)
+            if(!title || content === '<p><br></p>' || content === '') {
+                alert('Judul dan Konten Artikel wajib diisi secara lengkap.');
                 return;
             }
             if(!fbUser) return;
@@ -1712,12 +1812,13 @@
 
                 await addDoc(dbPath, newArt);
                 
-                // Clear Form
+                // Clear Form dan Editor
                 document.getElementById('art-title').value = '';
                 document.getElementById('art-category').value = '';
                 document.getElementById('art-image').value = '';
+                document.getElementById('art-image-preview').classList.add('hidden');
                 document.getElementById('art-excerpt').value = '';
-                document.getElementById('art-content').value = '';
+                quillEditor.setContents([]); // Reset isi Quill
 
                 await fetchArticlesFromDB(); // Sync ulang
                 hideAddArticleForm();
@@ -1733,7 +1834,7 @@
 
         window.deleteArticle = async function(docId) {
             if(!fbUser) return;
-            // Gunakan custom modal custom konfirmasi agar tidak menggunakan alert bawaan browser
+            // Custom modal konfirmasi
             const confirmDelete = confirm("Apakah Anda yakin ingin menghapus artikel ini?");
             if(!confirmDelete) return;
 
