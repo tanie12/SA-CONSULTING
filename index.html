@@ -4,7 +4,7 @@
     <meta name="google-site-verification" content="lV3L7elJc91KEEXIg2QyTDat3zhyz6pWU0vRfdLgmMQ" />
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="version" content="1.13-with-gallery-and-quill-fix">
+    <meta name="version" content="1.14-full-data-firebase-restored">
     
     <!-- PRIMARY SEO META TAGS -->
     <title>S.A. Consulting | Jasa Pengurusan Legalitas Usaha, Izin & KITAS</title>
@@ -65,7 +65,6 @@
     }
     </script>
     
-    <!-- Favicon -->
     <link rel="icon" type="image/png" href="./logo.png">
 
     <!-- Tailwind CSS -->
@@ -74,7 +73,6 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
     <!-- Quill.js Rich Text Editor CSS & JS -->
     <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
     <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
@@ -108,8 +106,8 @@
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-        /* Article Prose Styling (Fixed Line Spacing & Added Alignment) */
-        .prose-custom p { margin-bottom: 0.8em; line-height: 1.7; } /* Dikurangi margin agar enter tidak terlalu jauh */
+        /* Article Prose Styling (Fixed Line Spacing & Alignment) */
+        .prose-custom p { margin-bottom: 0.8em; line-height: 1.6; } 
         .prose-custom ul { list-style-type: disc; padding-left: 1.5em; margin-bottom: 1em; }
         .prose-custom ol { list-style-type: decimal; padding-left: 1.5em; margin-bottom: 1em; }
         .prose-custom strong { color: #1e1b4b; font-weight: 700; }
@@ -117,7 +115,6 @@
         .prose-custom img { border-radius: 0.75rem; margin: 1.2em 0; max-width: 100%; height: auto; display: block; }
         .prose-custom a { color: #ea580c; text-decoration: underline; }
         
-        /* Mendukung class alignment dari Quill.js saat render di frontend */
         .prose-custom .ql-align-center { text-align: center; }
         .prose-custom .ql-align-right { text-align: right; }
         .prose-custom .ql-align-justify { text-align: justify; }
@@ -125,7 +122,7 @@
         /* Quill Custom Style for Admin (Fixed Editor Spacing) */
         .ql-toolbar.ql-snow { border-radius: 0.75rem 0.75rem 0 0; border-color: #e2e8f0; background: #f8fafc; font-family: 'Inter', sans-serif; }
         .ql-container.ql-snow { border-radius: 0 0 0.75rem 0.75rem; border-color: #e2e8f0; background: #f8fafc; font-family: 'Inter', sans-serif; font-size: 15px; min-height: 250px; }
-        .ql-editor p { margin-bottom: 0.5em; line-height: 1.6; } /* Spasi rapi saat mengetik */
+        .ql-editor p { margin-bottom: 0.5em; line-height: 1.6; } 
         
         /* Gallery Hover Effects */
         .gallery-item { position: relative; overflow: hidden; border-radius: 1rem; cursor: pointer; }
@@ -251,7 +248,7 @@
                         <!-- List artikel -->
                     </div>
 
-                    <!-- Form Tambah Artikel -->
+                    <!-- Form Tambah Artikel (With Image Upload Feature for Firebase) -->
                     <div id="admin-article-form" class="hidden bg-white border border-slate-200 rounded-2xl p-6 shadow-lg">
                         <h4 class="text-lg font-bold text-slate-800 mb-4 border-b pb-3 border-slate-100 flex items-center justify-between">
                             Form Artikel Baru
@@ -268,11 +265,15 @@
                                     <input type="text" id="art-category" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Contoh: Regulasi / Info">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-slate-700 mb-1">Gambar Utama (URL dari GitHub/Hosting)</label>
+                                    <label class="block text-sm font-bold text-slate-700 mb-1">Gambar Utama (Pilih File atau Paste URL)</label>
                                     <div class="flex gap-2">
-                                        <input type="text" id="art-image" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="https://raw.githubusercontent.com/.../foto.jpg">
+                                        <input type="text" id="art-image" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="https://link.com/foto.jpg atau upload">
+                                        <input type="file" id="art-image-file" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                                        <button type="button" onclick="document.getElementById('art-image-file').click()" class="bg-indigo-100 text-indigo-700 px-4 py-2 rounded-xl font-bold hover:bg-indigo-200 transition-colors whitespace-nowrap flex items-center gap-1">
+                                            <i data-lucide="upload" class="w-4 h-4"></i> Upload
+                                        </button>
                                     </div>
-                                    <p class="text-[10px] text-slate-500 mt-1">*Masukkan link URL langsung (akhiran .jpg/.png).</p>
+                                    <img id="art-image-preview" class="mt-2 h-20 w-32 object-cover rounded-lg hidden shadow-sm border border-slate-200">
                                 </div>
                             </div>
                             <div>
@@ -576,6 +577,7 @@
     <!-- FAQ SECTION -->
     <section id="faq" class="py-24 bg-slate-50 relative overflow-hidden border-b border-slate-200/50">
         <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-600/5 rounded-full blur-[100px] pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-orange-500/5 rounded-full blur-[80px] pointer-events-none"></div>
         
         <div class="max-w-[1000px] w-full mx-auto px-4 sm:px-6 lg:px-12 relative z-10">
             <div class="text-center mb-16 reveal">
@@ -583,6 +585,7 @@
                     <i data-lucide="help-circle" class="w-5 h-5"></i> Pertanyaan Umum
                 </span>
                 <h2 class="text-3xl md:text-5xl font-extrabold text-indigo-950 tracking-tight">FAQ Layanan Kami</h2>
+                <p class="text-slate-500 mt-4 max-w-2xl mx-auto">Temukan jawaban cepat mengenai prosedur, biaya, dan estimasi waktu dari layanan konsultan legalitas kami.</p>
             </div>
             
             <div class="space-y-4 reveal" style="transition-delay: 0.2s;">
@@ -691,6 +694,11 @@
                                 <span class="text-lg font-semibold tracking-wide">0877 1705 2018</span>
                             </a>
                         </li>
+                        <li>
+                            <a href="tel:081932484286" class="flex items-center gap-3 text-slate-400 hover:text-white transition-colors group">
+                                <span class="text-lg font-semibold tracking-wide">0819 3248 4286</span>
+                            </a>
+                        </li>
                     </ul>
                     <a href="https://wa.me/6287717052018" target="_blank" class="w-full py-3.5 bg-green-500 hover:bg-green-600 text-white rounded-xl font-bold flex items-center justify-center gap-2 transition-all transform hover:-translate-y-1 shadow-[0_0_15px_rgba(34,197,94,0.3)]">
                         <i data-lucide="message-circle" class="w-5 h-5"></i> Chat WhatsApp
@@ -702,6 +710,14 @@
                 <p class="text-slate-500 text-sm font-medium">
                     &copy; 2026 PT. Sinergi Anugrah Nusantara. All rights reserved.
                 </p>
+                <div class="flex gap-4">
+                    <a href="#" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:bg-orange-500 hover:text-white transition-colors">
+                        <i data-lucide="instagram" class="w-4 h-4"></i>
+                    </a>
+                    <a href="#" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:bg-orange-500 hover:text-white transition-colors">
+                        <i data-lucide="facebook" class="w-4 h-4"></i>
+                    </a>
+                </div>
             </div>
         </div>
     </footer>
@@ -813,7 +829,7 @@
 
     <!-- MAIN JAVASCRIPT STATIC DATA -->
     <script>
-        // DATA KATALOG LAYANAN (DIPERSINGKAT UNTUK EFISIENSI KODE)
+        // DATA KATALOG LAYANAN (KEMBALI KE VERSI FULL 100%)
         const serviceCategories = [
             {
                 id: 'paket_layanan', title: 'Paket Layanan Terpadu', icon: 'package-open',
@@ -1038,22 +1054,23 @@
         const clientsData = [
             "PT. Horn Ming Indonesia (Puma)", "Crystal Jade", "Sudirman Plaza", "Kemenkes RI",
             "PPM", "Ibis Styles Hotels", "Cosmax", "Bukit Pelangi Golf", 
-            "Central Mega Kencana", "Hanson International", "Shangri-La Hotel", "Diamond Group"
+            "Central Mega Kencana", "Hanson International", "Shangri-La Hotel", "Diamond Group",
+            "Pratama Abadi Industri", "Amaris Hotel", "Logam Jaya Abadi", "Cipta Karya Waterindo"
         ];
 
-        // DATA GALERI (FOTO-FOTO DUMMY BISA DIGANTI URL GITHUB NANTI)
+        // DATA GALERI MENGGUNAKAN FILE LOKAL
         const galleryData = [
-            { src: "./IMG_0045.JPG", title: "Meeting Korporat", desc: "Diskusi pembaruan izin OSS perusahaan asing." },
-            { src: "./IMG_0053.JPG", title: "Kunjungan Dinas", desc: "Pengurusan izin bangunan PBG ke dinas terkait." },
-            { src: "./IMG_0094.JPG", title: "Konsultasi Legal", desc: "Pemaparan legal opinion untuk ekspansi lahan klien." },
-            { src: "./IMG_0099.JPG", title: "Pengecekan BPN", desc: "Tim operasional di lapangan mengecek patok batas." },
-            { src: "./IMG_0121.JPG", title: "Serah Terima Berkas", desc: "Penyerahan SKT dan NIB kepada pimpinan perusahaan." },
-            { src: "./IMG_0146.JPG", title: "Penandatanganan Akta", desc: "Proses tanda tangan akta pendirian di hadapan Notaris." },
-            { src: "./IMG_0149.JPG", title: "Audit Lingkungan", desc: "Inspeksi fasilitas pengelolaan air limbah (IPAL)." },
-            { src: "./IMG_0157.JPG", title: "Presentasi Klien", desc: "Edukasi regulasi HAKI kepada pengusaha startup." }
+            { src: "./IMG_0045.JPG", title: "Meeting Korporat", desc: "Kegiatan Coaching Clinic 24 April" },
+            { src: "./IMG_0053.JPG", title: "Kunjungan Dinas", desc: "Kegiatan Coaching Clinic 24 April" },
+            { src: "./IMG_0094.JPG", title: "Konsultasi Legal", desc: "Kegiatan Coaching Clinic 24 April" },
+            { src: "./IMG_0099.JPG", title: "Pengecekan BPN", desc: "Kegiatan Coaching Clinic 24 April" },
+            { src: "./IMG_0121.JPG", title: "Serah Terima Berkas", desc: "Kegiatan Coaching Clinic 24 April" },
+            { src: "./IMG_0146.JPG", title: "Penandatanganan Akta", desc: "Kegiatan Coaching Clinic 24 April" },
+            { src: "./IMG_0149.JPG", title: "Audit Lingkungan", desc: "Kegiatan Coaching Clinic 24 April" },
+            { src: "./IMG_0157.JPG", title: "Presentasi Klien", desc: "Kegiatan Coaching Clinic 24 April" }
         ];
 
-        // Artikel Default
+        // Artikel Default jika Firebase masih kosong / loading
         const defaultArticles = [
             {
                 id: "default-1",
@@ -1068,8 +1085,28 @@
                     <ul>
                         <li>Segera masuk ke akun OSS Anda dan periksa notifikasi pembaruan KBLI.</li>
                         <li>Bagi perusahaan di bidang konstruksi dan pariwisata, terdapat kewajiban pemenuhan Sertifikat Standar (SS) terbaru.</li>
+                        <li>Pastikan Laporan Kegiatan Penanaman Modal (LKPM) Anda tidak ada yang tertunggak.</li>
                     </ul>
-                    <p class="ql-align-center"><em>"Kepatuhan legalitas adalah kunci umur panjang sebuah bisnis."</em></p>
+                    <p>Tim S.A. Consulting siap membantu Anda melakukan migrasi maupun <em>update</em> NIB agar operasional bisnis tidak terganggu.</p>
+                `
+            },
+            {
+                id: "default-2",
+                title: "Keuntungan Mendirikan PT Perorangan untuk UMKM",
+                category: "Legalitas Usaha",
+                date: "10 Mei 2026",
+                image: "https://images.unsplash.com/photo-1664575602276-acd073f104c1?auto=format&fit=crop&w=800&q=80",
+                excerpt: "Kini UMKM bisa memiliki badan hukum mandiri tanpa perlu partner kerja. Simak syarat dan biayanya yang sangat terjangkau.",
+                content: `
+                    <p class="ql-align-justify">PT Perorangan adalah entitas legalitas badan usaha yang diperkenalkan melalui UU Cipta Kerja. Entitas ini didesain khusus agar UMK (Usaha Mikro & Kecil) bisa membuat perseroan terbatas (PT) dengan 1 orang direktur yang sekaligus berperan sebagai satu-satunya pemegang saham.</p>
+                    <p><strong>Keunggulan utama PT Perorangan:</strong></p>
+                    <ul>
+                        <li>Pemisahan kekayaan pribadi dengan kekayaan perusahaan (aset lebih aman).</li>
+                        <li>Tidak memerlukan Akta Notaris dalam pembuatannya (hanya Pernyataan Pendirian).</li>
+                        <li>Kemudahan mengakses pinjaman bank / KUR untuk modal usaha.</li>
+                        <li>Biaya pengurusan sangat terjangkau, cocok untuk pemula.</li>
+                    </ul>
+                    <p class="ql-align-justify">Jika nantinya usaha Anda semakin besar, PT Perorangan ini bisa diubah/di-upgrade menjadi PT biasa (PT Persekutuan Modal).</p>
                 `
             }
         ];
@@ -1087,7 +1124,7 @@
                     toolbar: [
                         [{ 'header': [2, 3, false] }],
                         ['bold', 'italic', 'underline', 'strike'],
-                        [{ 'align': [] }], // Fitur Text Align ditambahkan di sini
+                        [{ 'align': [] }], // Fitur Text Align
                         [{ 'list': 'ordered'}, { 'list': 'bullet' }],
                         ['link', 'image'],
                         ['clean']
@@ -1150,13 +1187,13 @@
             let html = '';
             
             galleryData.forEach((img, index) => {
-                // Membuat variasi span grid agar terlihat seperti masonry
                 let spanClass = "";
                 if(index === 0 || index === 5) spanClass = "col-span-2 row-span-2";
                 
                 html += `
                 <div class="gallery-item ${spanClass}" onclick="openGalleryLightbox(${index})">
-                    <img src="${img.src}" alt="${img.title}" loading="lazy">
+                    <!-- Gunakan onerror fallback ke placeholder gambar jika gambar JPG lokal tidak ditemukan di folder -->
+                    <img src="${img.src}" alt="${img.title}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1556761175-5973dc0f32b7?auto=format&fit=crop&w=600&q=80'">
                     <div class="gallery-overlay text-white text-center p-4 flex-col">
                         <div class="w-10 h-10 rounded-full bg-orange-500 flex items-center justify-center mb-2 transform scale-50 group-hover:scale-100 transition-transform">
                             <i data-lucide="zoom-in" class="w-5 h-5"></i>
@@ -1170,7 +1207,11 @@
 
         window.openGalleryLightbox = function(index) {
             const data = galleryData[index];
-            document.getElementById('lightbox-img').src = data.src;
+            const imgEl = document.getElementById('lightbox-img');
+            imgEl.src = data.src;
+            // Handle lightbox fallback
+            imgEl.onerror = function() { this.src = 'https://images.unsplash.com/photo-1556761175-5973dc0f32b7?auto=format&fit=crop&w=600&q=80'; };
+            
             document.getElementById('lightbox-title').innerText = data.title;
             document.getElementById('lightbox-desc').innerText = data.desc;
             
@@ -1276,6 +1317,7 @@
             loading.classList.add('hidden');
             articlesGrid.classList.remove('hidden');
             lucide.createIcons();
+            checkDeepLink();
         };
 
         const articleModal = document.getElementById('article-modal');
@@ -1312,6 +1354,14 @@
             setTimeout(() => { articleModal.classList.add('hidden'); document.body.style.overflow = 'auto'; }, 300);
         };
 
+        function checkDeepLink() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const targetArticle = urlParams.get('article');
+            if(targetArticle) {
+                setTimeout(() => openArticleModal(targetArticle), 400); 
+            }
+        }
+
         window.shareArticle = function(platform) {
             const title = document.getElementById('article-modal-title').innerText;
             const url = window.location.href.split('?')[0] + "?article=" + window.currentArticleId; 
@@ -1330,43 +1380,219 @@
         window.toggleFaq = function(el) {
             const content = el.nextElementSibling;
             const icon = el.querySelector('i');
+            const parent = el.parentElement;
+            
             if (content.classList.contains('hidden')) {
                 content.classList.remove('hidden');
                 if (icon) icon.style.transform = 'rotate(180deg)';
                 el.classList.add('text-orange-600');
+                parent.classList.add('border-orange-200', 'shadow-md');
             } else {
                 content.classList.add('hidden');
                 if (icon) icon.style.transform = 'rotate(0deg)';
                 el.classList.remove('text-orange-600');
+                parent.classList.remove('border-orange-200', 'shadow-md');
             }
         };
 
-        // CMS ADMIN LOGIC
+        // CMS ADMIN LOGIC & FIREBASE INTEGRATION
+    </script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+        const isCanvas = typeof __firebase_config !== 'undefined';
+        const firebaseConfig = isCanvas ? JSON.parse(__firebase_config) : {
+            apiKey: "AIzaSyBeOxlbVw9oj7hNrhCZa-ZQ9C7llLS1bno", authDomain: "bm-400-english.firebaseapp.com", projectId: "bm-400-english",
+            storageBucket: "bm-400-english.firebasestorage.app", messagingSenderId: "133133083910", appId: "1:133133083910:web:9a238ce4cb240306e6aa87"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        let fbUser = null;
+
+        const initAuth = async () => {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Firebase Auth Error:", error);
+            }
+        };
+        
+        const authPromise = initAuth();
+
+        onAuthStateChanged(auth, async (user) => {
+            fbUser = user;
+            if (user) {
+                fetchArticlesFromDB();
+            } else {
+                window.renderPublicArticles(window.activeArticlesData);
+            }
+        });
+
+        // 1. FUNGSI FETCH ARTIKEL DARI FIREBASE
+        async function fetchArticlesFromDB() {
+            if (!fbUser) return;
+            try {
+                const dbPath = collection(db, 'artifacts', appId, 'public', 'data', 'articles');
+                const snapshot = await getDocs(dbPath);
+                
+                if (!snapshot.empty) {
+                    let dbArticles = [];
+                    snapshot.forEach(doc => {
+                        dbArticles.push({ id: doc.id, ...doc.data() });
+                    });
+                    
+                    dbArticles.sort((a, b) => b.createdAt - a.createdAt);
+                    window.activeArticlesData = dbArticles;
+                } else {
+                    window.activeArticlesData = [...window.defaultArticles || []];
+                }
+                
+                window.renderPublicArticles(window.activeArticlesData);
+
+            } catch(e) {
+                console.error("Gagal Fetch Artikel", e);
+                window.renderPublicArticles(window.activeArticlesData);
+            }
+        }
+
+        // 2. LOG CHATBOT
+        window.logChatMessage = async function(userName, message, sender) {
+            await authPromise;
+            if (!fbUser) return;
+            try {
+                const dbPath = collection(db, 'artifacts', appId, 'public', 'data', 'chat_logs'); 
+                await addDoc(dbPath, {
+                    userId: fbUser.uid, userName: userName || "Guest", message: message, sender: sender, 
+                    timestamp: serverTimestamp(), dateInfo: new Date().toLocaleString('id-ID')
+                });
+            } catch (e) {}
+        };
+
+        // UI ADMIN
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('admin') === 'sac') {
             document.getElementById('admin-btn').classList.remove('hidden');
         }
 
         window.switchAdminTab = function(tabName) {
+            const tabLeads = document.getElementById('tab-content-leads');
+            const tabArticles = document.getElementById('tab-content-articles');
+            const btnLeads = document.getElementById('tab-btn-leads');
+            const btnArticles = document.getElementById('tab-btn-articles');
+
             if(tabName === 'leads') {
-                document.getElementById('tab-content-leads').classList.remove('hidden');
-                document.getElementById('tab-content-articles').classList.add('hidden');
+                tabLeads.classList.remove('hidden');
+                tabArticles.classList.add('hidden');
+                btnLeads.className = "whitespace-nowrap px-6 py-4 text-sm font-bold text-indigo-700 border-b-2 border-indigo-600 transition-colors flex items-center gap-2";
+                btnArticles.className = "whitespace-nowrap px-6 py-4 text-sm font-bold text-slate-500 border-b-2 border-transparent hover:text-indigo-600 transition-colors flex items-center gap-2";
             } else {
-                document.getElementById('tab-content-leads').classList.add('hidden');
-                document.getElementById('tab-content-articles').classList.remove('hidden');
-                renderAdminArticlesList();
+                tabLeads.classList.add('hidden');
+                tabArticles.classList.remove('hidden');
+                btnArticles.className = "whitespace-nowrap px-6 py-4 text-sm font-bold text-indigo-700 border-b-2 border-indigo-600 transition-colors flex items-center gap-2";
+                btnLeads.className = "whitespace-nowrap px-6 py-4 text-sm font-bold text-slate-500 border-b-2 border-transparent hover:text-indigo-600 transition-colors flex items-center gap-2";
+                window.renderAdminArticlesList();
             }
         };
 
-        window.openAdmin = function() {
-            document.getElementById('admin-modal').classList.remove('hidden');
-            setTimeout(() => { document.getElementById('admin-modal').classList.remove('opacity-0'); }, 10);
+        window.openAdmin = async function() {
+            const adminModal = document.getElementById('admin-modal');
+            adminModal.classList.remove('hidden');
+            setTimeout(() => {
+                adminModal.classList.remove('opacity-0');
+                adminModal.children[1].classList.remove('scale-95');
+            }, 10);
+
+            document.getElementById('admin-loading').classList.remove('hidden');
+            document.getElementById('admin-table-body').innerHTML = '';
+
+            await authPromise;
+            if (!fbUser) {
+                document.getElementById('admin-loading').classList.add('hidden');
+                document.getElementById('admin-table-body').innerHTML = '<tr><td colspan="4" class="text-center py-8 text-red-500">Akses ditolak (Otentikasi gagal)</td></tr>';
+                return;
+            }
+
+            // Load Leads
+            try {
+                const dbPath = collection(db, 'artifacts', appId, 'public', 'data', 'chat_logs'); 
+                const querySnapshot = await getDocs(dbPath);
+                const logs = [];
+                querySnapshot.forEach((doc) => logs.push(doc.data()));
+                
+                logs.sort((a, b) => {
+                    const timeA = a.timestamp ? a.timestamp.toMillis() : 0;
+                    const timeB = b.timestamp ? b.timestamp.toMillis() : 0;
+                    return timeB - timeA;
+                });
+
+                const dailySessions = {};
+                logs.forEach(log => {
+                    let dayDate = "-";
+                    if (log.dateInfo) dayDate = log.dateInfo.split(',')[0].split(' ')[0]; 
+                    const uid = log.userId || log.userName;
+                    const sessionKey = `${dayDate}_${uid}`;
+
+                    if(!dailySessions[sessionKey]) {
+                        dailySessions[sessionKey] = { name: log.userName || "Guest", date: dayDate, fullDate: log.dateInfo, count: 0, history: [] };
+                    }
+                    if(log.sender === 'user') dailySessions[sessionKey].count++;
+                    if(log.sender === 'user' || log.sender === 'bot') dailySessions[sessionKey].history.push(log);
+                });
+
+                let tableHTML = '';
+                Object.values(dailySessions).forEach((session, idx) => {
+                    const chatHistoryStr = session.history.reverse().map(h => 
+                        `<div class="mb-3"><span class="font-extrabold text-[11px] uppercase tracking-wider text-${h.sender==='user'?'orange':'indigo'}-600 bg-${h.sender==='user'?'orange':'indigo'}-50 px-2 py-0.5 rounded-md">${h.sender === 'user' ? session.name : 'AI Bot'}:</span> <span class="text-sm block mt-1">${h.message}</span></div>`
+                    ).join('');
+
+                    tableHTML += `
+                        <tr class="hover:bg-slate-50 transition-colors group">
+                            <td class="px-6 py-4 whitespace-nowrap text-slate-500 text-xs font-semibold">${session.fullDate || session.date}</td>
+                            <td class="px-6 py-4 whitespace-nowrap font-bold text-slate-800 text-base flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-xs uppercase shrink-0">${session.name.substring(0,2)}</div> 
+                                <span class="truncate max-w-[150px] inline-block">${session.name}</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-center"><span class="bg-indigo-100 text-indigo-700 font-bold px-3 py-1.5 rounded-full text-xs">${session.count} Pertanyaan</span></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-center">
+                                <button onclick="document.getElementById('history-${idx}').classList.toggle('hidden')" class="text-xs bg-white border-2 border-slate-200 hover:border-orange-500 hover:text-orange-600 px-4 py-2 rounded-xl font-bold transition-all shadow-sm">Buka Chat</button>
+                            </td>
+                        </tr>
+                        <tr id="history-${idx}" class="hidden bg-slate-50 border-b border-slate-200 shadow-inner">
+                            <td colspan="4" class="px-6 py-5">
+                                <div class="bg-white border border-slate-200 p-5 rounded-2xl max-h-64 overflow-y-auto custom-scrollbar text-slate-600">${chatHistoryStr}</div>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                document.getElementById('admin-loading').classList.add('hidden');
+                document.getElementById('admin-table-body').innerHTML = tableHTML || '<tr><td colspan="4" class="text-center py-10 text-slate-400 font-medium">Belum ada data leads klien yang masuk.</td></tr>';
+            } catch (e) {
+                document.getElementById('admin-loading').classList.add('hidden');
+                document.getElementById('admin-table-body').innerHTML = `<tr><td colspan="4" class="text-center py-10 text-red-500 font-bold">Error: ${e.message}</td></tr>`;
+            }
         }
 
         window.closeAdmin = function() {
-            document.getElementById('admin-modal').classList.add('opacity-0');
-            setTimeout(() => { document.getElementById('admin-modal').classList.add('hidden'); }, 300);
+            const adminModal = document.getElementById('admin-modal');
+            adminModal.classList.add('opacity-0');
+            adminModal.children[1].classList.add('scale-95');
+            setTimeout(() => { adminModal.classList.add('hidden'); }, 300);
         }
+
+        // ============================================
+        // CMS ARTIKEL LOGIC (SAVE TO FIREBASE)
+        // ============================================
 
         window.showAddArticleForm = function() {
             document.getElementById('admin-articles-list').classList.add('hidden');
@@ -1381,7 +1607,15 @@
         window.renderAdminArticlesList = function() {
             const listContainer = document.getElementById('admin-articles-list');
             listContainer.innerHTML = '';
+            
+            if(window.activeArticlesData.length === 0) {
+                listContainer.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400 text-sm">Belum ada artikel. Klik tombol Tulis Artikel.</div>`;
+                return;
+            }
+
             window.activeArticlesData.forEach(art => {
+                const isDefault = art.id.toString().includes('default');
+                
                 listContainer.innerHTML += `
                     <div class="bg-white border border-slate-200 rounded-2xl p-4 flex gap-4 items-center">
                         <div class="w-16 h-16 rounded-xl bg-slate-100 overflow-hidden shrink-0 bg-cover bg-center" style="background-image: url('${art.image}')"></div>
@@ -1389,35 +1623,272 @@
                             <h5 class="font-bold text-sm text-slate-800 truncate">${art.title}</h5>
                             <p class="text-[11px] text-slate-400 mt-1">${art.date} • ${art.category}</p>
                         </div>
+                        ${isDefault ? `<span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-bold">Template</span>` : 
+                        `<button onclick="deleteArticle('${art.id}')" class="w-8 h-8 rounded-full bg-red-50 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition-colors shrink-0" title="Hapus Artikel">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>`}
                     </div>
                 `;
             });
+            lucide.createIcons();
         };
 
-        window.saveNewArticle = async function() {
-            const title = document.getElementById('art-title').value;
-            const category = document.getElementById('art-category').value;
-            const image = document.getElementById('art-image').value;
-            const excerpt = document.getElementById('art-excerpt').value;
-            const content = quillEditor.root.innerHTML;
-            
-            if(!title) { alert('Judul wajib diisi'); return; }
-            
-            // Simulasi save ke memori (karena ini file preview murni tanpa koneksi Firebase agar tidak error di local)
-            const newArt = {
-                id: 'local-' + Date.now(), title, category, image: image || 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=800&q=80', excerpt, content, date: new Date().toLocaleDateString('id-ID')
+        // FUNGSI UPLOAD GAMBAR ARTIKEL -> BASE64
+        window.handleImageUpload = function(event) {
+            const file = event.target.files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Kompresi sederhana menggunakan Canvas agar ukuran base64 aman di Firebase
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 800; 
+                    let width = img.width;
+                    let height = img.height;
+                    
+                    if (width > MAX_WIDTH) {
+                        height *= MAX_WIDTH / width;
+                        width = MAX_WIDTH;
+                    }
+                    
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.6); // Kualitas kompresi 60%
+                    document.getElementById('art-image').value = dataUrl;
+                    document.getElementById('art-image-preview').src = dataUrl;
+                    document.getElementById('art-image-preview').classList.remove('hidden');
+                };
+                img.src = e.target.result;
             };
-            
-            window.activeArticlesData.unshift(newArt);
-            window.renderPublicArticles(window.activeArticlesData);
-            
-            document.getElementById('art-title').value = '';
-            quillEditor.setContents([]);
-            hideAddArticleForm();
-            renderAdminArticlesList();
-            alert('Artikel berhasil dipublikasikan! (Simulasi Local)');
+            reader.readAsDataURL(file);
         };
 
+        // FUNGSI SAVE ARTIKEL LANGSUNG KE FIREBASE
+        window.saveNewArticle = async function() {
+            const title = document.getElementById('art-title').value.trim();
+            const category = document.getElementById('art-category').value.trim();
+            const image = document.getElementById('art-image').value.trim() || 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=800&q=80';
+            const excerpt = document.getElementById('art-excerpt').value.trim();
+            
+            // Ambil konten HTML murni dari Editor Quill
+            const content = window.quillEditor ? window.quillEditor.root.innerHTML.trim() : '';
+
+            // Minimal pengecekan Quill Kosong ('<p><br></p>' adalah default dari Quill)
+            if(!title || content === '<p><br></p>' || content === '') {
+                alert('Judul dan Konten Artikel wajib diisi secara lengkap.');
+                return;
+            }
+            
+            if(!fbUser) {
+                alert('Sistem belum terhubung ke database. Harap tunggu sesaat.');
+                return;
+            }
+
+            document.getElementById('admin-loading').classList.remove('hidden');
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+            try {
+                // Proses penyimpanan ke Firebase Firestore
+                const dbPath = collection(db, 'artifacts', appId, 'public', 'data', 'articles');
+                const newArt = {
+                    title: title, category: category, image: image, excerpt: excerpt, content: content,
+                    date: dateStr, createdAt: Date.now()
+                };
+
+                await addDoc(dbPath, newArt);
+                
+                // Clear Form dan Editor setelah simpan
+                document.getElementById('art-title').value = '';
+                document.getElementById('art-category').value = '';
+                document.getElementById('art-image').value = '';
+                document.getElementById('art-image-preview').classList.add('hidden');
+                document.getElementById('art-excerpt').value = '';
+                if(window.quillEditor) window.quillEditor.setContents([]);
+
+                await fetchArticlesFromDB(); // Sync ulang dari DB
+                window.hideAddArticleForm();
+                window.renderAdminArticlesList();
+                alert('Artikel berhasil dipublikasikan!');
+                
+            } catch(e) {
+                console.error("Gagal simpan artikel:", e);
+                alert("Gagal mempublikasikan artikel: " + e.message);
+            } finally {
+                document.getElementById('admin-loading').classList.add('hidden');
+            }
+        };
+
+        window.deleteArticle = async function(docId) {
+            if(!fbUser) return;
+            const confirmDelete = confirm("Apakah Anda yakin ingin menghapus artikel ini?");
+            if(!confirmDelete) return;
+
+            document.getElementById('admin-loading').classList.remove('hidden');
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'articles', docId);
+                await deleteDoc(docRef);
+                
+                await fetchArticlesFromDB(); 
+                window.renderAdminArticlesList();
+            } catch(e) {
+                console.error("Gagal hapus artikel", e);
+            } finally {
+                document.getElementById('admin-loading').classList.add('hidden');
+            }
+        };
+    </script>
+    
+    <!-- CHATBOT BOT ENGINE LOGIC -->
+    <script>
+        const chatbotForm = document.getElementById('chatbot-form');
+        const chatbotInput = document.getElementById('chatbot-input');
+        const chatbotMessages = document.getElementById('chatbot-messages');
+        let isChatbotOpen = false;
+        let isFirstTimeOpen = true;
+        let chatHistory = []; 
+        let chatStep = 'ask_name'; 
+        let currentUserName = 'Guest'; 
+
+        const systemPrompt = `Anda adalah Asisten Virtual (Customer Service) resmi dari S.A. Consulting (PT. Sinergi Anugrah Nusantara). Tugas Anda adalah menjawab pertanyaan klien berdasarkan data perusahaan berikut.
+        [DATA PERUSAHAAN]
+        - Nama: PT. Sinergi Anugrah Nusantara (S.A. Consulting)
+        - Tagline: Mitra Strategis Legalitas Bisnis Anda.
+        - Lokasi Bogor: Jl. Cempaka I no.8 Cileungsi.
+        - Lokasi Jakarta: Sentra Timur Residence S.03.03 G, Jakarta Timur.
+        - Kontak: WA 0877-1705-2018 atau 0819-3248-4286.
+        [KATEGORI LAYANAN KAMI (178 Layanan & 25 Paket)]
+        Paket Layanan Terpadu, Legalitas Usaha, Izin Kesehatan & Kosmetik, Perizinan Pangan & Dapur, Layanan Hukum & Notaris, Pertanahan, Perizinan OSS, Bangunan & Lingkungan, PMA & Izin WNA, HAKI & Sertifikasi.
+        [ATURAN MENJAWAB]
+        1. Jawab dengan ramah, sangat profesional, dan gunakan emoji secukupnya.
+        2. Format teks agar rapi (gunakan bold untuk penekanan nama layanan).
+        3. Selalu arahkan mereka ke WhatsApp (087717052018) di akhir jawaban untuk konsultasi gratis dan mendetail. Gunakan link HTML: <a href="https://wa.me/6287717052018" target="_blank" style="color: #ea580c; font-weight: bold; text-decoration: underline;">Klik Chat WhatsApp</a>
+        4. JANGAN menjawab hal-hal di luar konteks legalitas, perizinan, atau S.A. Consulting. Tolak dengan sopan jika ditanya hal lain.`;
+
+        function toggleChatbot() {
+            const chatbotWindow = document.getElementById('chatbot-window');
+            isChatbotOpen = !isChatbotOpen;
+            if (isChatbotOpen) {
+                chatbotWindow.classList.remove('scale-0', 'opacity-0', 'pointer-events-none');
+                chatbotWindow.classList.add('scale-100', 'opacity-100');
+                if (isFirstTimeOpen) {
+                    setTimeout(() => {
+                        addBotMessage(`Halo! 👋 Saya CS Virtual dari S.A. Consulting. <br><br>Sebelum kita mulai, <b>boleh ketikkan Nama Anda?</b> agar kami bisa melayani lebih baik.`);
+                        isFirstTimeOpen = false;
+                        if(typeof window.logChatMessage === 'function') window.logChatMessage("System", "Chatbot Opened", "system");
+                    }, 400);
+                }
+            } else {
+                chatbotWindow.classList.add('scale-0', 'opacity-0', 'pointer-events-none');
+                chatbotWindow.classList.remove('scale-100', 'opacity-100');
+            }
+        }
+
+        document.getElementById('chatbot-toggle').addEventListener('click', toggleChatbot);
+        document.getElementById('chatbot-close').addEventListener('click', toggleChatbot);
+
+        chatbotForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = chatbotInput.value.trim();
+            if (!text) return;
+            
+            addUserMessage(text);
+            chatbotInput.value = '';
+            
+            if (chatStep === 'ask_name') {
+                currentUserName = text;
+                chatStep = 'chatting';
+                if(typeof window.logChatMessage === 'function') window.logChatMessage(currentUserName, text, "user_name_input");
+                
+                setTimeout(() => {
+                    addBotMessage(`Salam kenal, Kak <b>${currentUserName}</b>! 😊 <br><br>Ada 178 layanan dan 25 paket terpadu yang bisa kami bantu. Ada yang ingin ditanyakan terkait legalitas, perizinan, atau pendirian usaha Anda hari ini?
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <button type="button" onclick="quickReply('Info Harga Paket Pendirian PT')" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold rounded-lg transition-colors border border-indigo-100 shadow-sm">🏢 Paket Pendirian PT</button>
+                            <button type="button" onclick="quickReply('Apakah melayani Izin Klinik & Alkes?')" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold rounded-lg transition-colors border border-rose-100 shadow-sm">🩺 Izin Kesehatan</button>
+                        </div>
+                    `);
+                    if(typeof window.logChatMessage === 'function') window.logChatMessage(currentUserName, "Welcome & Quick Replies Shown", "bot");
+                }, 600);
+                return;
+            }
+
+            if(typeof window.logChatMessage === 'function') window.logChatMessage(currentUserName, text, "user");
+            await processAIResponse(text);
+        });
+
+        window.quickReply = function(text) {
+            chatbotInput.value = text;
+            chatbotForm.dispatchEvent(new Event('submit'));
+        };
+
+        function addUserMessage(text) {
+            chatbotMessages.innerHTML += `<div class="ml-auto w-fit max-w-[85%] bg-orange-500 text-white px-4 py-3 rounded-2xl rounded-br-sm text-[13px] leading-relaxed shadow-sm break-words animate-in fade-in zoom-in slide-in-from-bottom-2 duration-300 mb-4">${text}</div>`;
+            scrollToBottom();
+        }
+
+        function addBotMessage(text) {
+            chatbotMessages.innerHTML += `<div class="mr-auto w-fit max-w-[90%] bg-white border border-slate-200 text-slate-700 px-4 py-3 rounded-2xl rounded-bl-sm text-[13px] leading-relaxed shadow-[0_4px_15px_rgba(0,0,0,0.03)] break-words animate-in fade-in zoom-in slide-in-from-bottom-2 duration-300 mb-4">${text}</div>`;
+            scrollToBottom();
+            lucide.createIcons();
+        }
+
+        function scrollToBottom() { chatbotMessages.scrollTop = chatbotMessages.scrollHeight; }
+
+        async function fetchWithRetry(payload) {
+            const apiKey = ""; // Disembunyikan di Canvas, Anda bebas menambahkan jika perlu
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const delays = [1000, 2000, 4000, 8000, 16000]; 
+            for (let i = 0; i < delays.length; i++) {
+                try {
+                    const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                    if (!response.ok) {
+                        if (i === delays.length - 1) throw new Error(`Gemini Error ${response.status}`);
+                        await new Promise(resolve => setTimeout(resolve, delays[i]));
+                        continue;
+                    }
+                    return await response.json();
+                } catch (error) {
+                    if (i === delays.length - 1) throw error;
+                    await new Promise(resolve => setTimeout(resolve, delays[i]));
+                }
+            }
+        }
+
+        function formatMarkdown(text) { return text.replace(/\*\*(.*?)\*\*/g, '<strong class="text-indigo-950">$1</strong>').replace(/\n/g, '<br>'); }
+
+        async function processAIResponse(userText) {
+            const loadingId = 'loading-' + Date.now();
+            chatbotMessages.innerHTML += `
+                <div id="${loadingId}" class="mr-auto w-fit max-w-[90%] bg-white border border-slate-200 px-5 py-4 rounded-2xl rounded-bl-sm shadow-sm flex gap-1.5 items-center mb-4">
+                    <div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"></div><div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div><div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0.4s"></div>
+                </div>`;
+            scrollToBottom();
+            chatHistory.push({ role: "user", parts: [{ text: userText }] });
+
+            const payload = { contents: chatHistory, systemInstruction: { parts: [{ text: systemPrompt + `\nNama Klien: ${currentUserName}` }] } };
+
+            try {
+                const result = await fetchWithRetry(payload);
+                const botText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                document.getElementById(loadingId)?.remove();
+                if (botText) {
+                    chatHistory.push({ role: "model", parts: [{ text: botText }] });
+                    addBotMessage(formatMarkdown(botText));
+                    if(typeof window.logChatMessage === 'function') window.logChatMessage(currentUserName, botText, "bot"); 
+                } else throw new Error("No response");
+            } catch (error) {
+                document.getElementById(loadingId)?.remove();
+                let errorMsg = `Maaf, CS sedang terkendala sistem. Silakan langsung WA 0877-1705-2018.`;
+                addBotMessage(errorMsg);
+                if(typeof window.logChatMessage === 'function') window.logChatMessage(currentUserName, `Error: ${error.message}`, "bot_error");
+                chatHistory.pop(); 
+            }
+        }
     </script>
 </body>
 </html>
