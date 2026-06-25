@@ -1339,6 +1339,21 @@
             checkDeepLink();
         };
 
+        // FUNGSI UNTUK MENGUBAH META TAG SECARA DINAMIS
+        function updateMetaTags(article) {
+            const defaultTitle = "S.A. Consulting | Jasa Pengurusan Legalitas Usaha, Izin & KITAS";
+            const defaultDesc = "S.A. Consulting adalah konsultan terpercaya untuk pendirian PT, CV, perizinan OSS, HAKI, hingga KITAS.";
+            const defaultImage = "https://sa-consulting-five.vercel.app/logo.png";
+            const baseUrl = "https://sa-consulting-five.vercel.app/";
+
+            document.title = article ? article.title : defaultTitle;
+            document.querySelector('meta[name="description"]').setAttribute("content", article ? article.excerpt : defaultDesc);
+            document.querySelector('meta[property="og:title"]').setAttribute("content", article ? article.title : defaultTitle);
+            document.querySelector('meta[property="og:description"]').setAttribute("content", article ? article.excerpt : defaultDesc);
+            document.querySelector('meta[property="og:image"]').setAttribute("content", article ? article.image : defaultImage);
+            document.querySelector('meta[property="og:url"]').setAttribute("content", article ? `${baseUrl}?article=${article.id}` : baseUrl);
+        }
+
         const articleModal = document.getElementById('article-modal');
         const articleModalBox = document.getElementById('article-modal-box');
         
@@ -1347,6 +1362,7 @@
             if (!article) return;
             window.currentArticleId = id;
             try { window.history.pushState({article: id}, '', '?article=' + id); } catch (e) {}
+            updateMetaTags(article); // Update meta tags saat modal artikel dibuka
 
             document.getElementById('article-modal-title').innerText = article.title;
             document.getElementById('article-modal-category').innerText = article.category || 'Info';
@@ -1368,6 +1384,7 @@
             window.currentArticleId = null;
             try { window.history.pushState({}, '', window.location.href.split('?')[0]); } catch (e) {}
             articleModal.classList.add('opacity-0');
+            updateMetaTags(null); // Kembalikan meta tags ke default saat modal ditutup
             articleModalBox.classList.remove('scale-100');
             articleModalBox.classList.add('scale-95');
             setTimeout(() => { articleModal.classList.add('hidden'); document.body.style.overflow = 'auto'; }, 300);
@@ -1418,7 +1435,7 @@
     </script>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getFirestore, collection, addDoc, serverTimestamp, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, serverTimestamp, getDocs, deleteDoc, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
         const isCanvas = typeof __firebase_config !== 'undefined';
@@ -1620,6 +1637,11 @@
 
         window.hideAddArticleForm = function() {
             document.getElementById('admin-article-form').classList.add('hidden');
+            document.getElementById('admin-article-form').removeAttribute('data-editing-id');
+            document.getElementById('sopForm').reset(); // Ganti dengan ID form yang benar
+            quillEditor.setContents([]);
+            document.querySelector('#admin-article-form h4').innerText = 'Form Artikel Baru';
+            document.querySelector('#admin-article-form button[onclick="saveNewArticle()"] span').innerText = 'Publikasikan Artikel';
             document.getElementById('admin-articles-list').classList.remove('hidden');
         };
 
@@ -1642,6 +1664,9 @@
                             <h5 class="font-bold text-sm text-slate-800 truncate">${art.title}</h5>
                             <p class="text-[11px] text-slate-400 mt-1">${art.date} • ${art.category}</p>
                         </div>
+                        <button onclick="editArticle('${art.id}')" class="w-8 h-8 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center hover:bg-blue-500 hover:text-white transition-colors shrink-0" title="Edit Artikel">
+                            <i data-lucide="edit" class="w-4 h-4"></i>
+                        </button>
                         ${isDefault ? `<span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-bold">Template</span>` : 
                         `<button onclick="deleteArticle('${art.id}')" class="w-8 h-8 rounded-full bg-red-50 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition-colors shrink-0" title="Hapus Artikel">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -1649,6 +1674,33 @@
                     </div>
                 `;
             });
+            lucide.createIcons();
+        };
+
+        // FUNGSI EDIT ARTIKEL
+        window.editArticle = function(id) {
+            const article = window.activeArticlesData.find(a => a.id === id);
+            if (!article) {
+                alert('Artikel tidak ditemukan!');
+                return;
+            }
+
+            showAddArticleForm();
+            document.getElementById('admin-article-form').setAttribute('data-editing-id', id);
+
+            document.getElementById('art-title').value = article.title;
+            document.getElementById('art-category').value = article.category;
+            document.getElementById('art-image').value = article.image;
+            document.getElementById('art-excerpt').value = article.excerpt;
+            quillEditor.root.innerHTML = article.content;
+
+            const preview = document.getElementById('art-image-preview');
+            preview.src = article.image;
+            preview.classList.remove('hidden');
+
+            document.querySelector('#admin-article-form h4').innerText = 'Edit Artikel';
+            const saveButton = document.querySelector('button[onclick="saveNewArticle()"]');
+            saveButton.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i> Simpan Perubahan`;
             lucide.createIcons();
         };
 
@@ -1686,71 +1738,89 @@
             reader.readAsDataURL(file);
         };
 
-        // FUNGSI SAVE ARTIKEL LANGSUNG KE FIREBASE
-        window.saveNewArticle = async function() {
-    const title = document.getElementById('art-title').value.trim();
-    const category = document.getElementById('art-category').value.trim();
-    const image = document.getElementById('art-image').value.trim() || '[https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=800&q=80](https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=800&q=80)';
-    const excerpt = document.getElementById('art-excerpt').value.trim();
-    
-    // --- 1. PERBAIKAN AMBIL KONTEN (Tanpa Variabel Window) ---
-    let content = '';
-    const qlEditor = document.querySelector('#editor-container .ql-editor');
-    
-    if (qlEditor) {
-        content = qlEditor.innerHTML.trim();
-    }
+        // FUNGSI HAPUS ARTIKEL
+        window.deleteArticle = async function(id) {
+            if (!confirm(`Apakah Anda yakin ingin menghapus artikel ini? Tindakan ini tidak dapat dibatalkan.`)) {
+                return;
+            }
+            if (!fbUser) {
+                alert('Otentikasi gagal. Silakan coba lagi.');
+                return;
+            }
 
-    // Pengecekan Quill Kosong ('<p><br></p>' adalah default tag kosong dari Quill)
-    if(!title || content === '<p><br></p>' || content === '') {
-        alert('Judul dan Konten Artikel wajib diisi secara lengkap.');
-        return;
-    }
-    // -----------------------------------------------------------
-    
-    if(!fbUser) {
-        alert('Sistem belum terhubung ke database. Harap tunggu sesaat.');
-        return;
-    }
+            document.getElementById('admin-loading').classList.remove('hidden');
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'articles', id);
+                await deleteDoc(docRef);
 
-    document.getElementById('admin-loading').classList.remove('hidden');
-
-    const now = new Date();
-    const dateStr = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-
-    try {
-        // Proses penyimpanan ke Firebase Firestore
-        const dbPath = collection(db, 'artifacts', appId, 'public', 'data', 'articles');
-        const newArt = {
-            title: title, category: category, image: image, excerpt: excerpt, content: content,
-            date: dateStr, createdAt: Date.now()
+                await fetchArticlesFromDB();
+                window.renderAdminArticlesList();
+                alert('Artikel berhasil dihapus.');
+            } catch (e) {
+                console.error("Gagal hapus artikel:", e);
+                alert("Gagal menghapus artikel: " + e.message);
+            } finally {
+                document.getElementById('admin-loading').classList.add('hidden');
+            }
         };
 
-        await addDoc(dbPath, newArt);
-        
-        // --- 2. PERBAIKAN CLEAR FORM (Tanpa Variabel Window) ---
-        document.getElementById('art-title').value = '';
-        document.getElementById('art-category').value = '';
-        document.getElementById('art-image').value = '';
-        document.getElementById('art-image-preview').classList.add('hidden');
-        document.getElementById('art-excerpt').value = '';
-        
-        // Kembalikan editor ke default kosong
-        if (qlEditor) qlEditor.innerHTML = '<p><br></p>';
-        // --------------------------------------------------------
+        // FUNGSI SAVE ARTIKEL LANGSUNG KE FIREBASE
+        window.saveNewArticle = async function() {
+            const form = document.getElementById('admin-article-form');
+            const editingId = form.getAttribute('data-editing-id');
 
-        await fetchArticlesFromDB(); // Sync ulang dari DB
-        window.hideAddArticleForm();
-        window.renderAdminArticlesList();
-        alert('Artikel berhasil dipublikasikan!');
-        
-    } catch(e) {
-        console.error("Gagal simpan artikel:", e);
-        alert("Gagal mempublikasikan artikel: " + e.message);
-    } finally {
-        document.getElementById('admin-loading').classList.add('hidden');
-    }
-};
+            const title = document.getElementById('art-title').value.trim();
+            const category = document.getElementById('art-category').value.trim();
+            const image = document.getElementById('art-image').value.trim() || 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=800&q=80';
+            const excerpt = document.getElementById('art-excerpt').value.trim();
+            const content = quillEditor.root.innerHTML.trim();
+
+            if (!title || content === '<p><br></p>' || content === '') {
+                alert('Judul dan Konten Artikel wajib diisi.');
+                return;
+            }
+            if (!fbUser) {
+                alert('Sistem belum terhubung ke database. Harap tunggu.');
+                return;
+            }
+
+            document.getElementById('admin-loading').classList.remove('hidden');
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+            const articleData = {
+                title, category, image, excerpt, content,
+                date: dateStr,
+                createdAt: editingId ? (window.activeArticlesData.find(a => a.id === editingId)?.createdAt || Date.now()) : Date.now(),
+                updatedAt: Date.now()
+            };
+
+            try {
+                let docRef;
+                if (editingId) {
+                    // Update dokumen yang ada
+                    docRef = doc(db, 'artifacts', appId, 'public', 'data', 'articles', editingId);
+                    await setDoc(docRef, articleData);
+                    alert('Artikel berhasil diperbarui!');
+                } else {
+                    // Buat dokumen baru
+                    const collectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'articles');
+                    await addDoc(collectionRef, articleData);
+                    alert('Artikel berhasil dipublikasikan!');
+                }
+
+                hideAddArticleForm(); // Ini akan membersihkan form
+                await fetchArticlesFromDB(); // Sync ulang dari DB
+                renderAdminArticlesList();
+
+            } catch (e) {
+                console.error("Gagal simpan artikel:", e);
+                alert("Gagal menyimpan artikel: " + e.message);
+            } finally {
+                document.getElementById('admin-loading').classList.add('hidden');
+            }
+        };
     </script>
     
     <!-- CHATBOT BOT ENGINE LOGIC -->
