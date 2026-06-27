@@ -150,6 +150,11 @@
         .gallery-item:hover img { transform: scale(1.08); }
         .gallery-item:hover .gallery-overlay { opacity: 1; }
     </style>
+    <style id="article-view-style">
+        body.article-view-active #article-modal { display: flex; }
+        body.article-view-active > *:not(#article-modal):not(script):not(style) { display: none; }
+        body.article-view-active { overflow: hidden; }
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden selection:bg-orange-500 selection:text-white">
 
@@ -1362,7 +1367,7 @@
             if (!article) return;
             window.currentArticleId = id;
             try { window.history.pushState({article: id}, '', '?article=' + id); } catch (e) {}
-            updateMetaTags(article); // Update meta tags saat modal artikel dibuka
+            updateMetaTags(article);
 
             document.getElementById('article-modal-title').innerText = article.title;
             document.getElementById('article-modal-category').innerText = article.category || 'Info';
@@ -1371,23 +1376,15 @@
             document.getElementById('article-modal-content').innerHTML = article.content;
 
             lucide.createIcons();
-            articleModal.classList.remove('hidden');
-            setTimeout(() => {
-                articleModal.classList.remove('opacity-0');
-                articleModalBox.classList.remove('scale-95');
-                articleModalBox.classList.add('scale-100');
-            }, 10);
-            document.body.style.overflow = 'hidden';
+            document.body.classList.add('article-view-active');
+            window.scrollTo(0, 0);
         };
 
         window.closeArticleModal = function() {
             window.currentArticleId = null;
             try { window.history.pushState({}, '', window.location.href.split('?')[0]); } catch (e) {}
-            articleModal.classList.add('opacity-0');
-            updateMetaTags(null); // Kembalikan meta tags ke default saat modal ditutup
-            articleModalBox.classList.remove('scale-100');
-            articleModalBox.classList.add('scale-95');
-            setTimeout(() => { articleModal.classList.add('hidden'); document.body.style.overflow = 'auto'; }, 300);
+            updateMetaTags(null);
+            document.body.classList.remove('article-view-active');
         };
 
         function checkDeepLink() {
