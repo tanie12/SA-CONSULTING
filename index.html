@@ -815,10 +815,10 @@
     </div>
 
     <!-- MODAL BACA ARTIKEL -->
-    <div id="article-modal" class="fixed inset-0 z-[105] flex items-center justify-center p-4 sm:p-6 hidden opacity-0 transition-opacity duration-300">
+    <div id="article-modal" class="fixed inset-0 z-[105] hidden bg-white">
         <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeArticleModal()"></div>
-        <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-[800px] max-h-[90vh] flex flex-col transform transition-transform duration-300 scale-95 overflow-hidden" id="article-modal-box">
-            <div class="overflow-y-auto custom-scrollbar flex-1 pb-10">
+        <div class="relative w-full max-w-[800px] mx-auto h-full flex flex-col bg-white" id="article-modal-box">
+            <div class="overflow-y-auto custom-scrollbar flex-1">
                 <div id="article-modal-img" class="w-full h-64 sm:h-80 bg-slate-200 bg-cover bg-center relative">
                     <button onclick="closeArticleModal()" class="absolute top-4 right-4 bg-black/40 text-white hover:bg-red-500 p-2.5 rounded-full transition-colors backdrop-blur-md">
                         <i data-lucide="x" class="w-5 h-5"></i>
@@ -830,7 +830,7 @@
                         <span id="article-modal-date" class="text-slate-400 text-sm font-medium flex items-center gap-1.5"><i data-lucide="calendar" class="w-4 h-4"></i> Tanggal</span>
                     </div>
                     <h2 id="article-modal-title" class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-indigo-950 mb-8 leading-tight">Judul Artikel</h2>
-                    
+
                     <div id="article-modal-content" class="prose-custom text-slate-600 text-base leading-relaxed">
                         <!-- Diisi oleh JS -->
                     </div>
