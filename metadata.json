@@ -1,0 +1,6 @@
+{
+  "name": "S.A. Consulting",
+  "description": "Website Resmi PT. Sinergi Anugrah Nusantara - Jasa Pengurusan Legalitas Usaha, Perizinan OSS RBA, HAKI, PBG/SLF Bangunan, dan KITAS WNA",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
