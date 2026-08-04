@@ -29,29 +29,6 @@ export const WhyUs: React.FC = () => {
     },
   ];
 
-  const steps = [
-    {
-      number: '01',
-      title: 'Konsultasi & Cek Nama Usaha',
-      description: 'Diskusi gratis pemilihan jenis badan usaha & pengecekan ketersediaan nama PT di Kemenkumham.',
-    },
-    {
-      number: '02',
-      title: 'Penyusunan Draf Akta & Notaris',
-      description: 'Pembuatan draf Akta Pendirian oleh Notaris Rekanan resmi S.A. Consulting.',
-    },
-    {
-      number: '03',
-      title: 'SK Kemenkumham & NPWP Badan',
-      description: 'Penerbitan Surat Keputusan Pengesahan Kemenkumham RI dan Kartu NPWP Perusahaan.',
-    },
-    {
-      number: '04',
-      title: 'NIB OSS RBA & Penyerahan',
-      description: 'Penerbitan NIB & Hak Akses OSS Master. Berkas siap diserahterimakan fisik & digital.',
-    },
-  ];
-
   return (
     <section id="tentang" className="py-20 bg-[#F8F9FA] border-t border-slate-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
@@ -205,26 +182,6 @@ export const WhyUs: React.FC = () => {
                 </div>
               );
             })}
-          </div>
-        </div>
-
-        {/* Process Steps */}
-        <div className="bg-white p-8 sm:p-12 rounded-3xl border border-slate-200 space-y-8 shadow-sm">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <h3 className="text-2xl font-black text-[#1B254B] font-heading">4 Langkah Alur Pendirian Usaha</h3>
-            <p className="text-xs text-slate-500 font-medium">Proses sederhana, transparan, dan dapat dipantau setiap saat.</p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {steps.map((s, idx) => (
-              <div key={idx} className="bg-[#F8F9FA] border border-slate-200/80 p-6 rounded-2xl space-y-3 relative">
-                <span className="text-3xl font-black text-[#F95716]/40 block font-mono">
-                  {s.number}
-                </span>
-                <h4 className="font-extrabold text-sm text-[#1B254B]">{s.title}</h4>
-                <p className="text-xs text-slate-600 leading-relaxed">{s.description}</p>
-              </div>
-            ))}
           </div>
         </div>
 

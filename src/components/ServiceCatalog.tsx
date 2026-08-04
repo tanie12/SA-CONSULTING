@@ -30,9 +30,15 @@ import {
 
 interface ServiceCatalogProps {
   initialSearchQuery?: string;
+  isSummaryOnly?: boolean;
+  onNavigateFullCatalog?: (categorySlug?: string) => void;
 }
 
-export const ServiceCatalog: React.FC<ServiceCatalogProps> = ({ initialSearchQuery = '' }) => {
+export const ServiceCatalog: React.FC<ServiceCatalogProps> = ({
+  initialSearchQuery = '',
+  isSummaryOnly = false,
+  onNavigateFullCatalog,
+}) => {
   const [servicesList, setServicesList] = useState<ServiceItem[]>(ALL_175_SERVICES);
   const [selectedCat, setSelectedCat] = useState<CategorySlug | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState<string>(initialSearchQuery);
@@ -109,6 +115,116 @@ export const ServiceCatalog: React.FC<ServiceCatalogProps> = ({ initialSearchQue
       service.description.toLowerCase().includes(q);
     return matchesCategory && matchesQuery;
   });
+
+  if (isSummaryOnly) {
+    return (
+      <section id="layanan" className="py-20 bg-[#F8F9FA] border-t border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          
+          {/* Header Section */}
+          <div className="text-center max-w-3xl mx-auto space-y-3">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-100 text-[#F95716] text-xs font-extrabold border border-orange-200">
+              <ShieldCheck className="w-4 h-4 text-[#F95716]" />
+              <span>RANGKUMAN KATALOG PERIZINAN</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-black text-[#1B254B] tracking-tight font-heading">
+              10 Kategori Layanan & Legalitas Usaha
+            </h2>
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+              S.A. Consulting melayani lebih dari 175+ perizinan resmi terdaftar Kemenkumham & OSS RBA. Pilih kategori di bawah atau buka katalog perizinan lengkap.
+            </p>
+          </div>
+
+          {/* Quick Search Input */}
+          <div className="max-w-2xl mx-auto relative">
+            <Search className="w-5 h-5 text-[#F95716] absolute left-4 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              placeholder="Cari kode/nama perizinan (misal: PT PMA, Dapur MBG, PBG, KITAS, Halal)..."
+              className="w-full bg-white text-[#1B254B] text-sm font-medium pl-12 pr-10 py-3.5 rounded-2xl border border-slate-300 shadow-xs focus:outline-none focus:ring-2 focus:ring-[#F95716] transition-all"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => handleSearchChange('')}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          {/* Category Summary Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {SERVICE_CATEGORIES.map((cat) => {
+              const count = servicesList.filter((s) => s.category === cat.slug).length;
+              const sampleServices = servicesList.filter((s) => s.category === cat.slug).slice(0, 2);
+
+              return (
+                <div
+                  key={cat.slug}
+                  onClick={() => onNavigateFullCatalog ? onNavigateFullCatalog(cat.slug) : handleSelectCategory(cat.slug)}
+                  className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-2xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between group cursor-pointer relative overflow-hidden"
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-bold ${cat.badgeColor}`}>
+                        {renderCategoryIcon(cat.iconName, 'w-6 h-6')}
+                      </div>
+                      <span className="text-[11px] font-black px-3 py-1 rounded-full bg-slate-100 text-[#1B254B] border border-slate-200">
+                        {count} Layanan Resmi
+                      </span>
+                    </div>
+
+                    <div>
+                      <h3 className="text-base sm:text-lg font-black text-[#1B254B] group-hover:text-[#F95716] transition-colors font-heading">
+                        {cat.label}
+                      </h3>
+                      <p className="text-xs text-slate-600 mt-1.5 leading-relaxed line-clamp-2">
+                        {cat.description}
+                      </p>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-100 space-y-1.5">
+                      {sampleServices.map((s) => (
+                        <div key={s.id} className="text-xs text-slate-700 font-semibold flex items-center gap-1.5 truncate">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#F95716] shrink-0" />
+                          <span className="truncate">{s.title}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <span className="text-xs font-extrabold text-[#F95716] group-hover:underline">
+                      Lihat {count} Layanan
+                    </span>
+                    <div className="w-8 h-8 rounded-full bg-orange-50 text-[#F95716] flex items-center justify-center group-hover:bg-[#F95716] group-hover:text-white transition-all">
+                      <ArrowRight className="w-4 h-4" />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* CTA Button */}
+          <div className="text-center pt-4">
+            <button
+              onClick={() => onNavigateFullCatalog && onNavigateFullCatalog()}
+              className="inline-flex items-center gap-2.5 px-8 py-4 bg-[#1B254B] hover:bg-[#111836] text-white font-black text-sm sm:text-base rounded-2xl shadow-xl hover:shadow-2xl transition-all hover:scale-[1.02] cursor-pointer"
+            >
+              <FolderOpen className="w-5 h-5 text-[#FF9F1C]" />
+              <span>Buka Katalog Lengkap 175+ Layanan Perizinan Usaha</span>
+              <ArrowRight className="w-5 h-5" />
+            </button>
+          </div>
+
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="layanan" className="py-20 bg-[#F8F9FA] border-t border-slate-200">

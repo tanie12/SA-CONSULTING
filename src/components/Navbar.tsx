@@ -7,9 +7,10 @@ interface NavbarProps {
   onNavigateSection: (sectionId: string) => void;
   onOpenChatbot?: () => void;
   onOpenAdminModal?: () => void;
+  activeRoute?: string;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenTrackModal, onNavigateSection, onOpenChatbot, onOpenAdminModal }) => {
+export const Navbar: React.FC<NavbarProps> = ({ onOpenTrackModal, onNavigateSection, onOpenChatbot, onOpenAdminModal, activeRoute = 'home' }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -66,15 +67,29 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTrackModal, onNavigateSect
 
           {/* Desktop Nav Links */}
           <nav className="hidden lg:flex items-center gap-6 xl:gap-8">
-            {navLinks.map((link) => (
-              <button
-                key={link.id}
-                onClick={() => handleNavClick(link.id)}
-                className="text-sm font-semibold text-slate-700 hover:text-[#F95716] transition-colors cursor-pointer"
-              >
-                {link.label}
-              </button>
-            ))}
+            {navLinks.map((link) => {
+              const isActive =
+                (activeRoute === 'home' && (link.id === 'hero' || link.id === 'home')) ||
+                activeRoute === link.id ||
+                (activeRoute === 'tentang' && link.id === 'tentang');
+
+              return (
+                <button
+                  key={link.id}
+                  onClick={() => handleNavClick(link.id)}
+                  className={`text-sm font-bold transition-all cursor-pointer relative py-1 ${
+                    isActive
+                      ? 'text-[#F95716]'
+                      : 'text-slate-700 hover:text-[#F95716]'
+                  }`}
+                >
+                  {link.label}
+                  {isActive && (
+                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#F95716] rounded-full animate-fadeIn" />
+                  )}
+                </button>
+              );
+            })}
           </nav>
 
           {/* Action Button: Dark Navy Pill Button */}
