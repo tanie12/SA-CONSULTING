@@ -16,7 +16,7 @@ app.use(express.json({ limit: '10mb' }));
 
 // Initialize Gemini Client
 const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY || '',
+  apiKey: process.env.GEMINI_API_KEY || 'AIzaSyAYAs_kbVQl_RrGr97uxmQ45Bpd17Piiio',
   httpOptions: {
     headers: {
       'User-Agent': 'aistudio-build',
