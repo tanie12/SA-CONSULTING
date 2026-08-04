@@ -12,9 +12,10 @@ import {
   orderBy,
 } from 'firebase/firestore';
 import { getAuth, signInAnonymously, onAuthStateChanged, User } from 'firebase/auth';
-import { ArticleItem, OrderStatus, ServiceItem } from '../types';
+import { ArticleItem, OrderStatus, ServiceItem, GalleryItem } from '../types';
 import { ARTICLES_DATA } from '../data/articlesData';
 import { ALL_175_SERVICES } from '../data/servicesData';
+import { DEFAULT_GALLERY_ITEMS } from '../data/galleryData';
 
 // User's Firebase configuration from old website
 export const firebaseConfig = {
@@ -384,4 +385,101 @@ export const logChatMessage = async (userName: string, message: string, sender: 
   } catch (err) {
     console.warn('Firestore logChatMessage warning:', err);
   }
+};
+
+// GALLERY HELPER FUNCTIONS
+export const fetchGalleryItems = async (): Promise<GalleryItem[]> => {
+  try {
+    await initFirebaseAuth();
+    const galCol = collection(db, 'gallery');
+    const snapshot = await getDocs(galCol);
+    if (!snapshot.empty) {
+      const items: GalleryItem[] = [];
+      snapshot.forEach((docSnap) => {
+        const d = docSnap.data();
+        items.push({
+          id: docSnap.id,
+          title: d.title || 'Foto Kegiatan',
+          category: d.category || 'event',
+          categoryLabel: d.categoryLabel || 'Coaching Clinic & Event',
+          image: d.image || d.imageUrl || 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=800',
+          date: d.date || 'Terbaru',
+          client: d.client || 'Klien S.A. Consulting',
+          location: d.location || 'Indonesia',
+          description: d.description || '',
+        });
+      });
+      localStorage.setItem('sa_consulting_gallery', JSON.stringify(items));
+      return items;
+    }
+  } catch (err) {
+    console.warn('Firestore gallery fetch warning, falling back to local storage:', err);
+  }
+
+  const localSaved = localStorage.getItem('sa_consulting_gallery');
+  if (localSaved) {
+    try {
+      return JSON.parse(localSaved);
+    } catch (e) {
+      return DEFAULT_GALLERY_ITEMS;
+    }
+  }
+  return DEFAULT_GALLERY_ITEMS;
+};
+
+export const saveGalleryItem = async (item: Partial<GalleryItem>, isNew: boolean): Promise<GalleryItem[]> => {
+  const localSaved = localStorage.getItem('sa_consulting_gallery');
+  let currentGallery: GalleryItem[] = localSaved ? JSON.parse(localSaved) : DEFAULT_GALLERY_ITEMS;
+
+  const newId = item.id || `gal-${Date.now()}`;
+  const completeItem: GalleryItem = {
+    id: newId,
+    title: item.title || 'Foto Kegiatan S.A. Consulting',
+    category: item.category || 'event',
+    categoryLabel: item.categoryLabel || 'Coaching Clinic & Event',
+    image: item.image || 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=800',
+    date: item.date || new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }),
+    client: item.client || 'Peserta / Klien S.A. Consulting',
+    location: item.location || 'Jakarta',
+    description: item.description || '',
+  };
+
+  if (isNew) {
+    currentGallery = [completeItem, ...currentGallery];
+  } else {
+    currentGallery = currentGallery.map((g) => (g.id === newId ? completeItem : g));
+  }
+
+  localStorage.setItem('sa_consulting_gallery', JSON.stringify(currentGallery));
+
+  try {
+    await initFirebaseAuth();
+    const docRef = doc(db, 'gallery', newId);
+    await setDoc(docRef, {
+      ...completeItem,
+      updatedAt: Date.now(),
+    });
+  } catch (err) {
+    console.warn('Firestore gallery sync error:', err);
+  }
+
+  return currentGallery;
+};
+
+export const deleteGalleryItem = async (id: string): Promise<GalleryItem[]> => {
+  const localSaved = localStorage.getItem('sa_consulting_gallery');
+  let currentGallery: GalleryItem[] = localSaved ? JSON.parse(localSaved) : DEFAULT_GALLERY_ITEMS;
+  currentGallery = currentGallery.filter((g) => g.id !== id);
+
+  localStorage.setItem('sa_consulting_gallery', JSON.stringify(currentGallery));
+
+  try {
+    await initFirebaseAuth();
+    const docRef = doc(db, 'gallery', id);
+    await deleteDoc(docRef);
+  } catch (err) {
+    console.warn('Firestore gallery delete error:', err);
+  }
+
+  return currentGallery;
 };

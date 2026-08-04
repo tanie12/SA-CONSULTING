@@ -7,6 +7,8 @@ import { KbliSearch } from './components/KbliSearch';
 import { ArticlesSection } from './components/ArticlesSection';
 import { LegalQuiz } from './components/LegalQuiz';
 import { WhyUs } from './components/WhyUs';
+import { ClientPortfolioSection } from './components/ClientPortfolioSection';
+import { GallerySection } from './components/GallerySection';
 import { FaqSection } from './components/FaqSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
@@ -75,6 +77,12 @@ export default function App() {
 
       {/* Why Choose Us & Process Timeline */}
       <WhyUs />
+
+      {/* Verified Client Portfolio Roster */}
+      <ClientPortfolioSection />
+
+      {/* Portfolio Gallery Section */}
+      <GallerySection />
 
       {/* FAQ Accordion */}
       <FaqSection />

@@ -118,3 +118,15 @@ export interface OrderStatus {
   }[];
   estimatedCompletion: string;
 }
+
+export interface GalleryItem {
+  id: string;
+  title: string;
+  category: 'mbg' | 'pbg' | 'pt' | 'iso' | 'kitas' | 'event';
+  categoryLabel: string;
+  image: string;
+  date: string;
+  client: string;
+  location: string;
+  description: string;
+}

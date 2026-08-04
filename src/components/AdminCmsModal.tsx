@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { X, Plus, Edit2, Trash2, Save, FileText, Search, CheckCircle, Clock, Sparkles, RefreshCw, Building2, Tag, ShieldCheck, DollarSign } from 'lucide-react';
-import { ArticleItem, OrderStatus, ServiceItem, CategorySlug } from '../types';
+import { X, Plus, Edit2, Trash2, Save, FileText, Search, CheckCircle, Clock, Sparkles, RefreshCw, Building2, Tag, ShieldCheck, DollarSign, Camera } from 'lucide-react';
+import { ArticleItem, OrderStatus, ServiceItem, CategorySlug, GalleryItem } from '../types';
 import { ARTICLES_DATA } from '../data/articlesData';
 import { SERVICE_CATEGORIES } from '../data/servicesData';
-import { fetchArticles, saveArticle, deleteArticle, fetchOrders, saveOrder, deleteOrder, fetchServices, saveService, deleteService } from '../lib/firebase';
+import { fetchArticles, saveArticle, deleteArticle, fetchOrders, saveOrder, deleteOrder, fetchServices, saveService, deleteService, fetchGalleryItems, saveGalleryItem, deleteGalleryItem } from '../lib/firebase';
 
 interface AdminCmsModalProps {
   isOpen: boolean;
@@ -77,7 +77,7 @@ const DEFAULT_ORDERS: OrderStatus[] = [
 ];
 
 export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({ isOpen, onClose, onDataUpdated }) => {
-  const [activeTab, setActiveTab] = useState<'articles' | 'orders' | 'services'>('articles');
+  const [activeTab, setActiveTab] = useState<'articles' | 'orders' | 'services' | 'gallery'>('articles');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState(false);
@@ -97,6 +97,11 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({ isOpen, onClose, o
   const [serviceEditing, setServiceEditing] = useState<Partial<ServiceItem> | null>(null);
   const [isNewService, setIsNewService] = useState(false);
   const [serviceSearch, setServiceSearch] = useState('');
+
+  // Gallery state
+  const [gallery, setGallery] = useState<GalleryItem[]>([]);
+  const [galleryEditing, setGalleryEditing] = useState<Partial<GalleryItem> | null>(null);
+  const [isNewGallery, setIsNewGallery] = useState(false);
 
   // Status message
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -119,6 +124,9 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({ isOpen, onClose, o
 
     // Load services from Firebase/localStorage
     fetchServices().then((res) => setServices(res));
+
+    // Load gallery from Firebase/localStorage
+    fetchGalleryItems().then((res) => setGallery(res));
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -342,9 +350,67 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({ isOpen, onClose, o
       duration: '3-5 Hari Kerja',
       popular: false,
       features: ['Konsultasi Legalitas Gratis', 'Pendampingan Berkas Full', 'Draft Akta / SK Resmi'],
-      requirements: ['KTP & NPWP Pemohon / Pengurus', 'Draft Dokumen Legal / Surat Kuasa'],
+      requirements: ['KTP & NPWP Pemohon / Pengurus'],
       outputDocuments: ['Dokumen / SK Legalitas Resmi Terbit'],
       iconName: 'ShieldCheck',
+    });
+  };
+
+  // GALLERY HANDLERS
+  const handleSaveGallery = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!galleryEditing || !galleryEditing.title) return;
+
+    const catLabels: Record<string, string> = {
+      event: 'Coaching Clinic & Event',
+      mbg: 'Dapur MBG & SLHS',
+      pbg: 'PBG / SLF Gedung',
+      pt: 'PT / PMA & OSS',
+      iso: 'Sertifikasi ISO & Halal',
+      kitas: 'Keimigrasian & Expat',
+    };
+
+    const catLabel = catLabels[galleryEditing.category || 'event'] || 'Coaching Clinic & Event';
+
+    const itemToSave: Partial<GalleryItem> = {
+      ...galleryEditing,
+      categoryLabel: catLabel,
+      image: galleryEditing.image || 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=800',
+      date: galleryEditing.date || new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }),
+      client: galleryEditing.client || 'Peserta / Klien S.A. Consulting',
+      location: galleryEditing.location || 'Jakarta',
+      description: galleryEditing.description || '',
+    };
+
+    const updatedList = await saveGalleryItem(itemToSave, isNewGallery);
+    setGallery(updatedList);
+    showToast(isNewGallery ? '✅ Foto/Event kegiatan baru berhasil ditambahkan ke Galeri!' : '✅ Perubahan foto galeri berhasil disimpan!');
+    setGalleryEditing(null);
+    setIsNewGallery(false);
+    if (onDataUpdated) onDataUpdated();
+  };
+
+  const handleDeleteGallery = async (id: string) => {
+    if (confirm('Apakah Anda yakin ingin menghapus foto/kegiatan ini dari Galeri?')) {
+      const updatedList = await deleteGalleryItem(id);
+      setGallery(updatedList);
+      showToast('🗑️ Foto kegiatan berhasil dihapus dari galeri.');
+      if (onDataUpdated) onDataUpdated();
+    }
+  };
+
+  const handleStartNewGallery = () => {
+    setIsNewGallery(true);
+    setGalleryEditing({
+      id: `gal-custom-${Date.now()}`,
+      title: '',
+      category: 'event',
+      categoryLabel: 'Coaching Clinic & Event',
+      image: 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=800',
+      date: new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }),
+      client: 'S.A. Consulting Coaching Clinic',
+      location: 'Jakarta',
+      description: '',
     });
   };
 
@@ -483,6 +549,18 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({ isOpen, onClose, o
               <Building2 className="w-4 h-4 text-[#FF9F1C]" />
               <span>3. Kelola 175+ Layanan ({services.length})</span>
             </button>
+
+            <button
+              onClick={() => { setActiveTab('gallery'); setGalleryEditing(null); }}
+              className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+                activeTab === 'gallery'
+                  ? 'bg-white text-[#1B254B] shadow-sm border border-slate-200'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Camera className="w-4 h-4 text-[#E11D48]" />
+              <span>4. Kelola Galeri & Event ({gallery.length})</span>
+            </button>
           </div>
 
           {activeTab === 'articles' && !articleEditing && (
@@ -512,6 +590,16 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({ isOpen, onClose, o
             >
               <Plus className="w-4 h-4" />
               <span>Tambah Layanan Baru</span>
+            </button>
+          )}
+
+          {activeTab === 'gallery' && !galleryEditing && (
+            <button
+              onClick={handleStartNewGallery}
+              className="px-3.5 py-2 bg-[#E11D48] hover:bg-[#be123c] text-white font-black text-xs rounded-xl shadow-sm transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Tambah Foto / Event Galeri</span>
             </button>
           )}
         </div>
@@ -1314,11 +1402,237 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({ isOpen, onClose, o
             </div>
           )}
 
-        </div>
+          {/* TAB 4: KELOLA GALERI & EVENT */}
+          {activeTab === 'gallery' && (
+            <div className="space-y-6">
+              {galleryEditing ? (
+                <form onSubmit={handleSaveGallery} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+                  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <h4 className="font-black text-slate-900 text-sm font-heading flex items-center gap-2">
+                      <Camera className="w-4 h-4 text-[#E11D48]" />
+                      <span>{isNewGallery ? '✨ Tambah Foto / Event Kegiatan Galeri Baru' : '✏️ Edit Foto / Event Galeri'}</span>
+                    </h4>
+                    <button
+                      type="button"
+                      onClick={() => setGalleryEditing(null)}
+                      className="text-xs text-slate-500 hover:text-slate-800 font-bold"
+                    >
+                      Batal
+                    </button>
+                  </div>
 
-        {/* Modal Footer */}
-        <div className="p-4 bg-slate-100 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 font-medium">
-          <span>S.A. Consulting Management Console • All data automatically saved to local storage</span>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="md:col-span-2">
+                      <label className="block text-xs font-extrabold text-slate-700 mb-1">
+                        Judul Kegiatan / Event / Pengurusan
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={galleryEditing.title || ''}
+                        onChange={(e) => setGalleryEditing({ ...galleryEditing, title: e.target.value })}
+                        placeholder="Contoh: Coaching Clinic Legalitas PT & Sertifikasi Halal Dapur MBG"
+                        className="w-full px-4 py-2 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-800 font-medium focus:border-[#E11D48] focus:ring-1 focus:ring-[#E11D48]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-extrabold text-slate-700 mb-1">
+                        Kategori Kegiatan
+                      </label>
+                      <select
+                        value={galleryEditing.category || 'event'}
+                        onChange={(e) => setGalleryEditing({ ...galleryEditing, category: e.target.value as any })}
+                        className="w-full px-4 py-2 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-800 font-medium focus:border-[#E11D48] focus:ring-1 focus:ring-[#E11D48]"
+                      >
+                        <option value="event">Coaching Clinic & Event</option>
+                        <option value="mbg">Dapur MBG & SLHS</option>
+                        <option value="pbg">PBG / SLF Gedung</option>
+                        <option value="pt">PT / PMA & OSS</option>
+                        <option value="iso">Sertifikasi ISO & Halal</option>
+                        <option value="kitas">Keimigrasian & Expat</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-extrabold text-slate-700 mb-1">
+                        Tanggal Kegiatan / Pengurusan
+                      </label>
+                      <input
+                        type="text"
+                        value={galleryEditing.date || ''}
+                        onChange={(e) => setGalleryEditing({ ...galleryEditing, date: e.target.value })}
+                        placeholder="Contoh: Februari 2026"
+                        className="w-full px-4 py-2 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-800 font-medium focus:border-[#E11D48] focus:ring-1 focus:ring-[#E11D48]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-extrabold text-slate-700 mb-1">
+                        URL Gambar / Foto Dokumentasi
+                      </label>
+                      <input
+                        type="url"
+                        required
+                        value={galleryEditing.image || ''}
+                        onChange={(e) => setGalleryEditing({ ...galleryEditing, image: e.target.value })}
+                        placeholder="https://images.unsplash.com/photo-..."
+                        className="w-full px-4 py-2 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-800 font-medium focus:border-[#E11D48] focus:ring-1 focus:ring-[#E11D48]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-extrabold text-slate-700 mb-1">
+                        Nama Klien / Peserta / Penyelenggara
+                      </label>
+                      <input
+                        type="text"
+                        value={galleryEditing.client || ''}
+                        onChange={(e) => setGalleryEditing({ ...galleryEditing, client: e.target.value })}
+                        placeholder="Contoh: Peserta Coaching Clinic Katering & UMKM"
+                        className="w-full px-4 py-2 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-800 font-medium focus:border-[#E11D48] focus:ring-1 focus:ring-[#E11D48]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-extrabold text-slate-700 mb-1">
+                        Lokasi Acara / Pengurusan
+                      </label>
+                      <input
+                        type="text"
+                        value={galleryEditing.location || ''}
+                        onChange={(e) => setGalleryEditing({ ...galleryEditing, location: e.target.value })}
+                        placeholder="Contoh: Auditorium S.A. Consulting, Jakarta"
+                        className="w-full px-4 py-2 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-800 font-medium focus:border-[#E11D48] focus:ring-1 focus:ring-[#E11D48]"
+                      />
+                    </div>
+
+                    <div className="md:col-span-2">
+                      <label className="block text-xs font-extrabold text-slate-700 mb-1">
+                        Deskripsi Singkat Kegiatan / Dokumentasi
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={galleryEditing.description || ''}
+                        onChange={(e) => setGalleryEditing({ ...galleryEditing, description: e.target.value })}
+                        placeholder="Jelaskan secara singkat rincian kegiatan coaching clinic, event, atau pendampingan pengurusan legalitas yang dilakukan..."
+                        className="w-full px-4 py-2 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-800 font-medium focus:border-[#E11D48] focus:ring-1 focus:ring-[#E11D48]"
+                      />
+                    </div>
+                  </div>
+
+                  {galleryEditing.image && (
+                    <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 flex items-center gap-4">
+                      <img
+                        src={galleryEditing.image}
+                        alt="Preview"
+                        className="w-20 h-20 object-cover rounded-xl border border-slate-300 shrink-0"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=400';
+                        }}
+                      />
+                      <div className="text-xs text-slate-600">
+                        <span className="font-bold block text-slate-900 mb-0.5">Preview Foto Galeri</span>
+                        <span>{galleryEditing.title || 'Judul Foto'}</span>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                    <button
+                      type="button"
+                      onClick={() => setGalleryEditing(null)}
+                      className="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-100 cursor-pointer"
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="submit"
+                      className="px-6 py-2.5 rounded-xl bg-[#E11D48] hover:bg-[#be123c] text-white font-black text-xs shadow-md cursor-pointer flex items-center gap-1.5"
+                    >
+                      <Save className="w-4 h-4" />
+                      <span>{isNewGallery ? 'Terbitkan Ke Galeri' : 'Simpan Perubahan Galeri'}</span>
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-slate-600">
+                        Total Foto & Event Galeri: {gallery.length} Item
+                      </span>
+                    </div>
+                    <button
+                      onClick={async () => {
+                        if (confirm('Reset ulang data galeri ke foto & event bawaan?')) {
+                          localStorage.removeItem('sa_consulting_gallery');
+                          const res = await fetchGalleryItems();
+                          setGallery(res);
+                          showToast('🔄 Galeri berhasil direset ke foto bawaan.');
+                          if (onDataUpdated) onDataUpdated();
+                        }
+                      }}
+                      className="text-[11px] text-slate-500 hover:text-slate-800 flex items-center gap-1 font-bold cursor-pointer border border-slate-200 bg-white px-2.5 py-1.5 rounded-lg"
+                    >
+                      <RefreshCw className="w-3 h-3" /> Reset Galeri Default
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[60vh] overflow-y-auto pr-1">
+                    {gallery.map((item) => (
+                      <div
+                        key={item.id}
+                        className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col justify-between"
+                      >
+                        <div className="relative h-40 bg-slate-100 overflow-hidden">
+                          <img
+                            src={item.image}
+                            alt={item.title}
+                            className="w-full h-full object-cover"
+                          />
+                          <div className="absolute top-2 left-2 bg-white/95 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-slate-200 text-[9px] font-black uppercase text-[#1B254B]">
+                            {item.categoryLabel}
+                          </div>
+                        </div>
+
+                        <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                          <div className="space-y-1">
+                            <span className="text-[10px] font-semibold text-slate-400 block">{item.location} • {item.date}</span>
+                            <h5 className="text-xs font-extrabold text-[#1B254B] line-clamp-2 leading-snug">{item.title}</h5>
+                            <p className="text-[11px] text-slate-500 line-clamp-2">{item.description}</p>
+                          </div>
+
+                          <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[10px]">
+                            <span className="font-semibold text-slate-500 truncate max-w-[140px]">Klien: {item.client}</span>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                onClick={() => {
+                                  setIsNewGallery(false);
+                                  setGalleryEditing(item);
+                                }}
+                                className="p-1.5 bg-rose-50 hover:bg-[#E11D48] hover:text-white text-rose-700 rounded-lg transition-all cursor-pointer flex items-center gap-1 font-bold"
+                              >
+                                <Edit2 className="w-3 h-3" />
+                                <span>Edit</span>
+                              </button>
+                              <button
+                                onClick={() => handleDeleteGallery(item.id)}
+                                className="p-1.5 bg-slate-100 hover:bg-rose-600 hover:text-white text-slate-600 rounded-lg transition-all cursor-pointer"
+                                title="Hapus Foto"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
           <button
             onClick={onClose}
             className="px-5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl cursor-pointer"

@@ -102,6 +102,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateSection, onOpenAdminMo
               Catalog Layanan
             </button>
             <span>•</span>
+            <button onClick={() => onNavigateSection('galeri')} className="hover:text-white transition-colors cursor-pointer">
+              Galeri
+            </button>
+            <span>•</span>
             <button onClick={() => onNavigateSection('faq')} className="hover:text-white transition-colors cursor-pointer">
               FAQ & Bantuan
             </button>
