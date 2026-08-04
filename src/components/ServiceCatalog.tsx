@@ -46,6 +46,18 @@ export const ServiceCatalog: React.FC<ServiceCatalogProps> = ({
   const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({});
   const [viewMode, setViewMode] = useState<'category-folders' | 'accordion' | 'flat'>('category-folders');
 
+  // Prevent main background scrolling when service detail modal is open on mobile/desktop
+  useEffect(() => {
+    if (selectedService) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [selectedService]);
+
   useEffect(() => {
     fetchServices().then((data) => {
       if (data && data.length > 0) {
@@ -651,8 +663,8 @@ export const ServiceCatalog: React.FC<ServiceCatalogProps> = ({
 
       {/* Service Detail Modal */}
       {selectedService && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white w-full max-w-2xl max-h-[90vh] rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/70 backdrop-blur-xs animate-fadeIn p-3 sm:p-6 flex items-start sm:items-center justify-center">
+          <div className="bg-white w-full max-w-2xl my-auto max-h-[85vh] sm:max-h-[90vh] rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col relative">
             
             <div className="p-6 bg-[#1B254B] text-white flex items-center justify-between">
               <div>
