@@ -26,6 +26,7 @@ import {
   AcademyClinic,
   AcademyCourse,
   AcademyMemberProfile,
+  AcademySubscriptionConfig,
   AdminRole,
   AdminUserRecord,
   ArticleItem,
@@ -40,6 +41,7 @@ import {
   ACADEMY_COURSES,
   ACADEMY_LIVE_CLINICS,
   DEFAULT_LMS_STATE,
+  DEFAULT_SUBSCRIPTION_CONFIG,
 } from '../data/academyData';
 
 // Initialize Firebase App using provisioned firebase-applet-config.json
@@ -251,28 +253,35 @@ export async function fetchOrCreateAcademyMember(user: User): Promise<AcademyMem
     const snap = await getDoc(memberRef);
     if (snap.exists()) {
       const data = snap.data() as AcademyMemberProfile;
+      const safeName =
+        data.participantName && data.participantName !== 'Budi Santoso, S.E.'
+          ? data.participantName
+          : user.displayName || user.email?.split('@')[0] || 'Peserta S.A. Academy';
       return {
         uid: data.uid || user.uid,
         email: data.email || user.email || '',
-        participantName: clampStr(
-          data.participantName || user.displayName || undefined,
-          120,
-          'Peserta S.A. Academy'
-        ),
+        participantName: clampStr(safeName, 120, 'Peserta S.A. Academy'),
         photoURL: clampStr(data.photoURL || user.photoURL || undefined, 500, ''),
         role: 'member',
         enrolledCourseIds: Array.isArray(data.enrolledCourseIds)
           ? data.enrolledCourseIds.slice(0, 50)
-          : DEFAULT_LMS_STATE.enrolledCourseIds,
-        completedLessonIds: data.completedLessonIds || DEFAULT_LMS_STATE.completedLessonIds,
+          : [],
+        completedLessonIds: data.completedLessonIds || {},
         activeCourseId: clampStr(data.activeCourseId, 80, DEFAULT_LMS_STATE.activeCourseId),
-        activeLessonByCourse: data.activeLessonByCourse || DEFAULT_LMS_STATE.activeLessonByCourse,
+        activeLessonByCourse: data.activeLessonByCourse || {},
         registeredClinicIds: Array.isArray(data.registeredClinicIds)
           ? data.registeredClinicIds.slice(0, 50)
           : [],
         purchaseHistory: Array.isArray(data.purchaseHistory)
           ? data.purchaseHistory.slice(0, 50)
           : [],
+        subscriptionPlan: data.subscriptionPlan === 'subscription' ? 'subscription' : 'free',
+        subscriptionStatus:
+          data.subscriptionStatus === 'active' || data.subscriptionStatus === 'expired'
+            ? data.subscriptionStatus
+            : 'free',
+        subscriptionStartedAt: clampStr(data.subscriptionStartedAt, 80, ''),
+        subscriptionExpiresAt: clampStr(data.subscriptionExpiresAt, 80, ''),
         createdAt: data.createdAt,
         updatedAt: data.updatedAt,
       };
@@ -292,12 +301,16 @@ export async function fetchOrCreateAcademyMember(user: User): Promise<AcademyMem
       participantName: safeName,
       photoURL: safePhoto,
       role: 'member',
-      enrolledCourseIds: DEFAULT_LMS_STATE.enrolledCourseIds.slice(0, 50),
-      completedLessonIds: DEFAULT_LMS_STATE.completedLessonIds,
-      activeCourseId: clampStr(DEFAULT_LMS_STATE.activeCourseId, 80, ''),
-      activeLessonByCourse: DEFAULT_LMS_STATE.activeLessonByCourse,
+      enrolledCourseIds: [],
+      completedLessonIds: {},
+      activeCourseId: clampStr(DEFAULT_LMS_STATE.activeCourseId, 80, 'course-oss-rba'),
+      activeLessonByCourse: {},
       registeredClinicIds: [],
-      purchaseHistory: DEFAULT_LMS_STATE.purchaseHistory.slice(0, 50),
+      purchaseHistory: [],
+      subscriptionPlan: 'free',
+      subscriptionStatus: 'free',
+      subscriptionStartedAt: '',
+      subscriptionExpiresAt: '',
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };
@@ -322,6 +335,10 @@ export async function updateAcademyMember(
       | 'activeLessonByCourse'
       | 'registeredClinicIds'
       | 'purchaseHistory'
+      | 'subscriptionPlan'
+      | 'subscriptionStatus'
+      | 'subscriptionStartedAt'
+      | 'subscriptionExpiresAt'
     >
   >
 ): Promise<void> {
@@ -354,6 +371,22 @@ export async function updateAcademyMember(
   if (patch.purchaseHistory !== undefined) {
     cleanPatch.purchaseHistory = patch.purchaseHistory.slice(0, 50);
   }
+  if (patch.subscriptionPlan !== undefined) {
+    cleanPatch.subscriptionPlan =
+      patch.subscriptionPlan === 'subscription' ? 'subscription' : 'free';
+  }
+  if (patch.subscriptionStatus !== undefined) {
+    cleanPatch.subscriptionStatus =
+      patch.subscriptionStatus === 'active' || patch.subscriptionStatus === 'expired'
+        ? patch.subscriptionStatus
+        : 'free';
+  }
+  if (patch.subscriptionStartedAt !== undefined) {
+    cleanPatch.subscriptionStartedAt = clampStr(patch.subscriptionStartedAt, 80, '');
+  }
+  if (patch.subscriptionExpiresAt !== undefined) {
+    cleanPatch.subscriptionExpiresAt = clampStr(patch.subscriptionExpiresAt, 80, '');
+  }
 
   try {
     await updateDoc(doc(db, 'academy_members', uid), cleanPatch);
@@ -377,6 +410,13 @@ export async function fetchAllAcademyMembers(): Promise<AcademyMemberProfile[]> 
         completedLessonIds: data.completedLessonIds || {},
         registeredClinicIds: Array.isArray(data.registeredClinicIds) ? data.registeredClinicIds : [],
         purchaseHistory: Array.isArray(data.purchaseHistory) ? data.purchaseHistory : [],
+        subscriptionPlan: data.subscriptionPlan === 'subscription' ? 'subscription' : 'free',
+        subscriptionStatus:
+          data.subscriptionStatus === 'active' || data.subscriptionStatus === 'expired'
+            ? data.subscriptionStatus
+            : 'free',
+        subscriptionStartedAt: data.subscriptionStartedAt || '',
+        subscriptionExpiresAt: data.subscriptionExpiresAt || '',
       });
     });
     return list;
@@ -388,7 +428,16 @@ export async function fetchAllAcademyMembers(): Promise<AcademyMemberProfile[]> 
 export async function adminUpdateMemberAccess(
   uid: string,
   patch: Partial<
-    Pick<AcademyMemberProfile, 'enrolledCourseIds' | 'participantName' | 'registeredClinicIds'>
+    Pick<
+      AcademyMemberProfile,
+      | 'enrolledCourseIds'
+      | 'participantName'
+      | 'registeredClinicIds'
+      | 'subscriptionPlan'
+      | 'subscriptionStatus'
+      | 'subscriptionStartedAt'
+      | 'subscriptionExpiresAt'
+    >
   >
 ): Promise<void> {
   const path = `academy_members/${uid}`;
@@ -404,10 +453,119 @@ export async function adminUpdateMemberAccess(
   if (patch.registeredClinicIds !== undefined) {
     cleanPatch.registeredClinicIds = patch.registeredClinicIds.slice(0, 50);
   }
+  if (patch.subscriptionPlan !== undefined) {
+    cleanPatch.subscriptionPlan =
+      patch.subscriptionPlan === 'subscription' ? 'subscription' : 'free';
+  }
+  if (patch.subscriptionStatus !== undefined) {
+    cleanPatch.subscriptionStatus =
+      patch.subscriptionStatus === 'active' || patch.subscriptionStatus === 'expired'
+        ? patch.subscriptionStatus
+        : 'free';
+  }
+  if (patch.subscriptionStartedAt !== undefined) {
+    cleanPatch.subscriptionStartedAt = clampStr(patch.subscriptionStartedAt, 80, '');
+  }
+  if (patch.subscriptionExpiresAt !== undefined) {
+    cleanPatch.subscriptionExpiresAt = clampStr(patch.subscriptionExpiresAt, 80, '');
+  }
   try {
     await updateDoc(doc(db, 'academy_members', uid), cleanPatch);
+    emitDataUpdated();
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+// =========================================================================
+// ACADEMY SUBSCRIPTION & FREE MODE SETTINGS (FIRESTORE)
+// =========================================================================
+const SUBSCRIPTION_CACHE_KEY = 'sa_consulting_academy_subscription';
+
+export async function fetchSubscriptionConfig(): Promise<AcademySubscriptionConfig> {
+  const path = 'academy_settings/subscription';
+  try {
+    const snap = await getDoc(doc(db, 'academy_settings', 'subscription'));
+    if (snap.exists()) {
+      const d = snap.data() as Partial<AcademySubscriptionConfig>;
+      const config: AcademySubscriptionConfig = {
+        id: 'subscription',
+        planName: clampStr(d.planName, 160, DEFAULT_SUBSCRIPTION_CONFIG.planName),
+        price: Math.max(0, Number(d.price ?? DEFAULT_SUBSCRIPTION_CONFIG.price)),
+        originalPrice:
+          typeof d.originalPrice === 'number' && d.originalPrice > 0
+            ? d.originalPrice
+            : undefined,
+        billingLabel: clampStr(d.billingLabel, 80, DEFAULT_SUBSCRIPTION_CONFIG.billingLabel),
+        durationDays: Math.max(
+          0,
+          Math.min(3650, Number(d.durationDays ?? DEFAULT_SUBSCRIPTION_CONFIG.durationDays))
+        ),
+        badge: clampStr(d.badge, 60, DEFAULT_SUBSCRIPTION_CONFIG.badge),
+        description: clampStr(d.description, 600, DEFAULT_SUBSCRIPTION_CONFIG.description),
+        freeModeEnabled:
+          typeof d.freeModeEnabled === 'boolean'
+            ? d.freeModeEnabled
+            : DEFAULT_SUBSCRIPTION_CONFIG.freeModeEnabled,
+        freeModeNote: clampStr(d.freeModeNote, 300, DEFAULT_SUBSCRIPTION_CONFIG.freeModeNote),
+        benefits:
+          Array.isArray(d.benefits) && d.benefits.length > 0
+            ? d.benefits.slice(0, 12)
+            : DEFAULT_SUBSCRIPTION_CONFIG.benefits,
+      };
+      localStorage.setItem(SUBSCRIPTION_CACHE_KEY, JSON.stringify(config));
+      return config;
+    }
+  } catch (err) {
+    console.warn('fetchSubscriptionConfig fallback:', err);
+  }
+
+  try {
+    const cached = localStorage.getItem(SUBSCRIPTION_CACHE_KEY);
+    if (cached) {
+      return JSON.parse(cached) as AcademySubscriptionConfig;
+    }
+  } catch {
+    // ignore cache error
+  }
+  return DEFAULT_SUBSCRIPTION_CONFIG;
+}
+
+export async function saveSubscriptionConfig(
+  config: AcademySubscriptionConfig
+): Promise<AcademySubscriptionConfig> {
+  const path = 'academy_settings/subscription';
+  const cleanBenefits = (config.benefits || [])
+    .map((b) => b.trim())
+    .filter(Boolean)
+    .slice(0, 12);
+  const clean: AcademySubscriptionConfig = {
+    id: 'subscription',
+    planName: clampStr(config.planName, 160, DEFAULT_SUBSCRIPTION_CONFIG.planName),
+    price: Math.max(0, Math.min(100000000, Number(config.price) || 0)),
+    ...(typeof config.originalPrice === 'number' && config.originalPrice > 0
+      ? { originalPrice: Math.min(100000000, Number(config.originalPrice)) }
+      : {}),
+    billingLabel: clampStr(config.billingLabel, 80, DEFAULT_SUBSCRIPTION_CONFIG.billingLabel),
+    durationDays: Math.max(0, Math.min(3650, Number(config.durationDays) || 0)),
+    badge: clampStr(config.badge, 60, DEFAULT_SUBSCRIPTION_CONFIG.badge),
+    description: clampStr(config.description, 600, DEFAULT_SUBSCRIPTION_CONFIG.description),
+    freeModeEnabled: Boolean(config.freeModeEnabled),
+    freeModeNote: clampStr(config.freeModeNote, 300, DEFAULT_SUBSCRIPTION_CONFIG.freeModeNote),
+    benefits:
+      cleanBenefits.length > 0 ? cleanBenefits : DEFAULT_SUBSCRIPTION_CONFIG.benefits,
+  };
+
+  try {
+    await setDoc(doc(db, 'academy_settings', 'subscription'), {
+      ...clean,
+      updatedAt: serverTimestamp(),
+    });
+    localStorage.setItem(SUBSCRIPTION_CACHE_KEY, JSON.stringify(clean));
+    emitDataUpdated();
+    return clean;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
 

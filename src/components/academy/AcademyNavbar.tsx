@@ -8,7 +8,7 @@ interface AcademyNavbarProps {
   activeView: AcademyViewMode;
   onNavigateView: (view: AcademyViewMode) => void;
   onScrollToSection: (sectionId: string) => void;
-  enrolledCount: number;
+  hasSubscription: boolean;
   authUser: User | null;
   onSignInGoogle: () => void;
 }
@@ -17,7 +17,7 @@ export const AcademyNavbar: React.FC<AcademyNavbarProps> = ({
   activeView,
   onNavigateView,
   onScrollToSection,
-  enrolledCount,
+  hasSubscription,
   authUser,
   onSignInGoogle,
 }) => {
@@ -25,9 +25,9 @@ export const AcademyNavbar: React.FC<AcademyNavbarProps> = ({
 
   const navItems = [
     { label: 'Katalog Kelas', id: 'academy-catalog' },
+    { label: 'Paket & Free Mode', id: 'academy-pricing' },
     { label: 'Cek Kesiapan Izin', id: 'academy-readiness' },
     { label: 'Live Clinic', id: 'academy-clinic' },
-    { label: 'Tentang', id: 'academy-about' },
   ];
 
   const handleLinkClick = (sectionId: string) => {
@@ -77,7 +77,7 @@ export const AcademyNavbar: React.FC<AcademyNavbarProps> = ({
           ))}
         </nav>
 
-        {/* Zone 3: Google Account + Dashboard Member CTA + Admin shortcut */}
+        {/* Zone 3: Google Account + Dashboard Member CTA */}
         <div className="flex items-center gap-2.5 shrink-0">
           {!authUser ? (
             <button
@@ -86,7 +86,7 @@ export const AcademyNavbar: React.FC<AcademyNavbarProps> = ({
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#0F172A] bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <LogIn className="w-3.5 h-3.5 text-[#D97706]" />
-              <span>Masuk Google</span>
+              <span>Daftar / Masuk Google</span>
             </button>
           ) : (
             <button
@@ -121,7 +121,7 @@ export const AcademyNavbar: React.FC<AcademyNavbarProps> = ({
               onNavigateView(activeView === 'dashboard' ? 'landing' : 'dashboard');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className={`hidden sm:inline-flex items-center px-4 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+            className={`hidden sm:inline-flex items-center px-4 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               activeView === 'dashboard'
                 ? 'bg-[#0F172A] text-white hover:bg-[#1E293B]'
                 : 'bg-[#D97706] text-white hover:bg-[#B45309]'
@@ -129,7 +129,9 @@ export const AcademyNavbar: React.FC<AcademyNavbarProps> = ({
           >
             {activeView === 'dashboard'
               ? 'Beranda Academy'
-              : `Dashboard Member (${enrolledCount})`}
+              : hasSubscription
+              ? 'Dashboard Member · Pro'
+              : 'Dashboard Member'}
           </button>
 
           <button
@@ -177,11 +179,13 @@ export const AcademyNavbar: React.FC<AcademyNavbarProps> = ({
                 onNavigateView(activeView === 'dashboard' ? 'landing' : 'dashboard');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="w-full py-2.5 px-4 bg-[#D97706] hover:bg-[#B45309] text-white text-sm font-semibold rounded-lg cursor-pointer tabular-nums"
+              className="w-full py-2.5 px-4 bg-[#D97706] hover:bg-[#B45309] text-white text-sm font-semibold rounded-lg cursor-pointer"
             >
               {activeView === 'dashboard'
                 ? 'Kembali ke Beranda Academy'
-                : `Dashboard Member (${enrolledCount})`}
+                : hasSubscription
+                ? 'Dashboard Member · Pro'
+                : 'Dashboard Member'}
             </button>
           </div>
         </div>

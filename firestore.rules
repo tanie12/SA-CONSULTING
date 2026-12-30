@@ -103,7 +103,9 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'uid', 'email', 'participantName', 'photoURL', 'role', 'enrolledCourseIds',
           'completedLessonIds', 'activeCourseId', 'activeLessonByCourse',
-          'registeredClinicIds', 'purchaseHistory', 'createdAt', 'updatedAt'
+          'registeredClinicIds', 'purchaseHistory',
+          'subscriptionPlan', 'subscriptionStatus', 'subscriptionStartedAt', 'subscriptionExpiresAt',
+          'createdAt', 'updatedAt'
         ])
         && isValidId(data.uid)
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
@@ -118,7 +120,11 @@ service cloud.firestore {
         && data.registeredClinicIds is list && data.registeredClinicIds.size() <= 50
         && (data.registeredClinicIds.size() == 0 || data.registeredClinicIds[0] is string)
         && data.purchaseHistory is list && data.purchaseHistory.size() <= 50
-        && (data.purchaseHistory.size() == 0 || data.purchaseHistory[0] is map);
+        && (data.purchaseHistory.size() == 0 || data.purchaseHistory[0] is map)
+        && (!('subscriptionPlan' in data) || data.subscriptionPlan in ['free', 'subscription'])
+        && (!('subscriptionStatus' in data) || data.subscriptionStatus in ['free', 'active', 'expired'])
+        && (!('subscriptionStartedAt' in data) || (data.subscriptionStartedAt is string && data.subscriptionStartedAt.size() <= 80))
+        && (!('subscriptionExpiresAt' in data) || (data.subscriptionExpiresAt is string && data.subscriptionExpiresAt.size() <= 80));
     }
 
     function isValidAcademyMemberCreate(data, userId) {
@@ -126,6 +132,9 @@ service cloud.firestore {
         && data.uid == userId
         && data.uid == request.auth.uid
         && data.email == request.auth.token.email
+        && (!('subscriptionPlan' in data) || data.subscriptionPlan == 'free')
+        && (!('subscriptionStatus' in data) || data.subscriptionStatus == 'free')
+        && data.enrolledCourseIds.size() == 0
         && data.createdAt == request.time
         && data.updatedAt == request.time;
     }
@@ -137,6 +146,30 @@ service cloud.firestore {
         && newData.role == oldData.role
         && newData.createdAt == oldData.createdAt
         && newData.updatedAt == request.time;
+    }
+
+    function isValidAcademySettings(data) {
+      return data.keys().hasAll([
+          'id', 'planName', 'price', 'billingLabel', 'durationDays',
+          'badge', 'description', 'freeModeEnabled', 'benefits', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'planName', 'price', 'originalPrice', 'billingLabel', 'durationDays',
+          'badge', 'description', 'freeModeEnabled', 'freeModeNote', 'benefits', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.planName is string && data.planName.size() >= 3 && data.planName.size() <= 160
+        && data.price is number && data.price >= 0 && data.price <= 100000000
+        && (!('originalPrice' in data) || (data.originalPrice is number && data.originalPrice >= 0 && data.originalPrice <= 100000000))
+        && data.billingLabel is string && data.billingLabel.size() >= 2 && data.billingLabel.size() <= 80
+        && data.durationDays is number && data.durationDays >= 0 && data.durationDays <= 3650
+        && data.badge is string && data.badge.size() >= 2 && data.badge.size() <= 60
+        && data.description is string && data.description.size() >= 5 && data.description.size() <= 600
+        && data.freeModeEnabled is bool
+        && (!('freeModeNote' in data) || (data.freeModeNote is string && data.freeModeNote.size() <= 300))
+        && data.benefits is list && data.benefits.size() <= 12
+        && (data.benefits.size() == 0 || data.benefits[0] is string)
+        && data.updatedAt == request.time;
     }
 
     function isValidAcademyClinic(data) {
@@ -247,6 +280,15 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(courseId);
     }
 
+    // Academy Settings: Subscription plan pricing & Free Mode config (Public read, Admin mutations)
+    match /academy_settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(settingId) && isValidAcademySettings(incoming()) && incoming().id == settingId;
+      allow update: if isAdmin() && isValidId(settingId) && isValidAcademySettings(incoming()) && incoming().id == existing().id;
+      allow delete: if isAdmin() && isValidId(settingId);
+    }
+
     // Academy Members: Strict PII isolation, owner read/update, Admin full oversight
     match /academy_members/{userId} {
       allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
@@ -257,7 +299,8 @@ service cloud.firestore {
         (request.auth.uid == userId && isVerifiedUser() && incoming().diff(existing()).affectedKeys().hasOnly([
           'participantName', 'photoURL', 'enrolledCourseIds', 'completedLessonIds',
           'activeCourseId', 'activeLessonByCourse', 'registeredClinicIds',
-          'purchaseHistory', 'updatedAt'
+          'purchaseHistory', 'subscriptionPlan', 'subscriptionStatus',
+          'subscriptionStartedAt', 'subscriptionExpiresAt', 'updatedAt'
         ]))
       );
       allow delete: if isAdmin() && isValidId(userId);

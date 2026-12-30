@@ -10,9 +10,12 @@ import {
   Clock,
   ExternalLink,
   FileCheck2,
+  LockOpen,
   LogIn,
   MapPin,
+  PlayCircle,
   ShieldCheck,
+  Sparkles,
   Users,
   Video,
   X,
@@ -22,22 +25,37 @@ import {
   AcademyCourse,
   AcademyLiveClinic,
   AcademyLmsState,
+  AcademySubscriptionConfig,
 } from '../../types';
 import {
   ACADEMY_COURSES,
   ACADEMY_FAQS,
   ACADEMY_IMAGES,
   ACADEMY_LIVE_CLINICS,
+  DEFAULT_SUBSCRIPTION_CONFIG,
   formatIdr,
   getCourseTotalLessons,
+  isSubscriptionActive,
   loadAcademyLmsState,
   saveAcademyLmsState,
 } from '../../data/academyData';
-import { DATA_UPDATED_EVENT, checkIsAdmin, fetchAcademyClinics, fetchAcademyCourses, fetchOrCreateAcademyMember, signInWithGoogle, signOutGoogle, subscribeAuthState, updateAcademyMember } from '../../lib/firebase';
+import {
+  DATA_UPDATED_EVENT,
+  checkIsAdmin,
+  fetchAcademyClinics,
+  fetchAcademyCourses,
+  fetchOrCreateAcademyMember,
+  fetchSubscriptionConfig,
+  signInWithGoogle,
+  signOutGoogle,
+  subscribeAuthState,
+  updateAcademyMember,
+} from '../../lib/firebase';
 import { AcademyNavbar, AcademyViewMode } from './AcademyNavbar';
 import { ReadinessChecker } from './ReadinessChecker';
 import { CourseDetailModal } from './CourseDetailModal';
 import { MemberDashboard } from './MemberDashboard';
+import { SubscriptionModal } from './SubscriptionModal';
 
 interface AcademyPortalProps {
   onNavigateMainSite: (sectionId?: string) => void;
@@ -57,10 +75,14 @@ export const AcademyPortal: React.FC<AcademyPortalProps> = ({
 }) => {
   const [courses, setCourses] = useState<AcademyCourse[]>(ACADEMY_COURSES);
   const [clinics, setClinics] = useState<AcademyLiveClinic[]>(ACADEMY_LIVE_CLINICS);
+  const [subscriptionConfig, setSubscriptionConfig] = useState<AcademySubscriptionConfig>(
+    DEFAULT_SUBSCRIPTION_CONFIG
+  );
   const [lmsState, setLmsState] = useState<AcademyLmsState>(() => loadAcademyLmsState());
   const [activeView, setActiveView] = useState<AcademyViewMode>('landing');
   const [selectedCategory, setSelectedCategory] = useState<AcademyCategory>('Semua');
   const [detailCourse, setDetailCourse] = useState<AcademyCourse | null>(null);
+  const [isSubscriptionModalOpen, setIsSubscriptionModalOpen] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [clinicModalTarget, setClinicModalTarget] = useState<AcademyLiveClinic | null>(null);
   const [clinicForm, setClinicForm] = useState({ name: '', email: '', whatsapp: '', question: '' });
@@ -73,12 +95,14 @@ export const AcademyPortal: React.FC<AcademyPortalProps> = ({
   const [authBannerMsg, setAuthBannerMsg] = useState<string | null>(null);
 
   const loadCatalogFromCloud = useCallback(async () => {
-    const [cloudCourses, cloudClinics] = await Promise.all([
+    const [cloudCourses, cloudClinics, cloudSubConfig] = await Promise.all([
       fetchAcademyCourses(),
       fetchAcademyClinics(),
+      fetchSubscriptionConfig(),
     ]);
     setCourses(cloudCourses);
     setClinics(cloudClinics);
+    setSubscriptionConfig(cloudSubConfig);
   }, []);
 
   useEffect(() => {
@@ -111,6 +135,10 @@ export const AcademyPortal: React.FC<AcademyPortalProps> = ({
           activeLessonByCourse: profile.activeLessonByCourse,
           registeredClinicIds: profile.registeredClinicIds,
           purchaseHistory: profile.purchaseHistory,
+          subscriptionPlan: profile.subscriptionPlan || 'free',
+          subscriptionStatus: profile.subscriptionStatus || 'free',
+          subscriptionStartedAt: profile.subscriptionStartedAt || '',
+          subscriptionExpiresAt: profile.subscriptionExpiresAt || '',
         });
       } catch (err) {
         console.error('Auth profile sync error:', err);
@@ -140,6 +168,10 @@ export const AcademyPortal: React.FC<AcademyPortalProps> = ({
           | 'activeLessonByCourse'
           | 'registeredClinicIds'
           | 'purchaseHistory'
+          | 'subscriptionPlan'
+          | 'subscriptionStatus'
+          | 'subscriptionStartedAt'
+          | 'subscriptionExpiresAt'
         >
       >
     ) => {
@@ -178,6 +210,20 @@ export const AcademyPortal: React.FC<AcademyPortalProps> = ({
     }
   };
 
+  const hasSubscription = isSubscriptionActive(lmsState);
+
+  const totalFreePreviewCount = subscriptionConfig.freeModeEnabled
+    ? courses.reduce(
+        (sum, course) =>
+          sum +
+          course.chapters.reduce(
+            (cSum, ch) => cSum + ch.lessons.filter((l) => Boolean(l.isFreePreview)).length,
+            0
+          ),
+        0
+      )
+    : 0;
+
   const filteredCourses =
     selectedCategory === 'Semua'
       ? courses
@@ -190,48 +236,58 @@ export const AcademyPortal: React.FC<AcademyPortalProps> = ({
     }
   };
 
-  const handlePurchaseSuccess = (courseId: string, paymentMethod: string) => {
-    const course = courses.find((c) => c.id === courseId);
+  const handleSubscribeSuccess = (paymentMethod: string) => {
+    const startedAt = new Date().toISOString();
+    const expiresAt =
+      subscriptionConfig.durationDays > 0
+        ? new Date(Date.now() + subscriptionConfig.durationDays * 86400000).toISOString()
+        : '';
+
     setLmsState((prev) => {
-      const alreadyEnrolled = prev.enrolledCourseIds.includes(courseId);
-      const nextEnrolled = alreadyEnrolled
-        ? prev.enrolledCourseIds
-        : [courseId, ...prev.enrolledCourseIds];
-      const nextHistory = alreadyEnrolled
-        ? prev.purchaseHistory
-        : [
-            {
-              courseId,
-              paymentMethod,
-              purchasedAt: new Date().toLocaleDateString('id-ID', {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-              }),
-              amount: course?.price || 0,
-            },
-            ...prev.purchaseHistory,
-          ];
+      const nextHistory = [
+        {
+          courseId: 'all-access-subscription',
+          paymentMethod,
+          purchasedAt: new Date().toLocaleDateString('id-ID', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          }),
+          amount: subscriptionConfig.price,
+        },
+        ...prev.purchaseHistory,
+      ];
       syncMemberPatchToCloud({
-        enrolledCourseIds: nextEnrolled,
-        activeCourseId: courseId,
+        subscriptionPlan: 'subscription',
+        subscriptionStatus: 'active',
+        subscriptionStartedAt: startedAt,
+        subscriptionExpiresAt: expiresAt,
         purchaseHistory: nextHistory,
       });
       return {
         ...prev,
-        enrolledCourseIds: nextEnrolled,
-        activeCourseId: courseId,
+        subscriptionPlan: 'subscription',
+        subscriptionStatus: 'active',
+        subscriptionStartedAt: startedAt,
+        subscriptionExpiresAt: expiresAt,
         purchaseHistory: nextHistory,
       };
     });
   };
 
-  const handleGoToCoursePlayer = (courseId: string) => {
+  const handleGoToCoursePlayer = (courseId: string, lessonId?: string) => {
     setLmsState((prev) => {
-      syncMemberPatchToCloud({ activeCourseId: courseId });
+      const nextActiveLessons = lessonId
+        ? { ...prev.activeLessonByCourse, [courseId]: lessonId }
+        : prev.activeLessonByCourse;
+      syncMemberPatchToCloud({
+        activeCourseId: courseId,
+        activeLessonByCourse: nextActiveLessons,
+      });
       return {
         ...prev,
         activeCourseId: courseId,
+        activeLessonByCourse: nextActiveLessons,
       };
     });
     setActiveView('dashboard');
@@ -291,7 +347,7 @@ export const AcademyPortal: React.FC<AcademyPortalProps> = ({
         activeView={activeView}
         onNavigateView={setActiveView}
         onScrollToSection={handleScrollToSection}
-        enrolledCount={lmsState.enrolledCourseIds.length}
+        hasSubscription={hasSubscription}
         authUser={authUser}
         onSignInGoogle={handleSignInGoogle}
       />
@@ -315,12 +371,15 @@ export const AcademyPortal: React.FC<AcademyPortalProps> = ({
           <MemberDashboard
             courses={courses}
             lmsState={lmsState}
+            subscriptionConfig={subscriptionConfig}
+            hasSubscription={hasSubscription}
             authUser={authUser}
             isAdmin={isAdmin}
             isSyncingCloud={isSyncingCloud}
             onSignInGoogle={handleSignInGoogle}
             onSignOutGoogle={handleSignOutGoogle}
             onOpenAdminPanel={onNavigateAdmin}
+            onOpenSubscriptionModal={() => setIsSubscriptionModalOpen(true)}
             onSelectCourse={(courseId) => {
               syncMemberPatchToCloud({ activeCourseId: courseId });
               setLmsState((prev) => ({ ...prev, activeCourseId: courseId }));
@@ -372,7 +431,7 @@ export const AcademyPortal: React.FC<AcademyPortalProps> = ({
                     Pelajari langkah teknis OSS RBA, PBG & SLF SIMBG, hingga Sertifikasi Halal & Dapur MBG melalui studi kasus nyata tim konsultan PT. Sinergi Anugrah Nusantara.
                   </p>
 
-                  {/* 2 Primary CTAs + Google Account Sign-In */}
+                  {/* Primary CTAs + Subscription & Google Registration */}
                   <div className="flex flex-wrap items-center gap-3.5 pt-1">
                     <button
                       type="button"
@@ -385,8 +444,17 @@ export const AcademyPortal: React.FC<AcademyPortalProps> = ({
 
                     <button
                       type="button"
+                      onClick={() => handleScrollToSection('academy-pricing')}
+                      className="px-6 py-3.5 bg-[#1E293B] hover:bg-slate-700 text-white border border-slate-700 text-sm font-semibold rounded-lg transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
+                    >
+                      <Sparkles className="w-4 h-4 text-[#F59E0B]" />
+                      <span>{hasSubscription ? 'Subscription Aktif' : 'Mode Free & Subscription'}</span>
+                    </button>
+
+                    <button
+                      type="button"
                       onClick={() => handleScrollToSection('academy-readiness')}
-                      className="px-6 py-3.5 bg-[#1E293B] hover:bg-slate-700 text-white border border-slate-700 text-sm font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                      className="px-5 py-3.5 bg-transparent hover:bg-white/10 text-slate-200 border border-slate-700 text-sm font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                     >
                       Coba Cek Kesiapan Izin Gratis
                     </button>
@@ -488,8 +556,16 @@ export const AcademyPortal: React.FC<AcademyPortalProps> = ({
               {/* Course Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
                 {filteredCourses.map((course) => {
-                  const isOwned = lmsState.enrolledCourseIds.includes(course.id);
+                  const hasCourseAccess =
+                    hasSubscription || lmsState.enrolledCourseIds.includes(course.id);
                   const totalLessons = getCourseTotalLessons(course);
+                  const freeCount = subscriptionConfig.freeModeEnabled
+                    ? course.chapters.reduce(
+                        (acc, ch) =>
+                          acc + ch.lessons.filter((l) => Boolean(l.isFreePreview)).length,
+                        0
+                      )
+                    : 0;
 
                   return (
                     <article
@@ -508,7 +584,6 @@ export const AcademyPortal: React.FC<AcademyPortalProps> = ({
                         </div>
 
                         <div className="p-6 space-y-3">
-                          {/* Clean unboxed metadata row + rectangular Updated 2026 tag */}
                           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                             <div className="flex items-center gap-2 text-slate-500 tabular-nums">
                               <span className="font-semibold text-[#0F172A]">{course.category}</span>
@@ -537,17 +612,27 @@ export const AcademyPortal: React.FC<AcademyPortalProps> = ({
                       </div>
 
                       <div className="px-6 py-4 bg-[#F8FAFC] border-t border-slate-200 flex items-center justify-between gap-4">
-                        <div>
-                          <div className="flex items-baseline gap-2">
-                            <span className="font-poppins text-lg font-bold text-[#0F172A] tabular-nums">
-                              {formatIdr(course.price)}
+                        <div className="space-y-0.5">
+                          {hasCourseAccess ? (
+                            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
+                              <LockOpen className="w-3.5 h-3.5" />
+                              <span>Akses Penuh Terbuka</span>
                             </span>
-                            {course.originalPrice && (
-                              <span className="text-xs text-slate-400 line-through tabular-nums">
-                                {formatIdr(course.originalPrice)}
+                          ) : freeCount > 0 ? (
+                            <div className="space-y-0.5">
+                              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+                                <PlayCircle className="w-3.5 h-3.5" />
+                                <span>{freeCount} Video Mode Free Tersedia</span>
                               </span>
-                            )}
-                          </div>
+                              <p className="text-[11px] text-slate-500">
+                                Penuh via {subscriptionConfig.planName}
+                              </p>
+                            </div>
+                          ) : (
+                            <span className="text-xs font-semibold text-slate-600">
+                              Termasuk Paket Subscription
+                            </span>
+                          )}
                         </div>
 
                         <button
@@ -557,18 +642,169 @@ export const AcademyPortal: React.FC<AcademyPortalProps> = ({
                             setDetailCourse(course);
                           }}
                           className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
-                            isOwned
+                            hasCourseAccess
                               ? 'bg-emerald-700 hover:bg-emerald-800 text-white'
                               : 'bg-[#0F172A] hover:bg-[#1E293B] text-white'
                           }`}
                         >
-                          <span>{isOwned ? 'Sudah Terdaftar · Buka Kelas' : 'Lihat Detail Silabus'}</span>
+                          <span>
+                            {hasCourseAccess
+                              ? 'Masuk Ruang Belajar'
+                              : freeCount > 0
+                              ? 'Buka Detail & Video Free'
+                              : 'Lihat Detail Silabus'}
+                          </span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </article>
                   );
                 })}
+              </div>
+            </div>
+          </section>
+
+          {/* 2B. MODE FREE VS MEMBERSHIP SUBSCRIPTION ALL-ACCESS */}
+          <section id="academy-pricing" className="py-16 sm:py-20 bg-[#F8FAFC] border-y border-slate-200">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+              <div className="max-w-2xl">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#D97706] mb-2">
+                  Mode Free & Paket Berbayar
+                </p>
+                <h2 className="font-poppins text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight text-balance">
+                  Coba Gratis Dulu atau Buka Semua Kelas dengan Subscription
+                </h2>
+                <p className="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed">
+                  Tidak perlu membeli satu per satu. Pilih Mode Free untuk menonton video pilihan, atau daftar dengan Google dan berlangganan Subscription untuk membuka seluruh kurikulum.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+                {/* Card 1: Mode Free */}
+                <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="px-2.5 py-1 rounded bg-slate-100 text-slate-700 text-xs font-bold">
+                        MODE FREE
+                      </span>
+                      <span className="text-xs font-semibold text-emerald-700">
+                        {subscriptionConfig.freeModeEnabled
+                          ? `${totalFreePreviewCount} Video Terbuka`
+                          : 'Nonaktif Sementara'}
+                      </span>
+                    </div>
+
+                    <div>
+                      <h3 className="font-poppins text-xl font-bold text-[#0F172A]">
+                        Akses Video Preview Gratis
+                      </h3>
+                      <p className="mt-2 font-poppins text-3xl font-bold text-[#0F172A] tabular-nums">
+                        Rp 0
+                      </p>
+                    </div>
+
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      {subscriptionConfig.freeModeNote}
+                    </p>
+
+                    <ul className="space-y-2.5 pt-2 border-t border-slate-100 text-sm text-slate-700">
+                      <li className="flex items-start gap-2.5">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                        <span>
+                          Menonton {totalFreePreviewCount} video materi terpilih bertanda Gratis di katalog
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-2.5">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                        <span>Akses penuh alat Cek Kesiapan Perizinan & silabus lengkap</span>
+                      </li>
+                      <li className="flex items-start gap-2.5 text-slate-400">
+                        <span className="w-4 h-4 inline-flex items-center justify-center shrink-0 font-bold">
+                          —
+                        </span>
+                        <span>Modul lanjutan, Bank Template Dokumen, dan E-Certificate terkunci</span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleGoToCoursePlayer(courses[0]?.id || 'course-oss-rba')}
+                    className="w-full py-3.5 px-5 bg-[#0F172A] hover:bg-[#1E293B] text-white text-sm font-semibold rounded-xl transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <PlayCircle className="w-4 h-4 text-[#F59E0B]" />
+                    <span>Coba Mode Free di Ruang Belajar</span>
+                  </button>
+                </div>
+
+                {/* Card 2: Paid Subscription */}
+                <div className="bg-[#0F172A] text-white border border-slate-800 rounded-2xl p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-lg">
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="px-2.5 py-1 rounded bg-[#D97706] text-white text-xs font-bold">
+                        {subscriptionConfig.badge || 'PAKET BERBAYAR'}
+                      </span>
+                      <span className="text-xs font-semibold text-[#F59E0B]">
+                        {subscriptionConfig.billingLabel}
+                      </span>
+                    </div>
+
+                    <div>
+                      <h3 className="font-poppins text-xl font-bold text-white">
+                        {subscriptionConfig.planName}
+                      </h3>
+                      <div className="mt-2 flex items-baseline gap-2.5 flex-wrap">
+                        <span className="font-poppins text-3xl font-bold text-white tabular-nums">
+                          {formatIdr(subscriptionConfig.price)}
+                        </span>
+                        {subscriptionConfig.originalPrice &&
+                          subscriptionConfig.originalPrice > subscriptionConfig.price && (
+                            <span className="text-sm text-slate-400 line-through tabular-nums">
+                              {formatIdr(subscriptionConfig.originalPrice)}
+                            </span>
+                          )}
+                      </div>
+                    </div>
+
+                    <p className="text-sm text-slate-300 leading-relaxed">
+                      {subscriptionConfig.description}
+                    </p>
+
+                    <ul className="space-y-2.5 pt-2 border-t border-slate-800 text-sm text-slate-200">
+                      {subscriptionConfig.benefits.map((benefit, idx) => (
+                        <li key={idx} className="flex items-start gap-2.5">
+                          <CheckCircle2 className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
+                          <span>{benefit}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {hasSubscription ? (
+                    <button
+                      type="button"
+                      onClick={() => handleGoToCoursePlayer(courses[0]?.id || 'course-oss-rba')}
+                      className="w-full py-3.5 px-5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>Subscription Aktif · Buka Semua Kelas</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setIsSubscriptionModalOpen(true)}
+                      className="w-full py-3.5 px-5 bg-[#D97706] hover:bg-[#B45309] text-white text-sm font-semibold rounded-xl transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <Sparkles className="w-4 h-4" />
+                      <span>
+                        {authUser
+                          ? 'Berlangganan Subscription Sekarang'
+                          : 'Daftar Google & Berlangganan'}
+                      </span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </section>
@@ -845,19 +1081,38 @@ export const AcademyPortal: React.FC<AcademyPortalProps> = ({
         </div>
       </footer>
 
-      {/* COURSE DETAIL & CHECKOUT MODAL */}
+      {/* COURSE DETAIL & SYLLABUS MODAL */}
       {detailCourse && (
         <CourseDetailModal
           key={detailCourse.id}
           course={detailCourse}
-          isEnrolled={lmsState.enrolledCourseIds.includes(detailCourse.id)}
-          authUser={authUser}
-          onSignInGoogle={handleSignInGoogle}
+          hasFullAccess={hasSubscription || lmsState.enrolledCourseIds.includes(detailCourse.id)}
+          subscriptionConfig={subscriptionConfig}
           onClose={() => setDetailCourse(null)}
-          onPurchaseSuccess={handlePurchaseSuccess}
+          onOpenSubscriptionModal={() => {
+            setDetailCourse(null);
+            setIsSubscriptionModalOpen(true);
+          }}
           onGoToCoursePlayer={handleGoToCoursePlayer}
         />
       )}
+
+      {/* SUBSCRIPTION CHECKOUT MODAL (MANDATORY GOOGLE REGISTRATION BEFORE PAYMENT) */}
+      <SubscriptionModal
+        isOpen={isSubscriptionModalOpen}
+        config={subscriptionConfig}
+        totalCoursesCount={courses.length}
+        authUser={authUser}
+        hasActiveSubscription={hasSubscription}
+        onSignInGoogle={handleSignInGoogle}
+        onClose={() => setIsSubscriptionModalOpen(false)}
+        onSubscribeSuccess={handleSubscribeSuccess}
+        onGoToDashboard={() => {
+          setIsSubscriptionModalOpen(false);
+          setActiveView('dashboard');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
 
       {/* LIVE CLINIC REGISTRATION MODAL */}
       {clinicModalTarget && (

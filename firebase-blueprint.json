@@ -44,10 +44,34 @@
         "activeLessonByCourse": { "type": "object" },
         "registeredClinicIds": { "type": "array" },
         "purchaseHistory": { "type": "array" },
+        "subscriptionPlan": { "type": "string", "enum": ["free", "subscription"] },
+        "subscriptionStatus": { "type": "string", "enum": ["free", "active", "expired"] },
+        "subscriptionStartedAt": { "type": "string", "maxLength": 80 },
+        "subscriptionExpiresAt": { "type": "string", "maxLength": 80 },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "email", "participantName", "role", "enrolledCourseIds", "completedLessonIds", "activeCourseId", "activeLessonByCourse", "registeredClinicIds", "purchaseHistory", "createdAt", "updatedAt"]
+    },
+    "AcademySettings": {
+      "title": "AcademySettings",
+      "description": "Subscription pricing, billing period, benefits, and Free Mode configuration for S.A. Consulting Academy.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "planName": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "price": { "type": "number" },
+        "originalPrice": { "type": "number" },
+        "billingLabel": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "durationDays": { "type": "number" },
+        "badge": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "freeModeEnabled": { "type": "boolean" },
+        "freeModeNote": { "type": "string", "maxLength": 300 },
+        "benefits": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "planName", "price", "billingLabel", "durationDays", "badge", "description", "freeModeEnabled", "benefits", "updatedAt"]
     },
     "AcademyClinic": {
       "title": "AcademyClinic",
@@ -170,7 +194,11 @@
     },
     "/academy_members/{userId}": {
       "schema": { "$ref": "#/entities/AcademyMember" },
-      "description": "Member profiles, enrolled courses, and module completion progress keyed by Firebase Auth UID."
+      "description": "Member profiles, subscription plans, enrolled courses, and module completion progress keyed by Firebase Auth UID."
+    },
+    "/academy_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AcademySettings" },
+      "description": "Global S.A. Consulting Academy subscription plan pricing and Free Mode video preview settings."
     },
     "/academy_clinics/{clinicId}": {
       "schema": { "$ref": "#/entities/AcademyClinic" },

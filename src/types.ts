@@ -217,6 +217,23 @@ export interface AcademyFaqItem {
   answer: string;
 }
 
+export type AcademySubscriptionPlan = 'free' | 'subscription';
+export type AcademySubscriptionStatus = 'free' | 'active' | 'expired';
+
+export interface AcademySubscriptionConfig {
+  id: string;
+  planName: string;
+  price: number;
+  originalPrice?: number;
+  billingLabel: string;
+  durationDays: number;
+  badge: string;
+  description: string;
+  freeModeEnabled: boolean;
+  freeModeNote: string;
+  benefits: string[];
+}
+
 export interface AcademyLmsState {
   participantName: string;
   enrolledCourseIds: string[];
@@ -230,6 +247,10 @@ export interface AcademyLmsState {
     purchasedAt: string;
     amount: number;
   }[];
+  subscriptionPlan: AcademySubscriptionPlan;
+  subscriptionStatus: AcademySubscriptionStatus;
+  subscriptionStartedAt?: string;
+  subscriptionExpiresAt?: string;
 }
 
 export interface AcademyMemberProfile {
@@ -249,6 +270,10 @@ export interface AcademyMemberProfile {
     purchasedAt: string;
     amount: number;
   }[];
+  subscriptionPlan: AcademySubscriptionPlan;
+  subscriptionStatus: AcademySubscriptionStatus;
+  subscriptionStartedAt?: string;
+  subscriptionExpiresAt?: string;
   createdAt?: unknown;
   updatedAt?: unknown;
 }

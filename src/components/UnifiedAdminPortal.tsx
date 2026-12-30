@@ -26,6 +26,9 @@ import {
   Check,
   DollarSign,
   Home,
+  Sparkles,
+  PlayCircle,
+  LockOpen,
 } from 'lucide-react';
 import {
   AcademyChapter,
@@ -33,6 +36,9 @@ import {
   AcademyLiveClinic,
   AcademyMemberProfile,
   AcademyRegulationUpdate,
+  AcademySubscriptionConfig,
+  AcademySubscriptionPlan,
+  AcademySubscriptionStatus,
   AdminRole,
   AdminUserRecord,
   ArticleItem,
@@ -44,9 +50,11 @@ import {
 import { SERVICE_CATEGORIES } from '../data/servicesData';
 import {
   ACADEMY_IMAGES,
+  DEFAULT_SUBSCRIPTION_CONFIG,
   formatIdr,
   getCourseProgressPercent,
   getCourseTotalLessons,
+  isSubscriptionActive,
 } from '../data/academyData';
 import {
   SUPER_ADMIN_EMAIL,
@@ -67,6 +75,7 @@ import {
   fetchGalleryItems,
   fetchOrders,
   fetchServices,
+  fetchSubscriptionConfig,
   removeAdminUser,
   saveAcademyClinic,
   saveAcademyCourse,
@@ -74,6 +83,7 @@ import {
   saveGalleryItem,
   saveOrder,
   saveService,
+  saveSubscriptionConfig,
   signInWithGoogle,
   signOutGoogle,
   subscribeAuthState,
@@ -89,6 +99,7 @@ type AdminTab =
   | 'articles'
   | 'gallery'
   | 'courses'
+  | 'subscription'
   | 'members'
   | 'orders'
   | 'admins';
@@ -228,13 +239,25 @@ export const UnifiedAdminPortal: React.FC<UnifiedAdminPortalProps> = ({
   const [savingCourse, setSavingCourse] = useState(false);
   const [confirmDeleteCourseId, setConfirmDeleteCourseId] = useState<string | null>(null);
 
-  // 5. Academy Members & Live Clinics state
+  // 5. Academy Members, Subscription & Live Clinics state
   const [members, setMembers] = useState<AcademyMemberProfile[]>([]);
   const [clinics, setClinics] = useState<AcademyLiveClinic[]>([]);
+  const [subscriptionConfig, setSubscriptionConfig] = useState<AcademySubscriptionConfig>(
+    DEFAULT_SUBSCRIPTION_CONFIG
+  );
+  const [subBenefitsText, setSubBenefitsText] = useState(
+    DEFAULT_SUBSCRIPTION_CONFIG.benefits.join('\n')
+  );
+  const [savingSubConfig, setSavingSubConfig] = useState(false);
+  const [togglingFreeLessonKey, setTogglingFreeLessonKey] = useState<string | null>(null);
   const [memberSearch, setMemberSearch] = useState('');
   const [editingMember, setEditingMember] = useState<AcademyMemberProfile | null>(null);
   const [memberNameDraft, setMemberNameDraft] = useState('');
   const [memberCourseIdsDraft, setMemberCourseIdsDraft] = useState<string[]>([]);
+  const [memberSubPlanDraft, setMemberSubPlanDraft] = useState<AcademySubscriptionPlan>('free');
+  const [memberSubStatusDraft, setMemberSubStatusDraft] =
+    useState<AcademySubscriptionStatus>('free');
+  const [memberSubExpiresDraft, setMemberSubExpiresDraft] = useState<string>('');
   const [savingMember, setSavingMember] = useState(false);
   const [editingClinic, setEditingClinic] = useState<AcademyLiveClinic | null>(null);
   const [savingClinic, setSavingClinic] = useState(false);
@@ -266,7 +289,7 @@ export const UnifiedAdminPortal: React.FC<UnifiedAdminPortalProps> = ({
     async (superFlag: boolean) => {
       setLoadingData(true);
       try {
-        const [svcs, arts, gals, crs, clns, ords, mems] = await Promise.all([
+        const [svcs, arts, gals, crs, clns, ords, mems, subCfg] = await Promise.all([
           fetchServices(),
           fetchArticles(),
           fetchGalleryItems(),
@@ -274,6 +297,7 @@ export const UnifiedAdminPortal: React.FC<UnifiedAdminPortalProps> = ({
           fetchAcademyClinics(),
           fetchOrders(),
           fetchAllAcademyMembers().catch(() => [] as AcademyMemberProfile[]),
+          fetchSubscriptionConfig(),
         ]);
         setServices(svcs);
         setArticles(arts);
@@ -282,6 +306,8 @@ export const UnifiedAdminPortal: React.FC<UnifiedAdminPortalProps> = ({
         setClinics(clns);
         setOrders(ords);
         setMembers(mems);
+        setSubscriptionConfig(subCfg);
+        setSubBenefitsText((subCfg.benefits || []).join('\n'));
 
         if (superFlag) {
           const adminsList = await fetchAdminUsers().catch(() => [] as AdminUserRecord[]);
@@ -711,12 +737,74 @@ export const UnifiedAdminPortal: React.FC<UnifiedAdminPortalProps> = ({
   };
 
   // =========================================================================
-  // HANDLERS: 5. ACADEMY MEMBERS & CLINICS
+  // HANDLERS: 5. ACADEMY MEMBERS, SUBSCRIPTION & FREE MODE
   // =========================================================================
+  const handleSaveSubscriptionConfigForm = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingSubConfig(true);
+    try {
+      const parsedBenefits = subBenefitsText
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const payload: AcademySubscriptionConfig = {
+        ...subscriptionConfig,
+        id: 'subscription',
+        benefits:
+          parsedBenefits.length > 0
+            ? parsedBenefits
+            : DEFAULT_SUBSCRIPTION_CONFIG.benefits,
+      };
+      await saveSubscriptionConfig(payload);
+      setSubscriptionConfig(payload);
+      showToast('success', 'Pengaturan paket Subscription & Mode Free berhasil disimpan.');
+    } catch {
+      showToast('error', 'Gagal menyimpan pengaturan Subscription.');
+    } finally {
+      setSavingSubConfig(false);
+    }
+  };
+
+  const handleToggleLessonFreePreview = async (courseId: string, lessonId: string) => {
+    const targetCourse = courses.find((c) => c.id === courseId);
+    if (!targetCourse) return;
+    const key = `${courseId}:${lessonId}`;
+    setTogglingFreeLessonKey(key);
+    try {
+      const updatedCourse: AcademyCourse = {
+        ...targetCourse,
+        chapters: targetCourse.chapters.map((ch) => ({
+          ...ch,
+          lessons: ch.lessons.map((les) =>
+            les.id === lessonId ? { ...les, isFreePreview: !les.isFreePreview } : les
+          ),
+        })),
+      };
+      await saveAcademyCourse(updatedCourse);
+      setCourses((prev) =>
+        prev.map((c) => (c.id === courseId ? updatedCourse : c))
+      );
+      showToast('success', 'Status video Mode Free berhasil diperbarui.');
+    } catch {
+      showToast('error', 'Gagal memperbarui status video Mode Free.');
+    } finally {
+      setTogglingFreeLessonKey(null);
+    }
+  };
+
   const openMemberEditor = (m: AcademyMemberProfile) => {
     setEditingMember(m);
     setMemberNameDraft(m.participantName);
     setMemberCourseIdsDraft([...(m.enrolledCourseIds || [])]);
+    setMemberSubPlanDraft(m.subscriptionPlan === 'subscription' ? 'subscription' : 'free');
+    setMemberSubStatusDraft(
+      m.subscriptionStatus === 'active' || m.subscriptionStatus === 'expired'
+        ? m.subscriptionStatus
+        : 'free'
+    );
+    setMemberSubExpiresDraft(
+      m.subscriptionExpiresAt ? m.subscriptionExpiresAt.slice(0, 10) : ''
+    );
   };
 
   const handleSaveMemberForm = async (e: React.FormEvent) => {
@@ -724,9 +812,27 @@ export const UnifiedAdminPortal: React.FC<UnifiedAdminPortalProps> = ({
     if (!editingMember) return;
     setSavingMember(true);
     try {
+      const isSub = memberSubPlanDraft === 'subscription';
+      const nextStatus: AcademySubscriptionStatus = isSub
+        ? memberSubStatusDraft === 'expired'
+          ? 'expired'
+          : 'active'
+        : 'free';
+      const startedAt = isSub
+        ? editingMember.subscriptionStartedAt || new Date().toISOString()
+        : '';
+      const expiresAt =
+        isSub && memberSubExpiresDraft
+          ? new Date(`${memberSubExpiresDraft}T23:59:59`).toISOString()
+          : '';
+
       await adminUpdateMemberAccess(editingMember.uid, {
         participantName: memberNameDraft.trim() || editingMember.participantName,
         enrolledCourseIds: memberCourseIdsDraft,
+        subscriptionPlan: memberSubPlanDraft,
+        subscriptionStatus: nextStatus,
+        subscriptionStartedAt: startedAt,
+        subscriptionExpiresAt: expiresAt,
       });
       setMembers((prev) =>
         prev.map((m) =>
@@ -735,12 +841,16 @@ export const UnifiedAdminPortal: React.FC<UnifiedAdminPortalProps> = ({
                 ...m,
                 participantName: memberNameDraft.trim() || m.participantName,
                 enrolledCourseIds: [...memberCourseIdsDraft],
+                subscriptionPlan: memberSubPlanDraft,
+                subscriptionStatus: nextStatus,
+                subscriptionStartedAt: startedAt,
+                subscriptionExpiresAt: expiresAt,
               }
             : m
         )
       );
       setEditingMember(null);
-      showToast('success', 'Akses kelas & nama member berhasil diperbarui.');
+      showToast('success', 'Paket Subscription, akses kelas & nama member berhasil diperbarui.');
     } catch {
       showToast('error', 'Gagal memperbarui data member.');
     } finally {
@@ -909,6 +1019,7 @@ export const UnifiedAdminPortal: React.FC<UnifiedAdminPortalProps> = ({
     { id: 'articles', label: `Artikel (${articles.length})`, icon: FileText },
     { id: 'gallery', label: `Galeri (${gallery.length})`, icon: Camera },
     { id: 'courses', label: `Kelas Academy (${courses.length})`, icon: GraduationCap },
+    { id: 'subscription', label: 'Subscription & Mode Free', icon: Sparkles },
     { id: 'members', label: `Member & Clinic (${members.length})`, icon: Users },
     { id: 'orders', label: `Lacak Berkas (${orders.length})`, icon: Search },
     ...(isSuperAdmin
@@ -1921,6 +2032,10 @@ export const UnifiedAdminPortal: React.FC<UnifiedAdminPortalProps> = ({
             <div className="space-y-3">
               {courses.map((course) => {
                 const totalLessons = getCourseTotalLessons(course);
+                const freeCount = course.chapters.reduce(
+                  (acc, ch) => acc + ch.lessons.filter((l) => Boolean(l.isFreePreview)).length,
+                  0
+                );
                 const isDeleting = confirmDeleteCourseId === course.id;
                 return (
                   <div
@@ -1937,6 +2052,9 @@ export const UnifiedAdminPortal: React.FC<UnifiedAdminPortalProps> = ({
                         <div className="flex flex-wrap items-center gap-2 text-xs">
                           <span className="font-semibold text-[#D97706]">{course.category}</span>
                           <span className="text-slate-400">· {totalLessons} Modul</span>
+                          <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold text-[11px]">
+                            {freeCount} Video Mode Free
+                          </span>
                           <span className="px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-[#B45309] font-semibold text-[11px]">
                             {course.badge}
                           </span>
@@ -1944,16 +2062,9 @@ export const UnifiedAdminPortal: React.FC<UnifiedAdminPortalProps> = ({
                         <h3 className="font-poppins text-sm sm:text-base font-bold text-[#0F172A]">
                           {course.title}
                         </h3>
-                        <div className="flex flex-wrap items-baseline gap-2">
-                          <span className="font-poppins text-sm font-bold text-[#0F172A] tabular-nums">
-                            {formatIdr(course.price)}
-                          </span>
-                          {course.originalPrice && course.originalPrice > 0 && (
-                            <span className="text-xs text-slate-400 line-through tabular-nums">
-                              {formatIdr(course.originalPrice)}
-                            </span>
-                          )}
-                        </div>
+                        <p className="text-xs text-slate-500">
+                          Terbuka penuh bagi member Subscription · Modul bertanda Free dapat ditonton di Mode Free.
+                        </p>
                       </div>
                     </div>
 
@@ -1964,7 +2075,7 @@ export const UnifiedAdminPortal: React.FC<UnifiedAdminPortalProps> = ({
                         className="px-3.5 py-2 bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <Edit3 className="w-3.5 h-3.5 text-[#F59E0B]" />
-                        <span>Edit Kelas & Harga</span>
+                        <span>Edit Kelas & Video Free</span>
                       </button>
 
                       {isDeleting ? (
@@ -1997,6 +2108,318 @@ export const UnifiedAdminPortal: React.FC<UnifiedAdminPortalProps> = ({
                   </div>
                 );
               })}
+            </div>
+          </div>
+        )}
+
+        {/* =================================================================
+            TAB 4B: PENGATURAN SUBSCRIPTION & VIDEO MODE FREE
+            ================================================================= */}
+        {activeTab === 'subscription' && (
+          <div className="space-y-8 animate-fadeIn">
+            <div>
+              <h2 className="font-poppins text-base sm:text-lg font-bold text-[#0F172A]">
+                Pengaturan Paket Subscription & Mode Free Academy
+              </h2>
+              <p className="text-xs text-slate-600">
+                Atur harga berlangganan All-Access untuk membuka seluruh kelas serta tentukan video mana saja yang dapat ditonton secara gratis pada Mode Free.
+              </p>
+            </div>
+
+            {/* Form 1: Subscription Pricing & Mode Free Config */}
+            <form
+              onSubmit={handleSaveSubscriptionConfigForm}
+              className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5 shadow-xs"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[#D97706]" />
+                  <h3 className="font-poppins text-sm font-bold text-[#0F172A]">
+                    Konfigurasi Paket Subscription All-Access
+                  </h3>
+                </div>
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#0F172A] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={subscriptionConfig.freeModeEnabled}
+                    onChange={(e) =>
+                      setSubscriptionConfig({
+                        ...subscriptionConfig,
+                        freeModeEnabled: e.target.checked,
+                      })
+                    }
+                    className="accent-[#D97706]"
+                  />
+                  <span>Aktifkan Mode Free (Preview Video Terpilih)</span>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                    Nama Paket Subscription
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={subscriptionConfig.planName}
+                    onChange={(e) =>
+                      setSubscriptionConfig({ ...subscriptionConfig, planName: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                    Label Periode / Tagline Singkat
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={subscriptionConfig.billingLabel}
+                    onChange={(e) =>
+                      setSubscriptionConfig({ ...subscriptionConfig, billingLabel: e.target.value })
+                    }
+                    placeholder="Contoh: Akses Semua Kelas · 30 Hari"
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                    Harga Subscription (IDR)
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    min={0}
+                    max={100000000}
+                    value={subscriptionConfig.price}
+                    onChange={(e) =>
+                      setSubscriptionConfig({
+                        ...subscriptionConfig,
+                        price: Number(e.target.value),
+                      })
+                    }
+                    className="w-full px-3 py-2 text-xs font-bold tabular-nums border border-slate-300 rounded-lg"
+                  />
+                  <p className="text-[11px] text-[#D97706] font-semibold mt-1 tabular-nums">
+                    {formatIdr(subscriptionConfig.price)}
+                  </p>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                    Harga Coret / Normal (Opsional)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100000000}
+                    value={subscriptionConfig.originalPrice || 0}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setSubscriptionConfig({
+                        ...subscriptionConfig,
+                        originalPrice: val > 0 ? val : undefined,
+                      });
+                    }}
+                    className="w-full px-3 py-2 text-xs tabular-nums border border-slate-300 rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                    Durasi Langganan (Hari · isi 0 untuk Tanpa Batas)
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    min={0}
+                    max={3650}
+                    value={subscriptionConfig.durationDays}
+                    onChange={(e) =>
+                      setSubscriptionConfig({
+                        ...subscriptionConfig,
+                        durationDays: Number(e.target.value),
+                      })
+                    }
+                    className="w-full px-3 py-2 text-xs tabular-nums border border-slate-300 rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                    Badge Promo Paket
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={subscriptionConfig.badge}
+                    onChange={(e) =>
+                      setSubscriptionConfig({ ...subscriptionConfig, badge: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                    Deskripsi Paket Subscription
+                  </label>
+                  <textarea
+                    rows={3}
+                    required
+                    value={subscriptionConfig.description}
+                    onChange={(e) =>
+                      setSubscriptionConfig({
+                        ...subscriptionConfig,
+                        description: e.target.value,
+                      })
+                    }
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                    Catatan Banner Mode Free
+                  </label>
+                  <textarea
+                    rows={3}
+                    required
+                    value={subscriptionConfig.freeModeNote}
+                    onChange={(e) =>
+                      setSubscriptionConfig({
+                        ...subscriptionConfig,
+                        freeModeNote: e.target.value,
+                      })
+                    }
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                  Daftar Keuntungan Subscription (1 baris per poin)
+                </label>
+                <textarea
+                  rows={4}
+                  value={subBenefitsText}
+                  onChange={(e) => setSubBenefitsText(e.target.value)}
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                />
+              </div>
+
+              <div className="pt-2 border-t border-slate-100 flex justify-end">
+                <button
+                  type="submit"
+                  disabled={savingSubConfig}
+                  className="px-5 py-2.5 bg-[#D97706] hover:bg-[#B45309] text-white text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>{savingSubConfig ? 'Menyimpan...' : 'Simpan Pengaturan Subscription'}</span>
+                </button>
+              </div>
+            </form>
+
+            {/* Control 2: Instant Free-Mode Video Toggle per Course */}
+            <div className="space-y-4">
+              <div>
+                <h3 className="font-poppins text-sm sm:text-base font-bold text-[#0F172A]">
+                  Pilih Video yang Terbuka pada Mode Free
+                </h3>
+                <p className="text-xs text-slate-600">
+                  Centang modul video yang dapat ditonton secara gratis tanpa berlangganan Subscription. Perubahan langsung berlaku di Academy.
+                </p>
+              </div>
+
+              <div className="space-y-4">
+                {courses.map((course) => {
+                  const totalLessons = getCourseTotalLessons(course);
+                  const freeCount = course.chapters.reduce(
+                    (acc, ch) => acc + ch.lessons.filter((l) => Boolean(l.isFreePreview)).length,
+                    0
+                  );
+
+                  return (
+                    <div
+                      key={course.id}
+                      className="bg-white border border-slate-200 rounded-2xl overflow-hidden"
+                    >
+                      <div className="px-5 py-3.5 bg-[#F8FAFC] border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <span className="text-[11px] font-semibold text-[#D97706]">
+                            {course.category}
+                          </span>
+                          <h4 className="font-poppins text-sm font-bold text-[#0F172A]">
+                            {course.title}
+                          </h4>
+                        </div>
+                        <span className="px-2.5 py-1 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold tabular-nums">
+                          {freeCount} / {totalLessons} Video Mode Free
+                        </span>
+                      </div>
+
+                      <div className="divide-y divide-slate-100">
+                        {course.chapters.map((ch) => (
+                          <div key={ch.id} className="p-4 space-y-2">
+                            <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+                              {ch.title}
+                            </p>
+                            <div className="space-y-1.5">
+                              {ch.lessons.map((les) => {
+                                const busy = togglingFreeLessonKey === `${course.id}:${les.id}`;
+                                const isFree = Boolean(les.isFreePreview);
+                                return (
+                                  <label
+                                    key={les.id}
+                                    className={`flex items-center justify-between gap-3 p-2.5 rounded-xl border text-xs cursor-pointer transition-colors ${
+                                      isFree
+                                        ? 'bg-emerald-50/70 border-emerald-200 text-[#0F172A]'
+                                        : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700'
+                                    }`}
+                                  >
+                                    <div className="flex items-center gap-2.5 min-w-0">
+                                      <input
+                                        type="checkbox"
+                                        disabled={busy}
+                                        checked={isFree}
+                                        onChange={() =>
+                                          handleToggleLessonFreePreview(course.id, les.id)
+                                        }
+                                        className="accent-emerald-600 shrink-0"
+                                      />
+                                      <PlayCircle
+                                        className={`w-4 h-4 shrink-0 ${
+                                          isFree ? 'text-emerald-700' : 'text-slate-400'
+                                        }`}
+                                      />
+                                      <span className="font-medium truncate">{les.title}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2 shrink-0">
+                                      <span className="text-[11px] text-slate-400 tabular-nums">
+                                        {les.duration}
+                                      </span>
+                                      <span
+                                        className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                          isFree
+                                            ? 'bg-emerald-600 text-white'
+                                            : 'bg-slate-100 text-slate-500'
+                                        }`}
+                                      >
+                                        {busy ? 'Menyimpan...' : isFree ? 'FREE PREVIEW' : 'SUBSCRIPTION'}
+                                      </span>
+                                    </div>
+                                  </label>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
         )}
@@ -2079,17 +2502,35 @@ export const UnifiedAdminPortal: React.FC<UnifiedAdminPortalProps> = ({
                 <div className="space-y-3">
                   {filteredMembers.map((member) => {
                     const enrolled = member.enrolledCourseIds || [];
+                    const memberActiveSub = isSubscriptionActive(member);
                     return (
                       <div
                         key={member.uid}
                         className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
                       >
                         <div className="space-y-1.5 min-w-0">
-                          <h3 className="font-poppins text-sm font-bold text-[#0F172A]">
-                            {member.participantName}
-                          </h3>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="font-poppins text-sm font-bold text-[#0F172A]">
+                              {member.participantName || member.email}
+                            </h3>
+                            {memberActiveSub ? (
+                              <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold inline-flex items-center gap-1">
+                                <LockOpen className="w-3 h-3" />
+                                <span>SUBSCRIPTION AKTIF</span>
+                              </span>
+                            ) : (
+                              <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-bold">
+                                MODE FREE
+                              </span>
+                            )}
+                          </div>
                           <p className="text-xs text-slate-500">
-                            {member.email} · {enrolled.length} Kelas Aktif
+                            {member.email} ·{' '}
+                            {memberActiveSub
+                              ? member.subscriptionExpiresAt
+                                ? `Berlaku s/d ${new Date(member.subscriptionExpiresAt).toLocaleDateString('id-ID')}`
+                                : 'Akses Subscription Penuh'
+                              : 'Hanya Video Preview Mode Free'}
                           </p>
                           <div className="flex flex-wrap gap-1.5 pt-1">
                             {enrolled.map((cid) => {
@@ -2115,7 +2556,7 @@ export const UnifiedAdminPortal: React.FC<UnifiedAdminPortalProps> = ({
                           className="px-3.5 py-2 bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start lg:self-center"
                         >
                           <Edit3 className="w-3.5 h-3.5 text-[#F59E0B]" />
-                          <span>Atur Akses & Nama</span>
+                          <span>Atur Subscription & Profil</span>
                         </button>
                       </div>
                     );
@@ -2615,8 +3056,89 @@ export const UnifiedAdminPortal: React.FC<UnifiedAdminPortalProps> = ({
                   className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
                 />
               </div>
+
+              {/* Subscription Mode Toggle */}
+              <div className="space-y-2.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <p className="text-xs font-semibold text-[#0F172A]">
+                  Status Paket Keanggotaan
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMemberSubPlanDraft('free');
+                      setMemberSubStatusDraft('free');
+                    }}
+                    className={`p-2.5 rounded-lg border text-left text-xs transition-colors cursor-pointer ${
+                      memberSubPlanDraft === 'free'
+                        ? 'border-[#0F172A] bg-white font-bold text-[#0F172A] shadow-2xs'
+                        : 'border-slate-200 bg-white/60 text-slate-600'
+                    }`}
+                  >
+                    <div>Mode Free</div>
+                    <div className="text-[11px] font-normal text-slate-500">
+                      Hanya video gratis terpilih
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMemberSubPlanDraft('subscription');
+                      setMemberSubStatusDraft('active');
+                    }}
+                    className={`p-2.5 rounded-lg border text-left text-xs transition-colors cursor-pointer ${
+                      memberSubPlanDraft === 'subscription'
+                        ? 'border-[#D97706] bg-amber-50 font-bold text-[#0F172A] shadow-2xs'
+                        : 'border-slate-200 bg-white/60 text-slate-600'
+                    }`}
+                  >
+                    <div className="text-[#B45309]">Subscription All-Access</div>
+                    <div className="text-[11px] font-normal text-slate-600">
+                      Buka seluruh kelas & template
+                    </div>
+                  </button>
+                </div>
+
+                {memberSubPlanDraft === 'subscription' && (
+                  <div className="pt-2 space-y-2">
+                    <label className="block text-[11px] font-semibold text-slate-700">
+                      Berlaku Sampai Tanggal (kosongkan = tanpa batas waktu)
+                    </label>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        type="date"
+                        value={memberSubExpiresDraft}
+                        onChange={(e) => setMemberSubExpiresDraft(e.target.value)}
+                        className="px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = new Date(Date.now() + 30 * 86400000)
+                            .toISOString()
+                            .slice(0, 10);
+                          setMemberSubExpiresDraft(next);
+                        }}
+                        className="px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-[11px] font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                      >
+                        +30 Hari
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMemberSubExpiresDraft('')}
+                        className="px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-[11px] font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                      >
+                        Tanpa Batas
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <div className="space-y-2">
-                <p className="text-xs font-semibold text-[#0F172A]">Kelas yang Terbuka</p>
+                <p className="text-xs font-semibold text-[#0F172A]">
+                  Pengecualian Akses Kelas Satuan (Opsional jika Mode Free)
+                </p>
                 <div className="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
                   {courses.map((c) => {
                     const checked = memberCourseIdsDraft.includes(c.id);
@@ -2640,9 +3162,6 @@ export const UnifiedAdminPortal: React.FC<UnifiedAdminPortalProps> = ({
                           />
                           <span className="font-medium text-[#0F172A] truncate">{c.title}</span>
                         </div>
-                        <span className="text-slate-500 tabular-nums shrink-0">
-                          {formatIdr(c.price)}
-                        </span>
                       </label>
                     );
                   })}
@@ -2945,7 +3464,7 @@ export const UnifiedAdminPortal: React.FC<UnifiedAdminPortalProps> = ({
                       </button>
                     </div>
                     {ch.lessons.map((les, lIdx) => (
-                      <div key={les.id} className="grid grid-cols-12 gap-2 pl-2">
+                      <div key={les.id} className="grid grid-cols-12 gap-2 pl-2 items-center">
                         <input
                           type="text"
                           value={les.title}
@@ -2962,7 +3481,7 @@ export const UnifiedAdminPortal: React.FC<UnifiedAdminPortalProps> = ({
                             );
                             setEditingCourse({ ...editingCourse, chapters: next });
                           }}
-                          className="col-span-9 px-2.5 py-1 text-xs bg-white border border-slate-200 rounded-lg"
+                          className="col-span-7 px-2.5 py-1 text-xs bg-white border border-slate-200 rounded-lg"
                         />
                         <input
                           type="text"
@@ -2980,8 +3499,29 @@ export const UnifiedAdminPortal: React.FC<UnifiedAdminPortalProps> = ({
                             );
                             setEditingCourse({ ...editingCourse, chapters: next });
                           }}
-                          className="col-span-3 px-2.5 py-1 text-xs bg-white border border-slate-200 rounded-lg tabular-nums"
+                          className="col-span-2 px-2 py-1 text-xs bg-white border border-slate-200 rounded-lg tabular-nums"
                         />
+                        <label className="col-span-3 inline-flex items-center justify-end gap-1.5 text-[11px] font-semibold text-emerald-800 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(les.isFreePreview)}
+                            onChange={(e) => {
+                              const next = editingCourse.chapters.map((item, i) =>
+                                i !== cIdx
+                                  ? item
+                                  : {
+                                      ...item,
+                                      lessons: item.lessons.map((l, li) =>
+                                        li === lIdx ? { ...l, isFreePreview: e.target.checked } : l
+                                      ),
+                                    }
+                              );
+                              setEditingCourse({ ...editingCourse, chapters: next });
+                            }}
+                            className="accent-emerald-600"
+                          />
+                          <span>Mode Free</span>
+                        </label>
                       </div>
                     ))}
                   </div>

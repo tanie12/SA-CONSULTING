@@ -3,6 +3,7 @@ import {
   AcademyFaqItem,
   AcademyLiveClinic,
   AcademyLmsState,
+  AcademySubscriptionConfig,
   AcademyTemplateFile,
 } from '../types';
 
@@ -999,9 +1000,9 @@ export const ACADEMY_LIVE_CLINICS: AcademyLiveClinic[] = [
 
 export const ACADEMY_FAQS: AcademyFaqItem[] = [
   {
-    question: 'Bagaimana sistem akses kelas di S.A. Consulting Academy?',
+    question: 'Bagaimana perbedaan Mode Free dan Paket Berbayar (Subscription)?',
     answer:
-      'Setelah transaksi dikonfirmasi, seluruh modul video, ringkasan materi, dan bank template dokumen langsung terbuka di Dashboard Member dengan akses seumur hidup (lifetime access), termasuk pembaruan catatan regulasi terbaru tahun 2026.',
+      'Dalam Mode Free, pengunjung maupun akun gratis dapat mencoba menonton video pengantar bertanda Gratis di setiap kelas. Untuk membuka seluruh modul video di semua kelas, mengunduh Bank Template & Checklist dokumen, serta menerbitkan E-Certificate kelulusan, silakan daftar dengan akun Google dan aktifkan Membership Subscription All-Access.',
   },
   {
     question: 'Apakah materi cocok bagi pemilik usaha yang belum memiliki latar belakang hukum?',
@@ -1025,46 +1026,94 @@ export const ACADEMY_FAQS: AcademyFaqItem[] = [
   },
 ];
 
-export const DEFAULT_LMS_STATE: AcademyLmsState = {
-  participantName: 'Budi Santoso, S.E.',
-  enrolledCourseIds: ['course-oss-rba'],
-  completedLessonIds: {
-    'course-oss-rba': ['oss-l1', 'oss-l2'],
-  },
-  activeCourseId: 'course-oss-rba',
-  activeLessonByCourse: {
-    'course-oss-rba': 'oss-l3',
-  },
-  registeredClinicIds: [],
-  purchaseHistory: [
-    {
-      courseId: 'course-oss-rba',
-      paymentMethod: 'Akses Demo Bawaan',
-      purchasedAt: 'Desember 2026',
-      amount: 499000,
-    },
+export const DEFAULT_SUBSCRIPTION_CONFIG: AcademySubscriptionConfig = {
+  id: 'subscription',
+  planName: 'Membership Subscription All-Access',
+  price: 299000,
+  originalPrice: 599000,
+  billingLabel: 'Akses Semua Kelas · 30 Hari',
+  durationDays: 30,
+  badge: 'Semua Kelas Terbuka',
+  description:
+    'Satu langganan untuk membuka seluruh kelas video S.A. Consulting Academy, Bank Template Dokumen siap pakai, pembaruan regulasi 2026, serta E-Certificate kelulusan.',
+  freeModeEnabled: true,
+  freeModeNote:
+    'Akun Mode Free dapat menonton video pengantar berlabel Gratis di setiap kelas tanpa berlangganan.',
+  benefits: [
+    'Akses penuh seluruh kelas & modul video perizinan (OSS RBA, PBG/SLF, Halal/MBG, PT/PMA)',
+    'Unduh seluruh Bank Template & Checklist dokumen resmi (PDF, DOCX, XLSX)',
+    'Update materi & catatan perubahan regulasi terbaru 2026 otomatis terbuka',
+    'Terbitkan E-Certificate kelulusan resmi untuk setiap kelas yang diselesaikan',
   ],
 };
+
+export const DEFAULT_LMS_STATE: AcademyLmsState = {
+  participantName: '',
+  enrolledCourseIds: [],
+  completedLessonIds: {},
+  activeCourseId: 'course-oss-rba',
+  activeLessonByCourse: {},
+  registeredClinicIds: [],
+  purchaseHistory: [],
+  subscriptionPlan: 'free',
+  subscriptionStatus: 'free',
+  subscriptionStartedAt: '',
+  subscriptionExpiresAt: '',
+};
+
+export function isSubscriptionActive(
+  state: Pick<AcademyLmsState, 'subscriptionPlan' | 'subscriptionStatus' | 'subscriptionExpiresAt'>
+): boolean {
+  if (state.subscriptionPlan !== 'subscription' || state.subscriptionStatus !== 'active') {
+    return false;
+  }
+  if (!state.subscriptionExpiresAt) {
+    return true;
+  }
+  const expMs = new Date(state.subscriptionExpiresAt).getTime();
+  if (Number.isNaN(expMs)) return true;
+  return expMs > Date.now();
+}
 
 export function loadAcademyLmsState(): AcademyLmsState {
   try {
     const raw = localStorage.getItem(ACADEMY_STORAGE_KEY);
     if (!raw) return DEFAULT_LMS_STATE;
     const parsed = JSON.parse(raw) as Partial<AcademyLmsState>;
-    const enrolledCourseIds =
-      Array.isArray(parsed.enrolledCourseIds) && parsed.enrolledCourseIds.length > 0
-        ? parsed.enrolledCourseIds
-        : DEFAULT_LMS_STATE.enrolledCourseIds;
+
+    const cleanName =
+      parsed.participantName === 'Budi Santoso, S.E.'
+        ? ''
+        : parsed.participantName || '';
+
+    const rawHistory = Array.isArray(parsed.purchaseHistory) ? parsed.purchaseHistory : [];
+    const hadOnlyLegacyDemo =
+      rawHistory.length === 1 && rawHistory[0]?.paymentMethod === 'Akses Demo Bawaan';
+    const cleanPurchaseHistory = rawHistory.filter(
+      (p) => p.paymentMethod !== 'Akses Demo Bawaan'
+    );
+
+    const enrolledCourseIds = hadOnlyLegacyDemo
+      ? []
+      : Array.isArray(parsed.enrolledCourseIds)
+      ? parsed.enrolledCourseIds
+      : [];
+
     return {
-      participantName: parsed.participantName || DEFAULT_LMS_STATE.participantName,
+      participantName: cleanName,
       enrolledCourseIds,
-      completedLessonIds: parsed.completedLessonIds || DEFAULT_LMS_STATE.completedLessonIds,
-      activeCourseId: parsed.activeCourseId || enrolledCourseIds[0],
-      activeLessonByCourse: parsed.activeLessonByCourse || DEFAULT_LMS_STATE.activeLessonByCourse,
+      completedLessonIds: hadOnlyLegacyDemo ? {} : parsed.completedLessonIds || {},
+      activeCourseId: parsed.activeCourseId || enrolledCourseIds[0] || DEFAULT_LMS_STATE.activeCourseId,
+      activeLessonByCourse: parsed.activeLessonByCourse || {},
       registeredClinicIds: Array.isArray(parsed.registeredClinicIds) ? parsed.registeredClinicIds : [],
-      purchaseHistory: Array.isArray(parsed.purchaseHistory)
-        ? parsed.purchaseHistory
-        : DEFAULT_LMS_STATE.purchaseHistory,
+      purchaseHistory: cleanPurchaseHistory,
+      subscriptionPlan: parsed.subscriptionPlan === 'subscription' ? 'subscription' : 'free',
+      subscriptionStatus:
+        parsed.subscriptionStatus === 'active' || parsed.subscriptionStatus === 'expired'
+          ? parsed.subscriptionStatus
+          : 'free',
+      subscriptionStartedAt: parsed.subscriptionStartedAt || '',
+      subscriptionExpiresAt: parsed.subscriptionExpiresAt || '',
     };
   } catch {
     return DEFAULT_LMS_STATE;

@@ -110,7 +110,7 @@ Berdasarkan Undang-Undang Cipta Kerja dan Peraturan Pemerintah No. 16 Tahun 2021
 S.A. Consulting memiliki tim ahli arsitek dan teknis terlisensi untuk mendampingi sidang SIMBG dan penerbitan PBG & SLF di seluruh Indonesia.
 `,
     author: {
-      name: 'Ir. Budi Santoso, M.T.',
+      name: 'Ir. Hendra Kusuma, M.T.',
       role: 'Senior Building Permit & Safety Consultant',
       avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'
     },
