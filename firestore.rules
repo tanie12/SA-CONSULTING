@@ -1,0 +1,315 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidAdminDocId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 160 && id.matches('^[a-zA-Z0-9._%+\\-@]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Exclusively sutansahlan20@gmail.com can add/remove Admins & Pengurus
+    function isSuperAdmin() {
+      return isSignedIn()
+        && request.auth.token.email == 'sutansahlan20@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    // Super Admin OR any active Admin / Pengurus authorized in /admins
+    function isAdmin() {
+      return isSuperAdmin() || (
+        isVerifiedUser() && (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+          exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
+        )
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidAcademyCourse(data) {
+      return data.keys().hasAll([
+          'id', 'slug', 'title', 'subtitle', 'category', 'price',
+          'moduleCount', 'totalDuration', 'level', 'badge', 'instructor',
+          'coverImage', 'highlights', 'chapters', 'templates',
+          'regulationUpdates', 'certificatePrefix', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'slug', 'title', 'subtitle', 'category', 'price', 'originalPrice',
+          'moduleCount', 'totalDuration', 'level', 'badge', 'instructor',
+          'coverImage', 'highlights', 'chapters', 'templates',
+          'regulationUpdates', 'certificatePrefix', 'deleted', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 140
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 160
+        && data.subtitle is string && data.subtitle.size() >= 5 && data.subtitle.size() <= 500
+        && data.category in ['OSS RBA & Legalitas', 'Bangunan (PBG/SLF)', 'Halal & MBG']
+        && data.price is number && data.price >= 0 && data.price <= 100000000
+        && (!('originalPrice' in data) || (data.originalPrice is number && data.originalPrice >= 0 && data.originalPrice <= 100000000))
+        && data.moduleCount is number && data.moduleCount >= 1 && data.moduleCount <= 100
+        && data.totalDuration is string && data.totalDuration.size() >= 2 && data.totalDuration.size() <= 60
+        && data.level in ['Pemula', 'Menengah', 'Pemula - Menengah', 'Menengah - Lanjutan']
+        && data.badge is string && data.badge.size() >= 2 && data.badge.size() <= 40
+        && data.instructor is map
+        && data.instructor.keys().hasAll(['name', 'role', 'credentials'])
+        && data.instructor.keys().hasOnly(['name', 'role', 'credentials'])
+        && data.instructor.name is string && data.instructor.name.size() >= 2 && data.instructor.name.size() <= 120
+        && data.instructor.role is string && data.instructor.role.size() >= 2 && data.instructor.role.size() <= 120
+        && data.instructor.credentials is string && data.instructor.credentials.size() >= 2 && data.instructor.credentials.size() <= 240
+        && data.coverImage is string && data.coverImage.size() >= 4 && data.coverImage.size() <= 500
+        && data.highlights is list && data.highlights.size() <= 10
+        && (data.highlights.size() == 0 || data.highlights[0] is string)
+        && data.chapters is list && data.chapters.size() >= 1 && data.chapters.size() <= 20
+        && data.chapters[0] is map
+        && data.templates is list && data.templates.size() <= 20
+        && (data.templates.size() == 0 || data.templates[0] is map)
+        && data.regulationUpdates is list && data.regulationUpdates.size() <= 20
+        && (data.regulationUpdates.size() == 0 || data.regulationUpdates[0] is map)
+        && data.certificatePrefix is string && data.certificatePrefix.size() >= 2 && data.certificatePrefix.size() <= 40
+        && (!('deleted' in data) || data.deleted is bool)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAcademyMemberShape(data) {
+      return data.keys().hasAll([
+          'uid', 'email', 'participantName', 'role', 'enrolledCourseIds',
+          'completedLessonIds', 'activeCourseId', 'activeLessonByCourse',
+          'registeredClinicIds', 'purchaseHistory', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'email', 'participantName', 'photoURL', 'role', 'enrolledCourseIds',
+          'completedLessonIds', 'activeCourseId', 'activeLessonByCourse',
+          'registeredClinicIds', 'purchaseHistory', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.participantName is string && data.participantName.size() >= 1 && data.participantName.size() <= 120
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && data.role == 'member'
+        && data.enrolledCourseIds is list && data.enrolledCourseIds.size() <= 50
+        && (data.enrolledCourseIds.size() == 0 || data.enrolledCourseIds[0] is string)
+        && data.completedLessonIds is map
+        && data.activeCourseId is string && data.activeCourseId.size() <= 80
+        && data.activeLessonByCourse is map
+        && data.registeredClinicIds is list && data.registeredClinicIds.size() <= 50
+        && (data.registeredClinicIds.size() == 0 || data.registeredClinicIds[0] is string)
+        && data.purchaseHistory is list && data.purchaseHistory.size() <= 50
+        && (data.purchaseHistory.size() == 0 || data.purchaseHistory[0] is map);
+    }
+
+    function isValidAcademyMemberCreate(data, userId) {
+      return isValidAcademyMemberShape(data)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.email == request.auth.token.email
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAcademyMemberUpdate(newData, oldData) {
+      return isValidAcademyMemberShape(newData)
+        && newData.uid == oldData.uid
+        && newData.email == oldData.email
+        && newData.role == oldData.role
+        && newData.createdAt == oldData.createdAt
+        && newData.updatedAt == request.time;
+    }
+
+    function isValidAcademyClinic(data) {
+      return data.keys().hasAll([
+          'id', 'dateLabel', 'timeLabel', 'topic', 'category',
+          'speaker', 'speakerRole', 'platform', 'remainingSeats',
+          'description', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'dateLabel', 'timeLabel', 'topic', 'category',
+          'speaker', 'speakerRole', 'platform', 'remainingSeats',
+          'description', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.dateLabel is string && data.dateLabel.size() >= 3 && data.dateLabel.size() <= 80
+        && data.timeLabel is string && data.timeLabel.size() >= 3 && data.timeLabel.size() <= 60
+        && data.topic is string && data.topic.size() >= 5 && data.topic.size() <= 200
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 80
+        && data.speaker is string && data.speaker.size() >= 2 && data.speaker.size() <= 120
+        && data.speakerRole is string && data.speakerRole.size() >= 2 && data.speakerRole.size() <= 120
+        && data.platform is string && data.platform.size() >= 2 && data.platform.size() <= 80
+        && data.remainingSeats is number && data.remainingSeats >= 0 && data.remainingSeats <= 1000
+        && data.description is string && data.description.size() >= 5 && data.description.size() <= 500
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAdminUser(data, adminId) {
+      return data.keys().hasAll(['id', 'email', 'name', 'role', 'addedBy', 'addedAt'])
+        && data.keys().hasOnly(['id', 'email', 'name', 'role', 'addedBy', 'addedAt'])
+        && isValidAdminDocId(data.id)
+        && data.id == adminId
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.role in ['admin', 'pengurus']
+        && data.addedBy == 'sutansahlan20@gmail.com'
+        && data.addedAt == request.time;
+    }
+
+    function isValidArticle(data) {
+      return data.keys().hasAll(['id', 'title', 'category', 'content'])
+        && data.keys().hasOnly([
+          'id', 'title', 'slug', 'category', 'excerpt', 'content',
+          'publishedAt', 'readTime', 'imageUrl', 'tags', 'author',
+          'image', 'date', 'featured', 'deleted', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 240
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 100
+        && data.content is string && data.content.size() <= 40000
+        && (!('featured' in data) || data.featured is bool)
+        && (!('deleted' in data) || data.deleted is bool);
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll(['id', 'title', 'category', 'priceStart'])
+        && data.keys().hasOnly([
+          'id', 'numId', 'code', 'title', 'category', 'categoryLabel',
+          'description', 'priceStart', 'duration', 'popular',
+          'features', 'requirements', 'outputDocuments', 'iconName', 'deleted', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 240
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && data.priceStart is number && data.priceStart >= 0 && data.priceStart <= 10000000000
+        && (!('deleted' in data) || data.deleted is bool);
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll(['trackingId', 'clientName', 'companyName', 'serviceName', 'currentStepIndex', 'steps'])
+        && data.keys().hasOnly([
+          'trackingId', 'clientName', 'companyName', 'serviceName',
+          'currentStepIndex', 'estimatedCompletion', 'steps', 'updatedAt'
+        ])
+        && isValidId(data.trackingId)
+        && data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 160
+        && data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 200
+        && data.serviceName is string && data.serviceName.size() >= 1 && data.serviceName.size() <= 240
+        && data.currentStepIndex is number && data.currentStepIndex >= 0 && data.currentStepIndex <= 20
+        && data.steps is list && data.steps.size() <= 20;
+    }
+
+    function isValidGallery(data) {
+      return data.keys().hasAll(['id', 'title', 'category', 'image'])
+        && data.keys().hasOnly([
+          'id', 'title', 'category', 'categoryLabel', 'image',
+          'date', 'client', 'location', 'description', 'deleted', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 40
+        && data.image is string && data.image.size() >= 1 && data.image.size() <= 1000
+        && (!('deleted' in data) || data.deleted is bool);
+    }
+
+    // --- Collection Rules ---
+
+    // Startup connection check document
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Academy Courses: Public catalog read, Admin/Pengurus mutations
+    match /academy_courses/{courseId} {
+      allow get: if isValidId(courseId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(courseId) && isValidAcademyCourse(incoming()) && incoming().id == courseId;
+      allow update: if isAdmin() && isValidId(courseId) && isValidAcademyCourse(incoming()) && incoming().id == existing().id;
+      allow delete: if isAdmin() && isValidId(courseId);
+    }
+
+    // Academy Members: Strict PII isolation, owner read/update, Admin full oversight
+    match /academy_members/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() && isValidId(userId) && isValidAcademyMemberCreate(incoming(), userId);
+      allow update: if isSignedIn() && isValidId(userId) && isValidAcademyMemberUpdate(incoming(), existing()) && (
+        isAdmin() ||
+        (request.auth.uid == userId && isVerifiedUser() && incoming().diff(existing()).affectedKeys().hasOnly([
+          'participantName', 'photoURL', 'enrolledCourseIds', 'completedLessonIds',
+          'activeCourseId', 'activeLessonByCourse', 'registeredClinicIds',
+          'purchaseHistory', 'updatedAt'
+        ]))
+      );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Academy Live Clinics: Public schedule read, Admin/Pengurus mutations
+    match /academy_clinics/{clinicId} {
+      allow get: if isValidId(clinicId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(clinicId) && isValidAcademyClinic(incoming()) && incoming().id == clinicId;
+      allow update: if isAdmin() && isValidId(clinicId) && isValidAcademyClinic(incoming()) && incoming().id == existing().id;
+      allow delete: if isAdmin() && isValidId(clinicId);
+    }
+
+    // Admins & Pengurus RBAC table — ONLY sutansahlan20@gmail.com can manage
+    match /admins/{adminId} {
+      allow get: if isValidAdminDocId(adminId) && (
+        isSuperAdmin() ||
+        (isVerifiedUser() && (request.auth.uid == adminId || request.auth.token.email == adminId))
+      );
+      allow list: if isSuperAdmin();
+      allow create, update: if isSuperAdmin() && isValidAdminDocId(adminId) && isValidAdminUser(incoming(), adminId);
+      allow delete: if isSuperAdmin() && isValidAdminDocId(adminId);
+    }
+
+    // Corporate CMS Collections (Articles, Services & Prices, Orders, Gallery)
+    match /articles/{articleId} {
+      allow get: if isValidId(articleId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(articleId) && isValidArticle(incoming());
+      allow delete: if isAdmin() && isValidId(articleId);
+    }
+
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(serviceId) && isValidService(incoming());
+      allow delete: if isAdmin() && isValidId(serviceId);
+    }
+
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(orderId) && isValidOrder(incoming());
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    match /gallery/{galleryId} {
+      allow get: if isValidId(galleryId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(galleryId) && isValidGallery(incoming());
+      allow delete: if isAdmin() && isValidId(galleryId);
+    }
+  }
+}

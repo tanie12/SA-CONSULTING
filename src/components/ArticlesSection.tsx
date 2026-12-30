@@ -3,7 +3,7 @@ import { ARTICLES_DATA } from '../data/articlesData';
 import { ArticleItem } from '../types';
 import { BookOpen, Search, Clock, Calendar, User, ArrowRight, X, PhoneCall, Tag, Share2 } from 'lucide-react';
 import { FormattedMessage } from './FormattedMessage';
-import { fetchArticles } from '../lib/firebase';
+import { fetchArticles, DATA_UPDATED_EVENT } from '../lib/firebase';
 
 export const ArticlesSection: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('Semua');
@@ -14,12 +14,16 @@ export const ArticlesSection: React.FC = () => {
   useEffect(() => {
     const loadArticles = async () => {
       const items = await fetchArticles();
-      setArticlesList(items.length > 0 ? items : ARTICLES_DATA);
+      setArticlesList(items);
     };
 
     loadArticles();
     window.addEventListener('storage', loadArticles);
-    return () => window.removeEventListener('storage', loadArticles);
+    window.addEventListener(DATA_UPDATED_EVENT, loadArticles);
+    return () => {
+      window.removeEventListener('storage', loadArticles);
+      window.removeEventListener(DATA_UPDATED_EVENT, loadArticles);
+    };
   }, []);
 
   const categories = ['Semua', 'Perizinan Pangan & MBG', 'Dapur MBG & Halal', 'Legalitas Usaha', 'Izin Bangunan', 'Izin TKA & Expat', 'HAKI & Hukum'];
@@ -57,7 +61,7 @@ export const ArticlesSection: React.FC = () => {
 
   // Other articles for "Artikel Terkait" bottom list
   const relatedArticles = selectedArticle
-    ? ARTICLES_DATA.filter((a) => a.id !== selectedArticle.id).slice(0, 3)
+    ? articlesList.filter((a) => a.id !== selectedArticle.id).slice(0, 3)
     : [];
 
   return (

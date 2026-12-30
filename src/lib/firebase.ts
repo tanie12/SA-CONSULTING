@@ -2,185 +2,790 @@ import { initializeApp, getApps, getApp } from 'firebase/app';
 import {
   getFirestore,
   collection,
-  addDoc,
   getDocs,
+  getDoc,
+  getDocFromServer,
   deleteDoc,
   doc,
   setDoc,
+  updateDoc,
   serverTimestamp,
   query,
-  orderBy,
+  limit,
 } from 'firebase/firestore';
-import { getAuth, signInAnonymously, onAuthStateChanged, User } from 'firebase/auth';
-import { ArticleItem, OrderStatus, ServiceItem, GalleryItem } from '../types';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged,
+  User,
+} from 'firebase/auth';
+import firebaseConfig from '../../firebase-applet-config.json';
+import {
+  AcademyClinic,
+  AcademyCourse,
+  AcademyMemberProfile,
+  AdminRole,
+  AdminUserRecord,
+  ArticleItem,
+  GalleryItem,
+  OrderStatus,
+  ServiceItem,
+} from '../types';
 import { ARTICLES_DATA } from '../data/articlesData';
 import { ALL_175_SERVICES } from '../data/servicesData';
 import { DEFAULT_GALLERY_ITEMS } from '../data/galleryData';
+import {
+  ACADEMY_COURSES,
+  ACADEMY_LIVE_CLINICS,
+  DEFAULT_LMS_STATE,
+} from '../data/academyData';
 
-// User's Firebase configuration from old website
-export const firebaseConfig = {
-  apiKey: "AIzaSyBeOxlbVw9oj7hNrhCZa-ZQ9C7llLS1bno",
-  authDomain: "bm-400-english.firebaseapp.com",
-  projectId: "bm-400-english",
-  storageBucket: "bm-400-english.firebasestorage.app",
-  messagingSenderId: "133133083910",
-  appId: "1:133133083910:web:9a238ce4cb240306e6aa87",
-};
-
-// Initialize Firebase App lazily
+// Initialize Firebase App using provisioned firebase-applet-config.json
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-export const db = getFirestore(app);
+export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 
-let currentUser: User | null = null;
+export const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: 'select_account' });
 
-// Authenticate anonymously on startup
-export const initFirebaseAuth = (): Promise<User | null> => {
-  return new Promise((resolve) => {
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        currentUser = user;
-        resolve(user);
-      } else {
-        signInAnonymously(auth)
-          .then((cred) => {
-            currentUser = cred.user;
-            resolve(cred.user);
-          })
-          .catch((err) => {
-            console.warn('Firebase auth warning:', err);
-            resolve(null);
-          });
-      }
-    });
-  });
-};
+export const SUPER_ADMIN_EMAIL = 'sutansahlan20@gmail.com';
+export const DATA_UPDATED_EVENT = 'sa-data-updated';
 
-// ARTICLES HELPER FUNCTIONS
-export const fetchArticles = async (): Promise<ArticleItem[]> => {
+export function emitDataUpdated(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(DATA_UPDATED_EVENT));
+  }
+}
+
+export enum OperationType {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  LIST = 'list',
+  GET = 'get',
+  WRITE = 'write',
+}
+
+export interface FirestoreErrorInfo {
+  error: string;
+  operationType: OperationType;
+  path: string | null;
+  authInfo: {
+    userId?: string | null;
+    email?: string | null;
+    emailVerified?: boolean | null;
+    isAnonymous?: boolean | null;
+    tenantId?: string | null;
+    providerInfo?: {
+      providerId?: string | null;
+      email?: string | null;
+    }[];
+  };
+}
+
+export function handleFirestoreError(
+  error: unknown,
+  operationType: OperationType,
+  path: string | null
+): never {
+  const errInfo: FirestoreErrorInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: auth.currentUser?.uid,
+      email: auth.currentUser?.email,
+      emailVerified: auth.currentUser?.emailVerified,
+      isAnonymous: auth.currentUser?.isAnonymous,
+      tenantId: auth.currentUser?.tenantId,
+      providerInfo:
+        auth.currentUser?.providerData?.map((provider) => ({
+          providerId: provider.providerId,
+          email: provider.email,
+        })) || [],
+    },
+    operationType,
+    path,
+  };
+  console.error('Firestore Error:', JSON.stringify(errInfo));
+  throw new Error(JSON.stringify(errInfo));
+}
+
+// Startup Firestore connection check
+export async function testFirestoreConnection(): Promise<void> {
   try {
-    await initFirebaseAuth();
-    
-    // Try reading from root 'articles' collection
-    const articlesCol = collection(db, 'articles');
-    const snapshot = await getDocs(articlesCol);
-    
-    if (!snapshot.empty) {
-      const items: ArticleItem[] = [];
-      snapshot.forEach((docSnap) => {
-        const data = docSnap.data();
-        items.push({
-          id: docSnap.id,
-          title: data.title || '',
-          slug: data.slug || docSnap.id,
-          category: data.category || 'Legalitas Usaha',
-          excerpt: data.excerpt || '',
-          content: data.content || '',
-          publishedAt: data.publishedAt || data.date || 'Terbaru',
-          readTime: data.readTime || '5 Menit Baca',
-          imageUrl: data.imageUrl || data.image || 'https://images.unsplash.com/photo-1450133064473-71024230f91b?w=800',
-          tags: data.tags || ['Perizinan', 'Legalitas'],
-          author: data.author || {
-            name: 'Tim Legal S.A. Consulting',
-            role: 'Senior Legal Specialist',
-            avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150',
-          },
-        });
-      });
-      
-      // Update local storage
-      localStorage.setItem('sa_consulting_articles', JSON.stringify(items));
-      return items;
+    await getDocFromServer(doc(db, 'test', 'connection'));
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('the client is offline')) {
+      console.error('Please check your Firebase configuration.');
     }
-  } catch (err) {
-    console.warn('Firestore fetch error, falling back to local storage:', err);
+  }
+}
+
+testFirestoreConnection();
+
+function clampStr(val: string | undefined, maxLen: number, fallback = ''): string {
+  const cleaned = (val ?? '').trim();
+  if (!cleaned) return fallback.slice(0, maxLen);
+  return cleaned.slice(0, maxLen);
+}
+
+function sanitizeDocId(raw: string | undefined, prefix: string): string {
+  const cleaned = (raw ?? '')
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]/g, '-')
+    .replace(/-+/g, '-')
+    .slice(0, 128);
+  return cleaned || `${prefix}-${Date.now()}`;
+}
+
+// =========================================================================
+// GOOGLE AUTHENTICATION & EXCLUSIVE SUPER ADMIN / RBAC
+// =========================================================================
+export async function signInWithGoogle(): Promise<User> {
+  const cred = await signInWithPopup(auth, googleProvider);
+  return cred.user;
+}
+
+export async function signOutGoogle(): Promise<void> {
+  await signOut(auth);
+}
+
+export function subscribeAuthState(callback: (user: User | null) => void): () => void {
+  return onAuthStateChanged(auth, callback);
+}
+
+export function checkIsSuperAdmin(user: User | null): boolean {
+  if (!user || !user.email || !user.emailVerified) return false;
+  return user.email.toLowerCase() === SUPER_ADMIN_EMAIL;
+}
+
+export async function checkIsAdmin(user: User | null): Promise<boolean> {
+  if (!user || !user.emailVerified) return false;
+  if (checkIsSuperAdmin(user)) {
+    return true;
+  }
+  try {
+    const byUid = await getDoc(doc(db, 'admins', user.uid));
+    if (byUid.exists()) return true;
+    const cleanEmail = user.email?.trim().toLowerCase();
+    if (cleanEmail) {
+      const byEmail = await getDoc(doc(db, 'admins', cleanEmail));
+      if (byEmail.exists()) return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+export async function fetchAdminUsers(): Promise<AdminUserRecord[]> {
+  const path = 'admins';
+  try {
+    const snap = await getDocs(query(collection(db, path), limit(100)));
+    const list: AdminUserRecord[] = [];
+    snap.forEach((docSnap) => {
+      const d = docSnap.data() as Partial<AdminUserRecord>;
+      list.push({
+        id: docSnap.id,
+        email: d.email || docSnap.id,
+        name: d.name || d.email || 'Pengurus S.A. Consulting',
+        role: d.role === 'pengurus' ? 'pengurus' : 'admin',
+        addedBy: d.addedBy || SUPER_ADMIN_EMAIL,
+        addedAt: d.addedAt,
+      });
+    });
+    return list.sort((a, b) => a.email.localeCompare(b.email));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function addAdminUser(input: {
+  email: string;
+  name: string;
+  role: AdminRole;
+}): Promise<AdminUserRecord> {
+  const cleanEmail = input.email.trim().toLowerCase();
+  if (!cleanEmail || !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(cleanEmail)) {
+    throw new Error('Format alamat email Google tidak valid.');
+  }
+  if (cleanEmail === SUPER_ADMIN_EMAIL) {
+    throw new Error('Email Super Admin utama sudah memiliki akses penuh secara permanen.');
+  }
+  const cleanId = cleanEmail.slice(0, 160);
+  const path = `admins/${cleanId}`;
+  const record: AdminUserRecord = {
+    id: cleanId,
+    email: cleanId,
+    name: clampStr(input.name, 120, cleanEmail.split('@')[0]),
+    role: input.role === 'pengurus' ? 'pengurus' : 'admin',
+    addedBy: SUPER_ADMIN_EMAIL,
+    addedAt: serverTimestamp(),
+  };
+
+  try {
+    await setDoc(doc(db, 'admins', cleanId), record);
+    return record;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function removeAdminUser(adminId: string): Promise<void> {
+  const path = `admins/${adminId}`;
+  try {
+    await deleteDoc(doc(db, 'admins', adminId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+// =========================================================================
+// ACADEMY MEMBER PROFILES & PROGRESS (FIRESTORE)
+// =========================================================================
+export async function fetchOrCreateAcademyMember(user: User): Promise<AcademyMemberProfile> {
+  const path = `academy_members/${user.uid}`;
+  const memberRef = doc(db, 'academy_members', user.uid);
+  try {
+    const snap = await getDoc(memberRef);
+    if (snap.exists()) {
+      const data = snap.data() as AcademyMemberProfile;
+      return {
+        uid: data.uid || user.uid,
+        email: data.email || user.email || '',
+        participantName: clampStr(
+          data.participantName || user.displayName || undefined,
+          120,
+          'Peserta S.A. Academy'
+        ),
+        photoURL: clampStr(data.photoURL || user.photoURL || undefined, 500, ''),
+        role: 'member',
+        enrolledCourseIds: Array.isArray(data.enrolledCourseIds)
+          ? data.enrolledCourseIds.slice(0, 50)
+          : DEFAULT_LMS_STATE.enrolledCourseIds,
+        completedLessonIds: data.completedLessonIds || DEFAULT_LMS_STATE.completedLessonIds,
+        activeCourseId: clampStr(data.activeCourseId, 80, DEFAULT_LMS_STATE.activeCourseId),
+        activeLessonByCourse: data.activeLessonByCourse || DEFAULT_LMS_STATE.activeLessonByCourse,
+        registeredClinicIds: Array.isArray(data.registeredClinicIds)
+          ? data.registeredClinicIds.slice(0, 50)
+          : [],
+        purchaseHistory: Array.isArray(data.purchaseHistory)
+          ? data.purchaseHistory.slice(0, 50)
+          : [],
+        createdAt: data.createdAt,
+        updatedAt: data.updatedAt,
+      };
+    }
+
+    const safeName = clampStr(
+      user.displayName || user.email?.split('@')[0] || undefined,
+      120,
+      'Peserta S.A. Academy'
+    );
+    const safeEmail = clampStr(user.email || undefined, 160, 'member@saconsulting.asia');
+    const safePhoto = clampStr(user.photoURL || undefined, 500, '');
+
+    const newProfile: AcademyMemberProfile = {
+      uid: user.uid,
+      email: safeEmail,
+      participantName: safeName,
+      photoURL: safePhoto,
+      role: 'member',
+      enrolledCourseIds: DEFAULT_LMS_STATE.enrolledCourseIds.slice(0, 50),
+      completedLessonIds: DEFAULT_LMS_STATE.completedLessonIds,
+      activeCourseId: clampStr(DEFAULT_LMS_STATE.activeCourseId, 80, ''),
+      activeLessonByCourse: DEFAULT_LMS_STATE.activeLessonByCourse,
+      registeredClinicIds: [],
+      purchaseHistory: DEFAULT_LMS_STATE.purchaseHistory.slice(0, 50),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+
+    await setDoc(memberRef, newProfile);
+    return newProfile;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function updateAcademyMember(
+  uid: string,
+  patch: Partial<
+    Pick<
+      AcademyMemberProfile,
+      | 'participantName'
+      | 'photoURL'
+      | 'enrolledCourseIds'
+      | 'completedLessonIds'
+      | 'activeCourseId'
+      | 'activeLessonByCourse'
+      | 'registeredClinicIds'
+      | 'purchaseHistory'
+    >
+  >
+): Promise<void> {
+  const path = `academy_members/${uid}`;
+  const cleanPatch: Record<string, unknown> = {
+    updatedAt: serverTimestamp(),
+  };
+
+  if (patch.participantName !== undefined) {
+    cleanPatch.participantName = clampStr(patch.participantName, 120, 'Peserta S.A. Academy');
+  }
+  if (patch.photoURL !== undefined) {
+    cleanPatch.photoURL = clampStr(patch.photoURL, 500, '');
+  }
+  if (patch.enrolledCourseIds !== undefined) {
+    cleanPatch.enrolledCourseIds = patch.enrolledCourseIds.slice(0, 50);
+  }
+  if (patch.completedLessonIds !== undefined) {
+    cleanPatch.completedLessonIds = patch.completedLessonIds;
+  }
+  if (patch.activeCourseId !== undefined) {
+    cleanPatch.activeCourseId = clampStr(patch.activeCourseId, 80, '');
+  }
+  if (patch.activeLessonByCourse !== undefined) {
+    cleanPatch.activeLessonByCourse = patch.activeLessonByCourse;
+  }
+  if (patch.registeredClinicIds !== undefined) {
+    cleanPatch.registeredClinicIds = patch.registeredClinicIds.slice(0, 50);
+  }
+  if (patch.purchaseHistory !== undefined) {
+    cleanPatch.purchaseHistory = patch.purchaseHistory.slice(0, 50);
   }
 
-  // Fallback to localStorage or default constant
+  try {
+    await updateDoc(doc(db, 'academy_members', uid), cleanPatch);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function fetchAllAcademyMembers(): Promise<AcademyMemberProfile[]> {
+  const path = 'academy_members';
+  try {
+    const q = query(collection(db, path), limit(100));
+    const snap = await getDocs(q);
+    const list: AcademyMemberProfile[] = [];
+    snap.forEach((docSnap) => {
+      const data = docSnap.data() as AcademyMemberProfile;
+      list.push({
+        ...data,
+        uid: docSnap.id,
+        enrolledCourseIds: Array.isArray(data.enrolledCourseIds) ? data.enrolledCourseIds : [],
+        completedLessonIds: data.completedLessonIds || {},
+        registeredClinicIds: Array.isArray(data.registeredClinicIds) ? data.registeredClinicIds : [],
+        purchaseHistory: Array.isArray(data.purchaseHistory) ? data.purchaseHistory : [],
+      });
+    });
+    return list;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function adminUpdateMemberAccess(
+  uid: string,
+  patch: Partial<
+    Pick<AcademyMemberProfile, 'enrolledCourseIds' | 'participantName' | 'registeredClinicIds'>
+  >
+): Promise<void> {
+  const path = `academy_members/${uid}`;
+  const cleanPatch: Record<string, unknown> = {
+    updatedAt: serverTimestamp(),
+  };
+  if (patch.enrolledCourseIds !== undefined) {
+    cleanPatch.enrolledCourseIds = patch.enrolledCourseIds.slice(0, 50);
+  }
+  if (patch.participantName !== undefined) {
+    cleanPatch.participantName = clampStr(patch.participantName, 120, 'Peserta S.A. Academy');
+  }
+  if (patch.registeredClinicIds !== undefined) {
+    cleanPatch.registeredClinicIds = patch.registeredClinicIds.slice(0, 50);
+  }
+  try {
+    await updateDoc(doc(db, 'academy_members', uid), cleanPatch);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+// =========================================================================
+// ACADEMY COURSES & LIVE CLINICS (FIRESTORE + DEFAULT MERGE)
+// =========================================================================
+export async function fetchAcademyCourses(): Promise<AcademyCourse[]> {
+  const path = 'academy_courses';
+  try {
+    const snap = await getDocs(query(collection(db, path), limit(50)));
+    if (snap.empty) {
+      return ACADEMY_COURSES;
+    }
+    const courseMap = new Map<string, AcademyCourse>();
+    ACADEMY_COURSES.forEach((def) => courseMap.set(def.id, def));
+    snap.forEach((docSnap) => {
+      const data = docSnap.data() as AcademyCourse;
+      courseMap.set(docSnap.id, { ...data, id: docSnap.id });
+    });
+
+    return Array.from(courseMap.values()).filter((c) => !c.deleted);
+  } catch (error) {
+    console.warn('fetchAcademyCourses fallback to defaults:', error);
+    return ACADEMY_COURSES;
+  }
+}
+
+export async function saveAcademyCourse(course: AcademyCourse): Promise<void> {
+  const cleanId = sanitizeDocId(course.id, 'course');
+  const path = `academy_courses/${cleanId}`;
+  const safeChapters =
+    course.chapters.length > 0
+      ? course.chapters.slice(0, 20)
+      : [
+          {
+            id: `${cleanId}-ch1`,
+            title: 'Bab 1: Pengantar & Kerangka Regulasi',
+            lessons: [
+              {
+                id: `${cleanId}-l1`,
+                title: 'Pengantar Materi & Checklist Persyaratan',
+                duration: '15:00',
+                isFreePreview: true,
+                summaryPoints: ['Poin pembahasan utama materi kelas.'],
+                regulationNote: 'Disesuaikan dengan pembaruan regulasi tahun 2026.',
+                templates: [],
+              },
+            ],
+          },
+        ];
+
+  const computedModules = Math.max(
+    1,
+    Math.min(
+      100,
+      safeChapters.reduce((sum, ch) => sum + ch.lessons.length, 0) || course.moduleCount || 1
+    )
+  );
+
+  try {
+    const cleanPayload: Record<string, unknown> = {
+      id: cleanId,
+      slug: clampStr(course.slug || cleanId, 140, cleanId),
+      title: clampStr(course.title, 160, 'Kelas Baru S.A. Academy'),
+      subtitle: clampStr(course.subtitle, 500, 'Materi pelatihan teknis perizinan usaha oleh praktisi.'),
+      category: course.category,
+      price: Math.max(0, Math.min(100000000, Number(course.price) || 0)),
+      moduleCount: computedModules,
+      totalDuration: clampStr(course.totalDuration, 60, '4 Jam'),
+      level: course.level,
+      badge: clampStr(course.badge, 40, 'Updated 2026'),
+      instructor: {
+        name: clampStr(course.instructor?.name, 120, 'Tim Praktisi S.A. Consulting'),
+        role: clampStr(course.instructor?.role, 120, 'Senior Licensing Consultant'),
+        credentials: clampStr(
+          course.instructor?.credentials,
+          240,
+          'Praktisi Perizinan PT. Sinergi Anugrah Nusantara'
+        ),
+      },
+      coverImage: clampStr(
+        course.coverImage,
+        500,
+        '/src/assets/images/course_oss_rba_1798525462392.jpg'
+      ),
+      highlights: (course.highlights || [])
+        .map((h) => h.trim())
+        .filter(Boolean)
+        .slice(0, 10),
+      chapters: safeChapters,
+      templates: (course.templates || []).slice(0, 20),
+      regulationUpdates: (course.regulationUpdates || []).slice(0, 20),
+      certificatePrefix: clampStr(course.certificatePrefix, 40, 'SAC-ACAD'),
+      deleted: Boolean(course.deleted),
+      updatedAt: serverTimestamp(),
+    };
+    if (typeof course.originalPrice === 'number' && course.originalPrice > 0) {
+      cleanPayload.originalPrice = Math.min(100000000, Number(course.originalPrice));
+    }
+    await setDoc(doc(db, 'academy_courses', cleanId), cleanPayload);
+    emitDataUpdated();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteAcademyCourse(courseId: string): Promise<void> {
+  const path = `academy_courses/${courseId}`;
+  const builtIn = ACADEMY_COURSES.find((d) => d.id === courseId);
+  try {
+    if (builtIn) {
+      await saveAcademyCourse({ ...builtIn, deleted: true });
+    } else {
+      await deleteDoc(doc(db, 'academy_courses', courseId));
+      emitDataUpdated();
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function fetchAcademyClinics(): Promise<AcademyClinic[]> {
+  const path = 'academy_clinics';
+  try {
+    const snap = await getDocs(query(collection(db, path), limit(50)));
+    if (snap.empty) {
+      return ACADEMY_LIVE_CLINICS;
+    }
+    const firestoreClinics = new Map<string, AcademyClinic>();
+    snap.forEach((docSnap) => {
+      const data = docSnap.data() as AcademyClinic;
+      firestoreClinics.set(docSnap.id, { ...data, id: docSnap.id });
+    });
+
+    const merged: AcademyClinic[] = ACADEMY_LIVE_CLINICS.map(
+      (def) => firestoreClinics.get(def.id) || def
+    );
+    firestoreClinics.forEach((clinic, id) => {
+      if (!ACADEMY_LIVE_CLINICS.some((d) => d.id === id)) {
+        merged.push(clinic);
+      }
+    });
+    return merged;
+  } catch (error) {
+    console.warn('fetchAcademyClinics fallback to defaults:', error);
+    return ACADEMY_LIVE_CLINICS;
+  }
+}
+
+export async function saveAcademyClinic(clinic: AcademyClinic): Promise<void> {
+  const cleanId = sanitizeDocId(clinic.id, 'clinic');
+  const path = `academy_clinics/${cleanId}`;
+  try {
+    await setDoc(doc(db, 'academy_clinics', cleanId), {
+      id: cleanId,
+      dateLabel: clampStr(clinic.dateLabel, 80, 'Jadwal Terbaru'),
+      timeLabel: clampStr(clinic.timeLabel, 60, '19:00 WIB'),
+      topic: clampStr(clinic.topic, 200, 'Sesi Bedah Kasus Perizinan'),
+      category: clampStr(clinic.category, 80, 'OSS RBA'),
+      speaker: clampStr(clinic.speaker, 120, 'Konsultan Senior S.A. Consulting'),
+      speakerRole: clampStr(clinic.speakerRole, 120, 'Praktisi Perizinan'),
+      platform: clampStr(clinic.platform, 80, 'Zoom Meeting Interaktif'),
+      remainingSeats: Math.max(0, Math.min(1000, Number(clinic.remainingSeats) || 0)),
+      description: clampStr(
+        clinic.description,
+        500,
+        'Sesi tanya jawab langsung bersama mentor S.A. Consulting.'
+      ),
+      updatedAt: serverTimestamp(),
+    });
+    emitDataUpdated();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+// =========================================================================
+// CORPORATE CMS: ARTICLES, ORDERS, SERVICES & PRICES, GALLERY
+// (Merge Firestore documents over built-in defaults + soft-delete tombstones)
+// =========================================================================
+function normalizeArticleDoc(id: string, data: Record<string, unknown>): ArticleItem {
+  const authorObj = (data.author as ArticleItem['author']) || undefined;
+  return {
+    id,
+    title: String(data.title || 'Artikel S.A. Consulting'),
+    slug: String(data.slug || id),
+    category: String(data.category || 'Legalitas Usaha'),
+    excerpt: String(data.excerpt || ''),
+    content: String(data.content || ''),
+    publishedAt: String(data.publishedAt || data.date || 'Terbaru'),
+    readTime: String(data.readTime || '5 Menit Baca'),
+    imageUrl: String(
+      data.imageUrl || data.image || '/src/assets/images/course_oss_rba_1798525462392.jpg'
+    ),
+    tags: Array.isArray(data.tags) ? (data.tags as string[]) : ['Perizinan', 'Legalitas'],
+    featured: typeof data.featured === 'boolean' ? data.featured : undefined,
+    deleted: Boolean(data.deleted),
+    author: authorObj && authorObj.name
+      ? authorObj
+      : {
+          name: 'Tim Legal S.A. Consulting',
+          role: 'Senior Legal Specialist',
+          avatar: '/logo.png',
+        },
+  };
+}
+
+export const fetchArticles = async (): Promise<ArticleItem[]> => {
+  try {
+    const articlesCol = collection(db, 'articles');
+    const snapshot = await getDocs(query(articlesCol, limit(100)));
+
+    const mergedMap = new Map<string, ArticleItem>();
+    ARTICLES_DATA.forEach((def) => mergedMap.set(def.id, def));
+
+    if (!snapshot.empty) {
+      snapshot.forEach((docSnap) => {
+        const normalized = normalizeArticleDoc(
+          docSnap.id,
+          docSnap.data() as Record<string, unknown>
+        );
+        mergedMap.set(docSnap.id, normalized);
+      });
+    }
+
+    const active = Array.from(mergedMap.values()).filter((a) => !a.deleted);
+    localStorage.setItem('sa_consulting_articles', JSON.stringify(active));
+    return active;
+  } catch (err) {
+    console.warn('Firestore articles fetch fallback to local storage:', err);
+  }
+
   const localSaved = localStorage.getItem('sa_consulting_articles');
   if (localSaved) {
     try {
-      return JSON.parse(localSaved);
-    } catch (e) {
+      const parsed = JSON.parse(localSaved) as ArticleItem[];
+      return parsed.filter((a) => !a.deleted);
+    } catch {
       return ARTICLES_DATA;
     }
   }
   return ARTICLES_DATA;
 };
 
-export const saveArticle = async (article: Partial<ArticleItem>, isNew: boolean): Promise<ArticleItem[]> => {
-  const localSavedStr = localStorage.getItem('sa_consulting_articles');
-  let currentArticles: ArticleItem[] = localSavedStr ? JSON.parse(localSavedStr) : ARTICLES_DATA;
+export const saveArticle = async (
+  article: Partial<ArticleItem>,
+  isNew: boolean
+): Promise<ArticleItem[]> => {
+  const cleanId = sanitizeDocId(article.id, 'art');
+  const title = clampStr(article.title, 240, 'Judul Artikel Baru');
+  const category = clampStr(article.category, 100, 'Dapur MBG & Halal');
+  const content = clampStr(article.content, 40000, title);
 
-  const newId = article.id || `art-${Date.now()}`;
   const completeArticle: ArticleItem = {
-    id: newId,
-    title: article.title || 'Judul Artikel Baru',
-    slug: (article.title || 'artikel-baru').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-    category: article.category || 'Dapur MBG & Halal',
-    excerpt: article.excerpt || '',
-    content: article.content || '',
-    author: article.author || {
-      name: 'Tim Legal S.A. Consulting',
-      role: 'Konsultan Perizinan Utama',
-      avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150',
+    id: cleanId,
+    title,
+    slug: clampStr(
+      article.slug ||
+        title
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, ''),
+      180,
+      cleanId
+    ),
+    category,
+    excerpt: clampStr(article.excerpt, 600, ''),
+    content,
+    author: {
+      name: clampStr(article.author?.name, 120, 'Tim Legal S.A. Consulting'),
+      role: clampStr(article.author?.role, 120, 'Konsultan Perizinan Utama'),
+      avatar: clampStr(article.author?.avatar, 500, '/logo.png'),
     },
-    publishedAt: article.publishedAt || new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
-    readTime: article.readTime || '5 Menit Baca',
-    imageUrl: article.imageUrl || 'https://images.unsplash.com/photo-1450133064473-71024230f91b?w=800',
-    tags: article.tags && article.tags.length > 0 ? article.tags : ['Perizinan', 'Legalitas'],
+    publishedAt: clampStr(
+      article.publishedAt,
+      80,
+      new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+    ),
+    readTime: clampStr(article.readTime, 60, '5 Menit Baca'),
+    imageUrl: clampStr(
+      article.imageUrl,
+      1000,
+      '/src/assets/images/course_oss_rba_1798525462392.jpg'
+    ),
+    tags:
+      article.tags && article.tags.length > 0
+        ? article.tags.slice(0, 12)
+        : ['Perizinan', 'Legalitas'],
+    featured: Boolean(article.featured),
+    deleted: false,
   };
 
-  if (isNew) {
-    currentArticles = [completeArticle, ...currentArticles];
-  } else {
-    currentArticles = currentArticles.map((a) => (a.id === newId ? completeArticle : a));
-  }
-
-  // Sync to localStorage
-  localStorage.setItem('sa_consulting_articles', JSON.stringify(currentArticles));
-
-  // Sync to Firestore
+  const path = `articles/${cleanId}`;
   try {
-    await initFirebaseAuth();
-    const docRef = doc(db, 'articles', newId);
-    await setDoc(docRef, {
+    await setDoc(doc(db, 'articles', cleanId), {
       ...completeArticle,
       image: completeArticle.imageUrl,
       date: completeArticle.publishedAt,
       updatedAt: Date.now(),
     });
   } catch (err) {
-    console.warn('Firestore article sync error:', err);
+    handleFirestoreError(err, OperationType.WRITE, path);
   }
 
-  return currentArticles;
+  const currentList = await fetchArticles();
+  const nextList = isNew
+    ? [completeArticle, ...currentList.filter((a) => a.id !== cleanId)]
+    : currentList.map((a) => (a.id === cleanId ? completeArticle : a));
+
+  localStorage.setItem('sa_consulting_articles', JSON.stringify(nextList));
+  emitDataUpdated();
+  return nextList;
 };
 
 export const deleteArticle = async (id: string): Promise<ArticleItem[]> => {
-  const localSavedStr = localStorage.getItem('sa_consulting_articles');
-  let currentArticles: ArticleItem[] = localSavedStr ? JSON.parse(localSavedStr) : ARTICLES_DATA;
-  currentArticles = currentArticles.filter((a) => a.id !== id);
-
-  localStorage.setItem('sa_consulting_articles', JSON.stringify(currentArticles));
+  const path = `articles/${id}`;
+  const builtIn = ARTICLES_DATA.find((a) => a.id === id);
 
   try {
-    await initFirebaseAuth();
-    const docRef = doc(db, 'articles', id);
-    await deleteDoc(docRef);
+    if (builtIn) {
+      await setDoc(doc(db, 'articles', id), {
+        id: builtIn.id,
+        title: clampStr(builtIn.title, 240, 'Deleted'),
+        category: clampStr(builtIn.category, 100, 'Legalitas'),
+        content: clampStr(builtIn.content, 40000, 'Deleted'),
+        deleted: true,
+        updatedAt: Date.now(),
+      });
+    } else {
+      await deleteDoc(doc(db, 'articles', id));
+    }
   } catch (err) {
-    console.warn('Firestore article delete error:', err);
+    handleFirestoreError(err, OperationType.DELETE, path);
   }
 
-  return currentArticles;
+  const nextList = (await fetchArticles()).filter((a) => a.id !== id);
+  localStorage.setItem('sa_consulting_articles', JSON.stringify(nextList));
+  emitDataUpdated();
+  return nextList;
 };
 
-// ORDERS / TRACKING HELPER FUNCTIONS
+export const fetchOrderByTrackingId = async (trackingId: string): Promise<OrderStatus | null> => {
+  const cleanId = trackingId.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '-');
+  if (!cleanId) return null;
+  try {
+    const snap = await getDoc(doc(db, 'orders', cleanId));
+    if (snap.exists()) {
+      const data = snap.data();
+      return {
+        trackingId: snap.id,
+        clientName: data.clientName || 'Nama Klien',
+        companyName: data.companyName || 'PT / CV Pemohon',
+        serviceName: data.serviceName || 'Layanan Perizinan Legalitas',
+        currentStepIndex: data.currentStepIndex ?? 0,
+        estimatedCompletion: data.estimatedCompletion || '3 Hari Kerja',
+        steps: data.steps || [],
+      };
+    }
+  } catch (err) {
+    console.warn('Firestore order lookup warning:', err);
+  }
+
+  const savedOrdersStr = localStorage.getItem('sa_consulting_orders');
+  if (savedOrdersStr) {
+    try {
+      const list = JSON.parse(savedOrdersStr) as OrderStatus[];
+      return list.find((o) => o.trackingId.toUpperCase() === cleanId) || null;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+};
+
 export const fetchOrders = async (): Promise<OrderStatus[]> => {
   try {
-    await initFirebaseAuth();
     const ordersCol = collection(db, 'orders');
-    const snapshot = await getDocs(ordersCol);
+    const snapshot = await getDocs(query(ordersCol, limit(100)));
 
     if (!snapshot.empty) {
       const items: OrderStatus[] = [];
@@ -201,14 +806,14 @@ export const fetchOrders = async (): Promise<OrderStatus[]> => {
       return items;
     }
   } catch (err) {
-    console.warn('Firestore orders fetch error:', err);
+    console.warn('Firestore orders fetch warning:', err);
   }
 
   const savedOrdersStr = localStorage.getItem('sa_consulting_orders');
   if (savedOrdersStr) {
     try {
       return JSON.parse(savedOrdersStr);
-    } catch (e) {
+    } catch {
       return [];
     }
   }
@@ -216,270 +821,334 @@ export const fetchOrders = async (): Promise<OrderStatus[]> => {
 };
 
 export const saveOrder = async (order: OrderStatus): Promise<OrderStatus[]> => {
-  const savedOrdersStr = localStorage.getItem('sa_consulting_orders');
-  let currentOrders: OrderStatus[] = savedOrdersStr ? JSON.parse(savedOrdersStr) : [];
+  const cleanId = sanitizeDocId(order.trackingId.toUpperCase(), 'SA-2026');
+  const cleanOrder: OrderStatus = {
+    trackingId: cleanId,
+    clientName: clampStr(order.clientName, 160, 'Pemohon'),
+    companyName: clampStr(order.companyName, 200, 'PT / CV Pemohon'),
+    serviceName: clampStr(order.serviceName, 240, 'Layanan Perizinan Legalitas'),
+    currentStepIndex: Math.max(0, Math.min(20, Number(order.currentStepIndex) || 0)),
+    estimatedCompletion: clampStr(order.estimatedCompletion, 120, '3 Hari Kerja'),
+    steps: (order.steps || []).slice(0, 20),
+  };
 
-  const existingIdx = currentOrders.findIndex((o) => o.trackingId.toUpperCase() === order.trackingId.toUpperCase());
-  if (existingIdx >= 0) {
-    currentOrders[existingIdx] = order;
-  } else {
-    currentOrders = [order, ...currentOrders];
-  }
-
-  localStorage.setItem('sa_consulting_orders', JSON.stringify(currentOrders));
-
+  const path = `orders/${cleanId}`;
   try {
-    await initFirebaseAuth();
-    const docRef = doc(db, 'orders', order.trackingId.toUpperCase());
-    await setDoc(docRef, {
-      ...order,
+    await setDoc(doc(db, 'orders', cleanId), {
+      ...cleanOrder,
       updatedAt: Date.now(),
     });
   } catch (err) {
-    console.warn('Firestore order sync error:', err);
+    handleFirestoreError(err, OperationType.WRITE, path);
   }
 
-  return currentOrders;
+  const savedOrdersStr = localStorage.getItem('sa_consulting_orders');
+  let currentOrders: OrderStatus[] = [];
+  if (savedOrdersStr) {
+    try {
+      currentOrders = JSON.parse(savedOrdersStr);
+    } catch {
+      currentOrders = [];
+    }
+  }
+
+  const existingIdx = currentOrders.findIndex(
+    (o) => o.trackingId.toUpperCase() === cleanId
+  );
+  if (existingIdx >= 0) {
+    currentOrders[existingIdx] = cleanOrder;
+  } else {
+    currentOrders = [cleanOrder, ...currentOrders];
+  }
+
+  localStorage.setItem('sa_consulting_orders', JSON.stringify(currentOrders));
+  emitDataUpdated();
+  return fetchOrders();
 };
 
 export const deleteOrder = async (trackingId: string): Promise<OrderStatus[]> => {
-  const savedOrdersStr = localStorage.getItem('sa_consulting_orders');
-  let currentOrders: OrderStatus[] = savedOrdersStr ? JSON.parse(savedOrdersStr) : [];
-  currentOrders = currentOrders.filter((o) => o.trackingId.toUpperCase() !== trackingId.toUpperCase());
-
-  localStorage.setItem('sa_consulting_orders', JSON.stringify(currentOrders));
-
+  const cleanId = trackingId.toUpperCase();
+  const path = `orders/${cleanId}`;
   try {
-    await initFirebaseAuth();
-    const docRef = doc(db, 'orders', trackingId.toUpperCase());
-    await deleteDoc(docRef);
+    await deleteDoc(doc(db, 'orders', cleanId));
   } catch (err) {
-    console.warn('Firestore order delete error:', err);
+    handleFirestoreError(err, OperationType.DELETE, path);
   }
 
+  const savedOrdersStr = localStorage.getItem('sa_consulting_orders');
+  let currentOrders: OrderStatus[] = [];
+  if (savedOrdersStr) {
+    try {
+      currentOrders = JSON.parse(savedOrdersStr);
+    } catch {
+      currentOrders = [];
+    }
+  }
+  currentOrders = currentOrders.filter((o) => o.trackingId.toUpperCase() !== cleanId);
+  localStorage.setItem('sa_consulting_orders', JSON.stringify(currentOrders));
+  emitDataUpdated();
   return currentOrders;
 };
 
-// SERVICES HELPER FUNCTIONS
+function normalizeServiceDoc(id: string, data: Record<string, unknown>): ServiceItem {
+  return {
+    id,
+    numId: String(data.numId || '000'),
+    code: String(data.code || 'SVC-000'),
+    title: String(data.title || ''),
+    category: (data.category as ServiceItem['category']) || 'legalitas-usaha',
+    categoryLabel: String(data.categoryLabel || 'Legalitas Usaha'),
+    description: String(data.description || ''),
+    priceStart: Math.max(0, Number(data.priceStart) || 0),
+    duration: String(data.duration || '3-5 Hari Kerja'),
+    popular: Boolean(data.popular),
+    features: Array.isArray(data.features) ? (data.features as string[]) : [],
+    requirements: Array.isArray(data.requirements) ? (data.requirements as string[]) : [],
+    outputDocuments: Array.isArray(data.outputDocuments) ? (data.outputDocuments as string[]) : [],
+    iconName: String(data.iconName || 'ShieldCheck'),
+    deleted: Boolean(data.deleted),
+  };
+}
+
 export const fetchServices = async (): Promise<ServiceItem[]> => {
   try {
-    await initFirebaseAuth();
     const servicesCol = collection(db, 'services');
-    const snapshot = await getDocs(servicesCol);
+    const snapshot = await getDocs(query(servicesCol, limit(300)));
+
+    const mergedMap = new Map<string, ServiceItem>();
+    ALL_175_SERVICES.forEach((def) => mergedMap.set(def.id, def));
 
     if (!snapshot.empty) {
-      const items: ServiceItem[] = [];
       snapshot.forEach((docSnap) => {
-        const data = docSnap.data();
-        items.push({
-          id: docSnap.id,
-          numId: data.numId || '000',
-          code: data.code || 'SVC-000',
-          title: data.title || '',
-          category: data.category || 'legalitas-usaha',
-          categoryLabel: data.categoryLabel || 'Legalitas Usaha',
-          description: data.description || '',
-          priceStart: Number(data.priceStart) || 0,
-          duration: data.duration || '3-5 Hari Kerja',
-          popular: data.popular || false,
-          features: data.features || [],
-          requirements: data.requirements || [],
-          outputDocuments: data.outputDocuments || [],
-          iconName: data.iconName || 'ShieldCheck',
-        });
+        const normalized = normalizeServiceDoc(
+          docSnap.id,
+          docSnap.data() as Record<string, unknown>
+        );
+        mergedMap.set(docSnap.id, normalized);
       });
-
-      localStorage.setItem('sa_consulting_services', JSON.stringify(items));
-      return items;
     }
+
+    const active = Array.from(mergedMap.values()).filter((s) => !s.deleted);
+    localStorage.setItem('sa_consulting_services', JSON.stringify(active));
+    return active;
   } catch (err) {
-    console.warn('Firestore services fetch error:', err);
+    console.warn('Firestore services fetch fallback:', err);
   }
 
   const savedServicesStr = localStorage.getItem('sa_consulting_services');
   if (savedServicesStr) {
     try {
-      return JSON.parse(savedServicesStr);
-    } catch (e) {
+      const parsed = JSON.parse(savedServicesStr) as ServiceItem[];
+      return parsed.filter((s) => !s.deleted);
+    } catch {
       return ALL_175_SERVICES;
     }
   }
   return ALL_175_SERVICES;
 };
 
-export const saveService = async (service: Partial<ServiceItem>, isNew: boolean): Promise<ServiceItem[]> => {
-  const savedServicesStr = localStorage.getItem('sa_consulting_services');
-  let currentServices: ServiceItem[] = savedServicesStr ? JSON.parse(savedServicesStr) : ALL_175_SERVICES;
-
-  const newId = service.id || `svc-${Date.now()}`;
+export const saveService = async (
+  service: Partial<ServiceItem>,
+  isNew: boolean
+): Promise<ServiceItem[]> => {
+  const cleanId = sanitizeDocId(service.id, 'svc');
   const completeService: ServiceItem = {
-    id: newId,
-    numId: service.numId || String(currentServices.length + 1).padStart(3, '0'),
-    code: service.code || `LGL-CUSTOM-${Date.now().toString().slice(-4)}`,
-    title: service.title || 'Layanan Perizinan Baru',
-    category: service.category || 'legalitas-usaha',
-    categoryLabel: service.categoryLabel || 'Legalitas Usaha',
-    description: service.description || '',
-    priceStart: Number(service.priceStart) || 0,
-    duration: service.duration || '3-5 Hari Kerja',
-    popular: service.popular || false,
-    features: service.features || ['Konsultasi Legalitas Gratis', 'Proses Cepat & Transparan'],
-    requirements: service.requirements || ['KTP & NPWP Pemohon', 'Draft Dokumen Legal'],
-    outputDocuments: service.outputDocuments || ['Dokumen Resmi Legalitas'],
-    iconName: service.iconName || 'ShieldCheck',
+    id: cleanId,
+    numId: clampStr(service.numId, 20, '000'),
+    code: clampStr(service.code, 40, `LGL-${Date.now().toString().slice(-4)}`),
+    title: clampStr(service.title, 240, 'Layanan Perizinan Baru'),
+    category: (service.category || 'legalitas-usaha') as ServiceItem['category'],
+    categoryLabel: clampStr(service.categoryLabel, 120, 'Legalitas Usaha'),
+    description: clampStr(service.description, 1500, ''),
+    priceStart: Math.max(0, Math.min(10000000000, Number(service.priceStart) || 0)),
+    duration: clampStr(service.duration, 80, '3-5 Hari Kerja'),
+    popular: Boolean(service.popular),
+    features:
+      service.features && service.features.length > 0
+        ? service.features.slice(0, 20)
+        : ['Konsultasi Legalitas Gratis', 'Proses Cepat & Transparan'],
+    requirements:
+      service.requirements && service.requirements.length > 0
+        ? service.requirements.slice(0, 20)
+        : ['KTP & NPWP Pemohon', 'Draft Dokumen Legal'],
+    outputDocuments:
+      service.outputDocuments && service.outputDocuments.length > 0
+        ? service.outputDocuments.slice(0, 20)
+        : ['Dokumen Resmi Legalitas'],
+    iconName: clampStr(service.iconName, 60, 'ShieldCheck'),
+    deleted: false,
   };
 
-  if (isNew) {
-    currentServices = [completeService, ...currentServices];
-  } else {
-    currentServices = currentServices.map((s) => (s.id === newId ? completeService : s));
-  }
-
-  localStorage.setItem('sa_consulting_services', JSON.stringify(currentServices));
-
+  const path = `services/${cleanId}`;
   try {
-    await initFirebaseAuth();
-    const docRef = doc(db, 'services', newId);
-    await setDoc(docRef, {
+    await setDoc(doc(db, 'services', cleanId), {
       ...completeService,
       updatedAt: Date.now(),
     });
   } catch (err) {
-    console.warn('Firestore service sync error:', err);
+    handleFirestoreError(err, OperationType.WRITE, path);
   }
 
-  return currentServices;
+  const current = await fetchServices();
+  const nextList = isNew
+    ? [completeService, ...current.filter((s) => s.id !== cleanId)]
+    : current.map((s) => (s.id === cleanId ? completeService : s));
+
+  localStorage.setItem('sa_consulting_services', JSON.stringify(nextList));
+  emitDataUpdated();
+  return nextList;
 };
 
 export const deleteService = async (id: string): Promise<ServiceItem[]> => {
-  const savedServicesStr = localStorage.getItem('sa_consulting_services');
-  let currentServices: ServiceItem[] = savedServicesStr ? JSON.parse(savedServicesStr) : ALL_175_SERVICES;
-  currentServices = currentServices.filter((s) => s.id !== id);
-
-  localStorage.setItem('sa_consulting_services', JSON.stringify(currentServices));
+  const path = `services/${id}`;
+  const builtIn = ALL_175_SERVICES.find((s) => s.id === id);
 
   try {
-    await initFirebaseAuth();
-    const docRef = doc(db, 'services', id);
-    await deleteDoc(docRef);
-  } catch (err) {
-    console.warn('Firestore service delete error:', err);
-  }
-
-  return currentServices;
-};
-
-// CHAT LOGGING HELPER FUNCTION
-export const logChatMessage = async (userName: string, message: string, sender: 'user' | 'bot' | 'system') => {
-  try {
-    await initFirebaseAuth();
-    const logsCol = collection(db, 'chat_logs');
-    await addDoc(logsCol, {
-      userId: currentUser?.uid || 'anonymous',
-      userName: userName || 'Guest',
-      message: message,
-      sender: sender,
-      timestamp: serverTimestamp(),
-      dateInfo: new Date().toLocaleString('id-ID'),
-    });
-  } catch (err) {
-    console.warn('Firestore logChatMessage warning:', err);
-  }
-};
-
-// GALLERY HELPER FUNCTIONS
-export const fetchGalleryItems = async (): Promise<GalleryItem[]> => {
-  try {
-    await initFirebaseAuth();
-    const galCol = collection(db, 'gallery');
-    const snapshot = await getDocs(galCol);
-    if (!snapshot.empty) {
-      const items: GalleryItem[] = [];
-      snapshot.forEach((docSnap) => {
-        const d = docSnap.data();
-        items.push({
-          id: docSnap.id,
-          title: d.title || 'Foto Kegiatan',
-          category: d.category || 'event',
-          categoryLabel: d.categoryLabel || 'Coaching Clinic & Event',
-          image: d.image || d.imageUrl || 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=800',
-          date: d.date || 'Terbaru',
-          client: d.client || 'Klien S.A. Consulting',
-          location: d.location || 'Indonesia',
-          description: d.description || '',
-        });
+    if (builtIn) {
+      await setDoc(doc(db, 'services', id), {
+        id: builtIn.id,
+        title: clampStr(builtIn.title, 240, 'Deleted'),
+        category: clampStr(builtIn.category, 80, 'legalitas-usaha'),
+        priceStart: Math.max(0, Number(builtIn.priceStart) || 0),
+        deleted: true,
+        updatedAt: Date.now(),
       });
-      localStorage.setItem('sa_consulting_gallery', JSON.stringify(items));
-      return items;
+    } else {
+      await deleteDoc(doc(db, 'services', id));
     }
   } catch (err) {
-    console.warn('Firestore gallery fetch warning, falling back to local storage:', err);
+    handleFirestoreError(err, OperationType.DELETE, path);
+  }
+
+  const nextList = (await fetchServices()).filter((s) => s.id !== id);
+  localStorage.setItem('sa_consulting_services', JSON.stringify(nextList));
+  emitDataUpdated();
+  return nextList;
+};
+
+function normalizeGalleryDoc(id: string, d: Record<string, unknown>): GalleryItem {
+  return {
+    id,
+    title: String(d.title || 'Foto Kegiatan'),
+    category: (d.category as GalleryItem['category']) || 'event',
+    categoryLabel: String(d.categoryLabel || 'Coaching Clinic & Event'),
+    image: String(
+      d.image || d.imageUrl || '/src/assets/images/academy_hero_briefing_1798525461257.jpg'
+    ),
+    date: String(d.date || 'Terbaru'),
+    client: String(d.client || 'Klien S.A. Consulting'),
+    location: String(d.location || 'Indonesia'),
+    description: String(d.description || ''),
+    deleted: Boolean(d.deleted),
+  };
+}
+
+export const fetchGalleryItems = async (): Promise<GalleryItem[]> => {
+  try {
+    const galCol = collection(db, 'gallery');
+    const snapshot = await getDocs(query(galCol, limit(100)));
+
+    const mergedMap = new Map<string, GalleryItem>();
+    DEFAULT_GALLERY_ITEMS.forEach((def) => mergedMap.set(def.id, def));
+
+    if (!snapshot.empty) {
+      snapshot.forEach((docSnap) => {
+        const normalized = normalizeGalleryDoc(
+          docSnap.id,
+          docSnap.data() as Record<string, unknown>
+        );
+        mergedMap.set(docSnap.id, normalized);
+      });
+    }
+
+    const active = Array.from(mergedMap.values()).filter((g) => !g.deleted);
+    localStorage.setItem('sa_consulting_gallery', JSON.stringify(active));
+    return active;
+  } catch (err) {
+    console.warn('Firestore gallery fetch fallback:', err);
   }
 
   const localSaved = localStorage.getItem('sa_consulting_gallery');
   if (localSaved) {
     try {
-      return JSON.parse(localSaved);
-    } catch (e) {
+      const parsed = JSON.parse(localSaved) as GalleryItem[];
+      return parsed.filter((g) => !g.deleted);
+    } catch {
       return DEFAULT_GALLERY_ITEMS;
     }
   }
   return DEFAULT_GALLERY_ITEMS;
 };
 
-export const saveGalleryItem = async (item: Partial<GalleryItem>, isNew: boolean): Promise<GalleryItem[]> => {
-  const localSaved = localStorage.getItem('sa_consulting_gallery');
-  let currentGallery: GalleryItem[] = localSaved ? JSON.parse(localSaved) : DEFAULT_GALLERY_ITEMS;
-
-  const newId = item.id || `gal-${Date.now()}`;
+export const saveGalleryItem = async (
+  item: Partial<GalleryItem>,
+  isNew: boolean
+): Promise<GalleryItem[]> => {
+  const cleanId = sanitizeDocId(item.id, 'gal');
   const completeItem: GalleryItem = {
-    id: newId,
-    title: item.title || 'Foto Kegiatan S.A. Consulting',
-    category: item.category || 'event',
-    categoryLabel: item.categoryLabel || 'Coaching Clinic & Event',
-    image: item.image || 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=800',
-    date: item.date || new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }),
-    client: item.client || 'Peserta / Klien S.A. Consulting',
-    location: item.location || 'Jakarta',
-    description: item.description || '',
+    id: cleanId,
+    title: clampStr(item.title, 200, 'Foto Kegiatan S.A. Consulting'),
+    category: (item.category || 'event') as GalleryItem['category'],
+    categoryLabel: clampStr(item.categoryLabel, 80, 'Coaching Clinic & Event'),
+    image: clampStr(
+      item.image,
+      1000,
+      '/src/assets/images/academy_hero_briefing_1798525461257.jpg'
+    ),
+    date: clampStr(
+      item.date,
+      80,
+      new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
+    ),
+    client: clampStr(item.client, 160, 'Peserta / Klien S.A. Consulting'),
+    location: clampStr(item.location, 160, 'Jakarta'),
+    description: clampStr(item.description, 1000, ''),
+    deleted: false,
   };
 
-  if (isNew) {
-    currentGallery = [completeItem, ...currentGallery];
-  } else {
-    currentGallery = currentGallery.map((g) => (g.id === newId ? completeItem : g));
-  }
-
-  localStorage.setItem('sa_consulting_gallery', JSON.stringify(currentGallery));
-
+  const path = `gallery/${cleanId}`;
   try {
-    await initFirebaseAuth();
-    const docRef = doc(db, 'gallery', newId);
-    await setDoc(docRef, {
+    await setDoc(doc(db, 'gallery', cleanId), {
       ...completeItem,
       updatedAt: Date.now(),
     });
   } catch (err) {
-    console.warn('Firestore gallery sync error:', err);
+    handleFirestoreError(err, OperationType.WRITE, path);
   }
 
-  return currentGallery;
+  const current = await fetchGalleryItems();
+  const nextList = isNew
+    ? [completeItem, ...current.filter((g) => g.id !== cleanId)]
+    : current.map((g) => (g.id === cleanId ? completeItem : g));
+
+  localStorage.setItem('sa_consulting_gallery', JSON.stringify(nextList));
+  emitDataUpdated();
+  return nextList;
 };
 
 export const deleteGalleryItem = async (id: string): Promise<GalleryItem[]> => {
-  const localSaved = localStorage.getItem('sa_consulting_gallery');
-  let currentGallery: GalleryItem[] = localSaved ? JSON.parse(localSaved) : DEFAULT_GALLERY_ITEMS;
-  currentGallery = currentGallery.filter((g) => g.id !== id);
-
-  localStorage.setItem('sa_consulting_gallery', JSON.stringify(currentGallery));
+  const path = `gallery/${id}`;
+  const builtIn = DEFAULT_GALLERY_ITEMS.find((g) => g.id === id);
 
   try {
-    await initFirebaseAuth();
-    const docRef = doc(db, 'gallery', id);
-    await deleteDoc(docRef);
+    if (builtIn) {
+      await setDoc(doc(db, 'gallery', id), {
+        id: builtIn.id,
+        title: clampStr(builtIn.title, 200, 'Deleted'),
+        category: clampStr(builtIn.category, 40, 'event'),
+        image: clampStr(builtIn.image, 1000, '/berita1.JPG'),
+        deleted: true,
+        updatedAt: Date.now(),
+      });
+    } else {
+      await deleteDoc(doc(db, 'gallery', id));
+    }
   } catch (err) {
-    console.warn('Firestore gallery delete error:', err);
+    handleFirestoreError(err, OperationType.DELETE, path);
   }
 
-  return currentGallery;
+  const nextList = (await fetchGalleryItems()).filter((g) => g.id !== id);
+  localStorage.setItem('sa_consulting_gallery', JSON.stringify(nextList));
+  emitDataUpdated();
+  return nextList;
 };

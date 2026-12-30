@@ -5,10 +5,9 @@ import { Logo } from './Logo';
 interface FooterProps {
   onNavigateSection: (sectionId: string) => void;
   onOpenTrackModal?: () => void;
-  onOpenAdminModal?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onNavigateSection, onOpenAdminModal }) => {
+export const Footer: React.FC<FooterProps> = ({ onNavigateSection }) => {
   const handleWa = () => {
     const message = encodeURIComponent('Halo S.A. Consulting, saya mau konsultasi perizinan.');
     window.open(`https://wa.me/6281290008892?text=${message}`, '_blank');
@@ -98,6 +97,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateSection, onOpenAdminMo
         <div className="pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-400">
           <p>© {new Date().getFullYear()} PT. Sinergi Anugrah Nusantara. All rights reserved.</p>
           <div className="flex items-center gap-4">
+            <button onClick={() => onNavigateSection('academy')} className="hover:text-[#FF9F1C] font-semibold transition-colors cursor-pointer">
+              S.A. Academy
+            </button>
+            <span>•</span>
             <button onClick={() => onNavigateSection('layanan')} className="hover:text-white transition-colors cursor-pointer">
               Catalog Layanan
             </button>
@@ -109,18 +112,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateSection, onOpenAdminMo
             <button onClick={() => onNavigateSection('faq')} className="hover:text-white transition-colors cursor-pointer">
               FAQ & Bantuan
             </button>
-            {onOpenAdminModal && (
-              <>
-                <span>•</span>
-                <button
-                  onClick={onOpenAdminModal}
-                  className="hover:text-amber-400 text-slate-400 font-medium transition-colors cursor-pointer flex items-center gap-1"
-                  title="Akses Khusus Admin & Internal S.A. Consulting"
-                >
-                  <span>🔐 Admin CMS</span>
-                </button>
-              </>
-            )}
           </div>
         </div>
 

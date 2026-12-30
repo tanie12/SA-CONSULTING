@@ -12,23 +12,31 @@ import { GallerySection } from './components/GallerySection';
 import { FaqSection } from './components/FaqSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
-import { ChatbotWidget } from './components/ChatbotWidget';
 import { TrackOrderModal } from './components/TrackOrderModal';
-import { AdminCmsModal } from './components/AdminCmsModal';
 import { FloatingConsultationDock } from './components/FloatingConsultationDock';
-import { Home, ChevronRight, ArrowLeft } from 'lucide-react';
+import { AcademyPortal } from './components/academy/AcademyPortal';
+import { UnifiedAdminPortal } from './components/UnifiedAdminPortal';
+import { Home, ChevronRight, ArrowLeft, GraduationCap, ArrowRight } from 'lucide-react';
 
 export default function App() {
   const [isTrackModalOpen, setIsTrackModalOpen] = useState(false);
-  const [isChatbotOpen, setIsChatbotOpen] = useState(false);
-  const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
   const [catalogSearchQuery, setCatalogSearchQuery] = useState('');
 
-  // Helper to resolve route from current URL path or hash
+  // Helper to resolve route from current URL path, hash, or query
   const getRouteFromUrl = () => {
-    const path = window.location.pathname.toLowerCase().replace(/^\//, '');
+    const path = window.location.pathname.toLowerCase().replace(/^\//, '').replace(/\/$/, '');
     const hash = window.location.hash.toLowerCase().replace(/^#/, '');
+    const params = new URLSearchParams(window.location.search);
 
+    if (
+      path === 'admin-sac' ||
+      hash === 'admin-sac' ||
+      params.get('admin') === 'sac' ||
+      params.get('admin') === '1'
+    ) {
+      return 'admin';
+    }
+    if (path === 'academy' || hash === 'academy') return 'academy';
     if (path === 'layanan' || hash === 'layanan') return 'layanan';
     if (path === 'artikel' || hash === 'artikel') return 'artikel';
     if (path === 'galeri' || hash === 'galeri') return 'galeri';
@@ -48,12 +56,6 @@ export default function App() {
     window.addEventListener('popstate', handleUrlChange);
     window.addEventListener('hashchange', handleUrlChange);
 
-    // Check if URL has ?admin=sac
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('admin') === 'sac' || params.get('admin') === '1') {
-      setIsAdminModalOpen(true);
-    }
-
     return () => {
       window.removeEventListener('popstate', handleUrlChange);
       window.removeEventListener('hashchange', handleUrlChange);
@@ -62,11 +64,13 @@ export default function App() {
 
   const navigateToRoute = (route: string, sectionId?: string) => {
     setCurrentRoute(route);
-    const targetPath = route === 'home' ? '/' : `/${route}`;
+    const targetPath =
+      route === 'home' ? '/' : route === 'admin' ? '/admin-sac' : `/${route}`;
     try {
       window.history.pushState({ route }, '', targetPath);
     } catch {
-      window.location.hash = route === 'home' ? 'hero' : route;
+      window.location.hash =
+        route === 'home' ? 'hero' : route === 'admin' ? 'admin-sac' : route;
     }
 
     if (sectionId && route === 'home') {
@@ -84,7 +88,9 @@ export default function App() {
   };
 
   const handleNavigateSection = (sectionId: string) => {
-    if (sectionId === 'layanan') {
+    if (sectionId === 'academy') {
+      navigateToRoute('academy');
+    } else if (sectionId === 'layanan') {
       navigateToRoute('layanan');
     } else if (sectionId === 'artikel') {
       navigateToRoute('artikel');
@@ -146,14 +152,39 @@ export default function App() {
     </div>
   );
 
+  if (currentRoute === 'admin') {
+    return (
+      <UnifiedAdminPortal
+        onNavigateHome={() => navigateToRoute('home')}
+        onNavigateAcademy={() => navigateToRoute('academy')}
+      />
+    );
+  }
+
+  if (currentRoute === 'academy') {
+    return (
+      <>
+        <AcademyPortal
+          onNavigateMainSite={(sec) => navigateToRoute('home', sec)}
+          onNavigateAdmin={() => navigateToRoute('admin')}
+        />
+        <FloatingConsultationDock
+          onOpenTrackModal={() => setIsTrackModalOpen(true)}
+        />
+        <TrackOrderModal
+          isOpen={isTrackModalOpen}
+          onClose={() => setIsTrackModalOpen(false)}
+        />
+      </>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-white text-slate-800 font-sans selection:bg-emerald-600 selection:text-white">
       {/* Navigation Header */}
       <Navbar
         onOpenTrackModal={() => setIsTrackModalOpen(true)}
         onNavigateSection={handleNavigateSection}
-        onOpenChatbot={() => setIsChatbotOpen(true)}
-        onOpenAdminModal={() => setIsAdminModalOpen(true)}
         activeRoute={currentRoute}
       />
 
@@ -236,9 +267,35 @@ export default function App() {
           <Hero
             onNavigateSection={handleNavigateSection}
             onOpenTrackModal={() => setIsTrackModalOpen(true)}
-            onOpenChatbot={() => setIsChatbotOpen(true)}
             onSearchService={handleHeroSearch}
           />
+
+          {/* S.A. Consulting Academy Entry Banner */}
+          <section className="bg-[#0F172A] text-white border-y border-slate-800">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="flex items-start sm:items-center gap-4">
+                <div className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 text-[#F59E0B] flex items-center justify-center shrink-0">
+                  <GraduationCap className="w-6 h-6" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-[#F59E0B]">
+                    Platform Edukasi & Kursus Online Resmi
+                  </p>
+                  <h2 className="text-base sm:text-lg font-bold text-white">
+                    S.A. Consulting Academy — Belajar Perizinan OSS RBA, PBG/SLF, & Halal MBG dari Praktisi
+                  </h2>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigateToRoute('academy')}
+                className="px-5 py-2.5 bg-[#D97706] hover:bg-[#B45309] text-white text-xs sm:text-sm font-semibold rounded-lg inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <span>Buka S.A. Consulting Academy</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </section>
 
           {/* Profil Perusahaan & Keunggulan S.A. Consulting */}
           <WhyUs />
@@ -279,36 +336,17 @@ export default function App() {
       <Footer
         onNavigateSection={handleNavigateSection}
         onOpenTrackModal={() => setIsTrackModalOpen(true)}
-        onOpenAdminModal={() => setIsAdminModalOpen(true)}
       />
 
       {/* Integrated Floating Action & Consultation Dock */}
       <FloatingConsultationDock
-        onOpenChatbot={() => setIsChatbotOpen(!isChatbotOpen)}
         onOpenTrackModal={() => setIsTrackModalOpen(true)}
-        isChatbotOpen={isChatbotOpen}
-      />
-
-      {/* AI Legal Assistant Floating Chatbot Widget */}
-      <ChatbotWidget
-        isOpen={isChatbotOpen}
-        onClose={() => setIsChatbotOpen(false)}
-        onToggle={() => setIsChatbotOpen(!isChatbotOpen)}
       />
 
       {/* Tracking Document Status Modal */}
       <TrackOrderModal
         isOpen={isTrackModalOpen}
         onClose={() => setIsTrackModalOpen(false)}
-      />
-
-      {/* Admin CMS Modal (Add & Edit Articles, Input Tracking Orders) */}
-      <AdminCmsModal
-        isOpen={isAdminModalOpen}
-        onClose={() => setIsAdminModalOpen(false)}
-        onDataUpdated={() => {
-          // Trigger re-render if needed
-        }}
       />
     </div>
   );

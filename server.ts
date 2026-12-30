@@ -14,15 +14,19 @@ const PORT = 3000;
 
 app.use(express.json({ limit: '10mb' }));
 
-// Initialize Gemini Client
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY || 'AIzaSyAYAs_kbVQl_RrGr97uxmQ45Bpd17Piiio',
-  httpOptions: {
-    headers: {
-      'User-Agent': 'aistudio-build',
+// Initialize Gemini Client lazily from environment variable
+const getAiClient = () => {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return null;
+  return new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      headers: {
+        'User-Agent': 'aistudio-build',
+      }
     }
-  }
-});
+  });
+};
 
 const SYSTEM_INSTRUCTION = `
 Anda adalah "Sinar AI", Asisten Konsultan Hukum & Perizinan Usaha Senior dari PT. Sinergi Anugrah Nusantara (S.A. Consulting).
@@ -50,10 +54,18 @@ app.get('/api/health', (req, res) => {
 
 app.post('/api/chat', async (req, res) => {
   try {
-    const { message, history } = req.body;
+    const { message } = req.body;
 
     if (!message) {
       return res.status(400).json({ error: 'Message is required' });
+    }
+
+    const ai = getAiClient();
+    if (!ai) {
+      return res.status(500).json({
+        reply: 'Halo! Layanan Sinar AI belum dikonfigurasi (GEMINI_API_KEY belum tersedia). Silakan langsung hubungi konsultan legal S.A. Consulting via WhatsApp untuk bantuan instan!',
+        error: 'Missing GEMINI_API_KEY',
+      });
     }
 
     // Call Gemini API

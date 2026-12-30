@@ -37,6 +37,7 @@ export interface ServiceItem {
   requirements: string[];
   outputDocuments: string[];
   iconName: string;
+  deleted?: boolean;
 }
 
 export interface ArticleItem {
@@ -56,6 +57,7 @@ export interface ArticleItem {
   imageUrl: string;
   tags: string[];
   featured?: boolean;
+  deleted?: boolean;
 }
 
 export interface ChatMessage {
@@ -129,4 +131,136 @@ export interface GalleryItem {
   client: string;
   location: string;
   description: string;
+  deleted?: boolean;
 }
+
+export type AcademyCategory =
+  | 'Semua'
+  | 'OSS RBA & Legalitas'
+  | 'Bangunan (PBG/SLF)'
+  | 'Halal & MBG';
+
+export interface AcademyTemplateFile {
+  id: string;
+  name: string;
+  fileType: 'PDF' | 'DOCX' | 'XLSX';
+  size: string;
+  description: string;
+}
+
+export interface AcademyRegulationUpdate {
+  quarter: string;
+  date: string;
+  title: string;
+  summary: string;
+}
+
+export interface AcademyLesson {
+  id: string;
+  title: string;
+  duration: string;
+  isFreePreview?: boolean;
+  summaryPoints: string[];
+  regulationNote: string;
+  templates: AcademyTemplateFile[];
+}
+
+export interface AcademyChapter {
+  id: string;
+  title: string;
+  lessons: AcademyLesson[];
+}
+
+export interface AcademyCourse {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string;
+  category: Exclude<AcademyCategory, 'Semua'>;
+  price: number;
+  originalPrice?: number;
+  moduleCount: number;
+  totalDuration: string;
+  level: 'Pemula' | 'Menengah' | 'Pemula - Menengah' | 'Menengah - Lanjutan';
+  badge: string;
+  instructor: {
+    name: string;
+    role: string;
+    credentials: string;
+  };
+  coverImage: string;
+  highlights: string[];
+  chapters: AcademyChapter[];
+  templates: AcademyTemplateFile[];
+  regulationUpdates: AcademyRegulationUpdate[];
+  certificatePrefix: string;
+  deleted?: boolean;
+}
+
+export interface AcademyLiveClinic {
+  id: string;
+  dateLabel: string;
+  timeLabel: string;
+  topic: string;
+  category: string;
+  speaker: string;
+  speakerRole: string;
+  platform: string;
+  remainingSeats: number;
+  description: string;
+}
+
+export type AcademyClinic = AcademyLiveClinic;
+
+export interface AcademyFaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface AcademyLmsState {
+  participantName: string;
+  enrolledCourseIds: string[];
+  completedLessonIds: Record<string, string[]>;
+  activeCourseId: string;
+  activeLessonByCourse: Record<string, string>;
+  registeredClinicIds: string[];
+  purchaseHistory: {
+    courseId: string;
+    paymentMethod: string;
+    purchasedAt: string;
+    amount: number;
+  }[];
+}
+
+export interface AcademyMemberProfile {
+  uid: string;
+  email: string;
+  participantName: string;
+  photoURL?: string;
+  role: 'member';
+  enrolledCourseIds: string[];
+  completedLessonIds: Record<string, string[]>;
+  activeCourseId: string;
+  activeLessonByCourse: Record<string, string>;
+  registeredClinicIds: string[];
+  purchaseHistory: {
+    courseId: string;
+    paymentMethod: string;
+    purchasedAt: string;
+    amount: number;
+  }[];
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export type AdminRole = 'admin' | 'pengurus';
+
+export interface AdminUserRecord {
+  id: string;
+  email: string;
+  name: string;
+  role: AdminRole;
+  addedBy: string;
+  addedAt?: unknown;
+}
+

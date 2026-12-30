@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { SERVICE_CATEGORIES, ALL_175_SERVICES } from '../data/servicesData';
 import { ServiceItem, CategorySlug } from '../types';
-import { fetchServices } from '../lib/firebase';
+import { fetchServices, DATA_UPDATED_EVENT } from '../lib/firebase';
 import {
   Search,
   ShieldCheck,
@@ -59,11 +59,19 @@ export const ServiceCatalog: React.FC<ServiceCatalogProps> = ({
   }, [selectedService]);
 
   useEffect(() => {
-    fetchServices().then((data) => {
-      if (data && data.length > 0) {
+    const loadServices = () => {
+      fetchServices().then((data) => {
         setServicesList(data);
-      }
-    });
+      });
+    };
+
+    loadServices();
+    window.addEventListener('storage', loadServices);
+    window.addEventListener(DATA_UPDATED_EVENT, loadServices);
+    return () => {
+      window.removeEventListener('storage', loadServices);
+      window.removeEventListener(DATA_UPDATED_EVENT, loadServices);
+    };
   }, []);
 
   useEffect(() => {
@@ -228,7 +236,7 @@ export const ServiceCatalog: React.FC<ServiceCatalogProps> = ({
               className="inline-flex items-center gap-2.5 px-8 py-4 bg-[#1B254B] hover:bg-[#111836] text-white font-black text-sm sm:text-base rounded-2xl shadow-xl hover:shadow-2xl transition-all hover:scale-[1.02] cursor-pointer"
             >
               <FolderOpen className="w-5 h-5 text-[#FF9F1C]" />
-              <span>Buka Katalog Lengkap 175+ Layanan Perizinan Usaha</span>
+              <span>Buka Katalog Lengkap {servicesList.length} Layanan Perizinan Usaha</span>
               <ArrowRight className="w-5 h-5" />
             </button>
           </div>
@@ -246,7 +254,7 @@ export const ServiceCatalog: React.FC<ServiceCatalogProps> = ({
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-100 text-[#F95716] text-xs font-extrabold border border-orange-200">
             <ShieldCheck className="w-4 h-4 text-[#F95716]" />
-            <span>KATALOG RESMI 175 LAYANAN PERIZINAN</span>
+            <span>KATALOG RESMI {servicesList.length} LAYANAN PERIZINAN</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-black text-[#1B254B] tracking-tight font-heading">
             Pilih Kategori Perizinan & Legalitas Usaha
@@ -329,7 +337,7 @@ export const ServiceCatalog: React.FC<ServiceCatalogProps> = ({
                 }`}
               >
                 <LayoutGrid className="w-4 h-4 text-[#FF9F1C]" />
-                <span>Semua 175 Grid</span>
+                <span>Semua ({servicesList.length}) Grid</span>
               </button>
             </div>
 
@@ -348,7 +356,7 @@ export const ServiceCatalog: React.FC<ServiceCatalogProps> = ({
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
-              Semua (175)
+              Semua ({servicesList.length})
             </button>
             {SERVICE_CATEGORIES.map((cat) => (
               <button
@@ -362,7 +370,7 @@ export const ServiceCatalog: React.FC<ServiceCatalogProps> = ({
               >
                 <span>{cat.label}</span>
                 <span className="text-[10px] bg-slate-200/80 text-slate-700 px-1.5 py-0.2 rounded-md font-extrabold">
-                  {cat.totalServices}
+                  {servicesList.filter((s) => s.category === cat.slug).length}
                 </span>
               </button>
             ))}
@@ -548,7 +556,7 @@ export const ServiceCatalog: React.FC<ServiceCatalogProps> = ({
             
             <div className="flex items-center justify-between px-1">
               <p className="text-xs font-bold text-slate-600">
-                Menampilkan <span className="text-[#F95716] font-extrabold">{filteredServices.length}</span> layanan dari total 175
+                Menampilkan <span className="text-[#F95716] font-extrabold">{filteredServices.length}</span> layanan dari total {servicesList.length}
               </p>
               {searchQuery && (
                 <button

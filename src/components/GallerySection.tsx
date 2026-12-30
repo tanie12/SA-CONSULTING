@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Camera, CheckCircle2, Eye, Filter, Sparkles, X, ChevronRight, Award, ShieldCheck, Users } from 'lucide-react';
 import { GalleryItem } from '../types';
-import { fetchGalleryItems } from '../lib/firebase';
+import { fetchGalleryItems, DATA_UPDATED_EVENT } from '../lib/firebase';
 import { DEFAULT_GALLERY_ITEMS } from '../data/galleryData';
 
 export const GallerySection: React.FC = () => {
@@ -10,18 +10,17 @@ export const GallerySection: React.FC = () => {
   const [galleryItems, setGalleryItems] = useState<GalleryItem[]>(DEFAULT_GALLERY_ITEMS);
 
   useEffect(() => {
-    fetchGalleryItems().then((items) => {
-      if (items && items.length > 0) {
-        setGalleryItems(items);
-      }
-    });
-
-    const handleStorageChange = () => {
+    const loadGallery = () => {
       fetchGalleryItems().then((items) => setGalleryItems(items));
     };
 
-    window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
+    loadGallery();
+    window.addEventListener('storage', loadGallery);
+    window.addEventListener(DATA_UPDATED_EVENT, loadGallery);
+    return () => {
+      window.removeEventListener('storage', loadGallery);
+      window.removeEventListener(DATA_UPDATED_EVENT, loadGallery);
+    };
   }, []);
 
   const categories = [

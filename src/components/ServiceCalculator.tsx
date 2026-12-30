@@ -1,9 +1,31 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Calculator, CheckCircle2, PhoneCall, Clock, ShieldCheck } from 'lucide-react';
 import { ALL_175_SERVICES } from '../data/servicesData';
+import { ServiceItem } from '../types';
+import { fetchServices, DATA_UPDATED_EVENT } from '../lib/firebase';
 
 export const ServiceCalculator: React.FC = () => {
-  const popularServices = ALL_175_SERVICES.filter((s) => s.popular).slice(0, 8);
+  const [servicesList, setServicesList] = useState<ServiceItem[]>(ALL_175_SERVICES);
+
+  useEffect(() => {
+    const loadServices = () => {
+      fetchServices().then((data) => {
+        if (data && data.length > 0) {
+          setServicesList(data);
+        }
+      });
+    };
+
+    loadServices();
+    window.addEventListener('storage', loadServices);
+    window.addEventListener(DATA_UPDATED_EVENT, loadServices);
+    return () => {
+      window.removeEventListener('storage', loadServices);
+      window.removeEventListener(DATA_UPDATED_EVENT, loadServices);
+    };
+  }, []);
+
+  const popularServices = servicesList.filter((s) => s.popular).slice(0, 8);
 
   const speedOptions = [
     { id: 'regular', name: 'Standar Reguler', priceMultiplier: 1, label: 'Waktu Normal Sesuai Draf' },
@@ -20,7 +42,7 @@ export const ServiceCalculator: React.FC = () => {
   const [selectedSpeedId, setSelectedSpeedId] = useState<string>('regular');
   const [selectedAddOns, setSelectedAddOns] = useState<string[]>(['rekening-bank']);
 
-  const selectedService = ALL_175_SERVICES.find((s) => s.id === selectedServiceId) || ALL_175_SERVICES[0];
+  const selectedService = servicesList.find((s) => s.id === selectedServiceId) || servicesList[0] || ALL_175_SERVICES[0];
   const selectedSpeed = speedOptions.find((s) => s.id === selectedSpeedId) || speedOptions[0];
 
   const toggleAddOn = (id: string) => {
@@ -86,7 +108,7 @@ Mohon dibantu info persyaratan & penawaran resminya. Terima kasih!`;
               <label className="block text-sm font-extrabold text-slate-900 flex items-center justify-between">
                 <span className="flex items-center gap-2">
                   <span className="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-black">1</span>
-                  <span>Pilih Layanan Utama Dari Catalog (175 Option)</span>
+                  <span>Pilih Layanan Utama Dari Catalog ({servicesList.length} Layanan)</span>
                 </span>
                 <span className="text-xs text-emerald-700 font-bold">Terintegrasi</span>
               </label>
@@ -97,7 +119,7 @@ Mohon dibantu info persyaratan & penawaran resminya. Terima kasih!`;
                 onChange={(e) => setSelectedServiceId(e.target.value)}
                 className="w-full bg-slate-50 text-slate-900 text-xs sm:text-sm font-bold p-3.5 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               >
-                {ALL_175_SERVICES.map((s) => (
+                {servicesList.map((s) => (
                   <option key={s.id} value={s.id}>
                     #{s.numId} - {s.code} | {s.title} (Rp {s.priceStart.toLocaleString('id-ID')})
                   </option>

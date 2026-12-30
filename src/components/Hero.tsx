@@ -14,7 +14,6 @@ import {
 interface HeroProps {
   onNavigateSection: (sectionId: string) => void;
   onOpenTrackModal?: () => void;
-  onOpenChatbot?: () => void;
   onSearchService?: (query: string) => void;
 }
 

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Search, X, Clock, PhoneCall } from 'lucide-react';
 import { OrderStatus } from '../types';
-import { fetchOrders } from '../lib/firebase';
+import { fetchOrderByTrackingId } from '../lib/firebase';
 
 interface TrackOrderModalProps {
   isOpen: boolean;
@@ -53,9 +53,8 @@ export const TrackOrderModal: React.FC<TrackOrderModalProps> = ({ isOpen, onClos
 
     if (!code) return;
 
-    // Check Firebase / LocalStorage orders
-    const allOrders = await fetchOrders();
-    const match = allOrders.find((o) => o.trackingId.toUpperCase() === code);
+    // Check Firebase / LocalStorage order by exact tracking ID
+    const match = await fetchOrderByTrackingId(code);
     if (match) {
       setOrderResult(match);
       return;

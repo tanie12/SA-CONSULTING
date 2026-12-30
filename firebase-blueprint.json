@@ -1,0 +1,200 @@
+{
+  "entities": {
+    "AcademyCourse": {
+      "title": "AcademyCourse",
+      "description": "Online business licensing course available in S.A. Consulting Academy.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "subtitle": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "category": { "type": "string", "enum": ["OSS RBA & Legalitas", "Bangunan (PBG/SLF)", "Halal & MBG"] },
+        "price": { "type": "number" },
+        "originalPrice": { "type": "number" },
+        "moduleCount": { "type": "number" },
+        "totalDuration": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "level": { "type": "string", "enum": ["Pemula", "Menengah", "Pemula - Menengah", "Menengah - Lanjutan"] },
+        "badge": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "instructor": { "type": "object" },
+        "coverImage": { "type": "string", "minLength": 4, "maxLength": 500 },
+        "highlights": { "type": "array" },
+        "chapters": { "type": "array" },
+        "templates": { "type": "array" },
+        "regulationUpdates": { "type": "array" },
+        "certificatePrefix": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "deleted": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "title", "subtitle", "category", "price", "moduleCount", "totalDuration", "level", "badge", "instructor", "coverImage", "highlights", "chapters", "templates", "regulationUpdates", "certificatePrefix", "updatedAt"]
+    },
+    "AcademyMember": {
+      "title": "AcademyMember",
+      "description": "Registered S.A. Consulting Academy member profile, enrolled courses, and lesson completion progress.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "participantName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["member"] },
+        "enrolledCourseIds": { "type": "array" },
+        "completedLessonIds": { "type": "object" },
+        "activeCourseId": { "type": "string", "maxLength": 80 },
+        "activeLessonByCourse": { "type": "object" },
+        "registeredClinicIds": { "type": "array" },
+        "purchaseHistory": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "participantName", "role", "enrolledCourseIds", "completedLessonIds", "activeCourseId", "activeLessonByCourse", "registeredClinicIds", "purchaseHistory", "createdAt", "updatedAt"]
+    },
+    "AcademyClinic": {
+      "title": "AcademyClinic",
+      "description": "Scheduled Live Clinic Zoom Q&A session in S.A. Consulting Academy.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateLabel": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "timeLabel": { "type": "string", "minLength": 3, "maxLength": 60 },
+        "topic": { "type": "string", "minLength": 5, "maxLength": 200 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "speaker": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "speakerRole": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "platform": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "remainingSeats": { "type": "number" },
+        "description": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "dateLabel", "timeLabel", "topic", "category", "speaker", "speakerRole", "platform", "remainingSeats", "description", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized S.A. Consulting admin or pengurus record managed exclusively by Super Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "pengurus"] },
+        "addedBy": { "type": "string", "maxLength": 160 },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "email", "name", "role", "addedBy", "addedAt"]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "Legal insight article published by S.A. Consulting.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 240 },
+        "slug": { "type": "string", "maxLength": 240 },
+        "category": { "type": "string", "maxLength": 100 },
+        "excerpt": { "type": "string", "maxLength": 1000 },
+        "content": { "type": "string", "maxLength": 40000 },
+        "publishedAt": { "type": "string", "maxLength": 80 },
+        "readTime": { "type": "string", "maxLength": 60 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "tags": { "type": "array" },
+        "author": { "type": "object" },
+        "deleted": { "type": "boolean" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["id", "title", "category", "content"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Business licensing service offered by PT. Sinergi Anugrah Nusantara.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "numId": { "type": "string", "maxLength": 20 },
+        "code": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 240 },
+        "category": { "type": "string", "maxLength": 80 },
+        "categoryLabel": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "priceStart": { "type": "number" },
+        "duration": { "type": "string", "maxLength": 80 },
+        "popular": { "type": "boolean" },
+        "features": { "type": "array" },
+        "requirements": { "type": "array" },
+        "outputDocuments": { "type": "array" },
+        "iconName": { "type": "string", "maxLength": 60 },
+        "deleted": { "type": "boolean" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["id", "title", "category", "priceStart"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Client permit tracking order managed by S.A. Consulting admin.",
+      "type": "object",
+      "properties": {
+        "trackingId": { "type": "string", "maxLength": 80 },
+        "clientName": { "type": "string", "maxLength": 160 },
+        "companyName": { "type": "string", "maxLength": 200 },
+        "serviceName": { "type": "string", "maxLength": 240 },
+        "currentStepIndex": { "type": "number" },
+        "estimatedCompletion": { "type": "string", "maxLength": 80 },
+        "steps": { "type": "array" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["trackingId", "clientName", "companyName", "serviceName", "currentStepIndex", "steps"]
+    },
+    "Gallery": {
+      "title": "Gallery",
+      "description": "Documentation gallery entry for S.A. Consulting events and handovers.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 40 },
+        "categoryLabel": { "type": "string", "maxLength": 100 },
+        "image": { "type": "string", "maxLength": 1000 },
+        "date": { "type": "string", "maxLength": 80 },
+        "client": { "type": "string", "maxLength": 200 },
+        "location": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "deleted": { "type": "boolean" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["id", "title", "category", "image"]
+    }
+  },
+  "firestore": {
+    "/academy_courses/{courseId}": {
+      "schema": { "$ref": "#/entities/AcademyCourse" },
+      "description": "Catalog of S.A. Consulting Academy online courses managed by admins and publicly readable."
+    },
+    "/academy_members/{userId}": {
+      "schema": { "$ref": "#/entities/AcademyMember" },
+      "description": "Member profiles, enrolled courses, and module completion progress keyed by Firebase Auth UID."
+    },
+    "/academy_clinics/{clinicId}": {
+      "schema": { "$ref": "#/entities/AcademyClinic" },
+      "description": "Live Clinic Zoom schedules managed by admins."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin and pengurus access control list managed exclusively by sutansahlan20@gmail.com."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/Article" },
+      "description": "Legal articles managed via CMS."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Corporate licensing services catalog managed via CMS."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Permit tracking records managed by admin and looked up by tracking ID."
+    },
+    "/gallery/{galleryId}": {
+      "schema": { "$ref": "#/entities/Gallery" },
+      "description": "Event and handover documentation gallery items."
+    }
+  }
+}

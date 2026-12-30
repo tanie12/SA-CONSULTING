@@ -5,12 +5,10 @@ import { Logo } from './Logo';
 interface NavbarProps {
   onOpenTrackModal: () => void;
   onNavigateSection: (sectionId: string) => void;
-  onOpenChatbot?: () => void;
-  onOpenAdminModal?: () => void;
   activeRoute?: string;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenTrackModal, onNavigateSection, onOpenChatbot, onOpenAdminModal, activeRoute = 'home' }) => {
+export const Navbar: React.FC<NavbarProps> = ({ onOpenTrackModal, onNavigateSection, activeRoute = 'home' }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -30,8 +28,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenTrackModal, onNavigateSect
     { label: 'Beranda', id: 'hero' },
     { label: 'Profil', id: 'tentang' },
     { label: 'Layanan', id: 'layanan' },
+    { label: 'Academy', id: 'academy' },
     { label: 'Klien', id: 'klien' },
-    { label: 'Galeri', id: 'galeri' },
     { label: 'Artikel', id: 'artikel' },
     { label: 'FAQ', id: 'faq' },
   ];

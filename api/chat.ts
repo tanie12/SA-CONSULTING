@@ -1,16 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
 
-const apiKey = process.env.GEMINI_API_KEY || 'AIzaSyAYAs_kbVQl_RrGr97uxmQ45Bpd17Piiio';
-
-const ai = new GoogleGenAI({
-  apiKey: apiKey,
-  httpOptions: {
-    headers: {
-      'User-Agent': 'aistudio-build',
-    },
-  },
-});
-
 const SYSTEM_INSTRUCTION = `
 Anda adalah "Sinar AI", Asisten Konsultan Hukum & Perizinan Usaha Senior dari PT. Sinergi Anugrah Nusantara (S.A. Consulting).
 Tugas Anda adalah memberikan jawaban yang ramah, hangat, profesional, jelas, dan akurat mengenai legalitas usaha di Indonesia, termasuk:
@@ -51,13 +40,22 @@ export default async function handler(req: any, res: any) {
       return res.status(400).json({ error: 'Message is required' });
     }
 
-    const activeApiKey = process.env.GEMINI_API_KEY || 'AIzaSyAYAs_kbVQl_RrGr97uxmQ45Bpd17Piiio';
+    const activeApiKey = process.env.GEMINI_API_KEY;
     if (!activeApiKey) {
       return res.status(500).json({
         reply: 'Halo! Chatbot membutuhkan GEMINI_API_KEY.',
         error: 'Missing GEMINI_API_KEY',
       });
     }
+
+    const ai = new GoogleGenAI({
+      apiKey: activeApiKey,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
 
     const response = await ai.models.generateContent({
       model: 'gemini-3.6-flash',
